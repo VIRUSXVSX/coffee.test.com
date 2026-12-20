@@ -156,6 +156,11 @@ export class VirtualCafeWorld {
     // Interactive & animated registries
     this.portals = [];
     this.seats = [];
+    this.gameStations = [
+      { id: 'pool', label: 'طاولة البلياردو الاحترافية', sub: 'العب فردي أو 1v1 أو فريق ضد فريق أونلاين', icon: '🎱', x: 21, z: 0, radius: 3.6 },
+      { id: 'darts', label: 'ركن الأركيد والدارتس', sub: 'تحدي الدارتس والنرد داخل القهوة', icon: '🎯', x: 19.5, z: -9.2, radius: 2.8 },
+      { id: 'barista', label: 'تحدي الباريستا السريع', sub: 'حضّر طلبات الزبائن واكسب بن ذهبي', icon: '☕', x: 0, z: -3.4, radius: 2.4 }
+    ];
     this.collectibles = [];
     this.smokeEmitters = [];
     this.animatedProps = [];
@@ -1254,43 +1259,89 @@ export class VirtualCafeWorld {
   }
 
   /* ==========================================================================
-     3D AVATAR & NPC SAYED
+     ENHANCED 3D AVATAR (Hair, Eyewear, Wings/Back Gear, Shoes, Floating Pets)
      ========================================================================== */
   createAvatarMesh(playerData) {
     const root = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: playerData.outfitColor || '#d97706', roughness: 0.42, metalness: 0.12 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 });
-    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: playerData.outfitColor || '#d97706', roughness: 0.4, metalness: 0.14 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: playerData.skinTone || '#f1c29b', roughness: 0.58 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: playerData.pantsColor || '#1e293b', roughness: 0.68 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
 
-    const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 6, 10), pantsMat);
-    legL.position.set(-0.15, 0.34, 0);
-    legL.castShadow = true;
+    // Legs + Sneakers
+    const legL = new THREE.Group();
+    legL.position.set(-0.15, 0.52, 0);
+    const legMeshL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 6, 10), pantsMat);
+    legMeshL.position.y = -0.18;
+    legMeshL.castShadow = true;
+    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.3), shoeMat);
+    shoeL.position.set(0, -0.45, 0.05);
+    legL.add(legMeshL, shoeL);
+
     const legR = legL.clone();
     legR.position.x = 0.15;
 
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.48, 8, 14), bodyMat);
+    // Layered Torso + Jacket Collar + Gold Emblem
+    const torso = new THREE.Group();
     torso.position.y = 0.96;
-    torso.castShadow = true;
+    const torsoCore = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.46, 8, 14), bodyMat);
+    torsoCore.castShadow = true;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 16), this.mats.gold);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 0.34;
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.08, 16), this.mats.darkWood);
+    belt.position.y = -0.26;
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.06), this.mats.gold);
+    buckle.position.set(0, -0.26, 0.26);
+    torso.add(torsoCore, collar, belt, buckle);
 
-    const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 6, 10), bodyMat);
-    armL.position.set(-0.38, 0.98, 0);
-    armL.castShadow = true;
+    // Arms + Hands
+    const armL = new THREE.Group();
+    armL.position.set(-0.39, 1.18, 0);
+    const armMeshL = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.38, 6, 10), bodyMat);
+    armMeshL.position.y = -0.2;
+    armMeshL.castShadow = true;
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
+    handL.position.y = -0.44;
+    armL.add(armMeshL, handL);
+
     const armR = armL.clone();
-    armR.position.x = 0.38;
+    armR.position.x = 0.39;
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 18), skinMat);
-    head.position.y = 1.56;
-    head.castShadow = true;
-
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeMat);
-    eyeL.position.set(-0.09, 1.59, 0.24);
+    // Expressive Head
+    const head = new THREE.Group();
+    head.position.y = 1.58;
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.275, 20, 20), skinMat);
+    skull.castShadow = true;
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), eyeMat);
+    eyeL.position.set(-0.095, 0.03, 0.245);
     const eyeR = eyeL.clone();
-    eyeR.position.x = 0.09;
+    eyeR.position.x = 0.095;
+    const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const shineL = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), shineMat);
+    shineL.position.set(-0.082, 0.045, 0.275);
+    const shineR = shineL.clone();
+    shineR.position.x = 0.108;
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7c2d12 }));
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.075, 0.25);
 
+    const hairGroup = new THREE.Group();
+    const eyewearGroup = new THREE.Group();
     const hatGroup = new THREE.Group();
-    hatGroup.position.set(0, 1.82, 0);
+    hatGroup.position.set(0, 0.24, 0);
+    head.add(skull, eyeL, eyeR, shineL, shineR, smile, hairGroup, eyewearGroup, hatGroup);
 
+    // Back Gear Anchor (Wings, Cape, Backpack, Jetpack, Guitar)
+    const backGearGroup = new THREE.Group();
+    backGearGroup.position.set(0, 1.02, -0.26);
+
+    // Floating Pet Companion Anchor
+    const petGroup = new THREE.Group();
+    petGroup.position.set(-0.85, 1.55, -0.45);
+
+    // Aura floor ring
     const auraRing = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.66, 28),
       new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
@@ -1299,14 +1350,19 @@ export class VirtualCafeWorld {
     auraRing.position.y = 0.04;
     auraRing.visible = false;
 
+    // Held Drink Cup
     const drinkGroup = new THREE.Group();
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
     drinkGroup.add(cup);
-    drinkGroup.position.set(0.42, 0.84, 0.25);
+    drinkGroup.position.set(0.44, 0.84, 0.28);
     drinkGroup.visible = false;
 
-    root.add(legL, legR, torso, armL, armR, head, eyeL, eyeR, hatGroup, auraRing, drinkGroup);
-    root.userData = { legL, legR, armL, armR, torso, head, hatGroup, auraRing, drinkGroup, bodyMat };
+    root.add(legL, legR, torso, armL, armR, head, backGearGroup, petGroup, auraRing, drinkGroup);
+    root.userData = {
+      legL, legR, armL, armR, torso, head, hairGroup, eyewearGroup, hatGroup,
+      backGearGroup, petGroup, auraRing, drinkGroup, bodyMat, skinMat, pantsMat,
+      wingL: null, wingR: null
+    };
     this.updateAvatarAppearance(root, playerData);
     return root;
   }
@@ -1315,7 +1371,9 @@ export class VirtualCafeWorld {
     const u = root.userData;
     if (!u) return;
     if (data.outfitColor) u.bodyMat.color.set(data.outfitColor);
-    root.scale.setScalar(Math.max(0.7, Math.min(1.45, Number(data.scale || 1))));
+    if (data.skinTone) u.skinMat.color.set(data.skinTone);
+    if (data.pantsColor) u.pantsMat.color.set(data.pantsColor);
+    root.scale.setScalar(Math.max(0.72, Math.min(1.42, Number(data.scale || 1))));
 
     const auraColors = { gold: 0xfbbf24, cyan: 0x38bdf8, rose: 0xf43f5e, emerald: 0x10b981, purple: 0xa855f7, fire: 0xf97316, white: 0xffffff, none: null };
     const auraHex = data.isVIP && (!data.aura || data.aura === 'none') ? 0xfbbf24 : auraColors[data.aura];
@@ -1324,6 +1382,155 @@ export class VirtualCafeWorld {
 
     u.drinkGroup.visible = Boolean(data.hasDrink && Date.now() < (data.drinkTimeout || 0));
 
+    // Hair rebuild
+    const hairKey = `${data.hairStyle || 'short'}|${data.hairColor || '#1a1412'}`;
+    if (u.currentHair !== hairKey) {
+      u.currentHair = hairKey;
+      u.hairGroup.clear();
+      const style = data.hairStyle || 'short';
+      const hMat = new THREE.MeshStandardMaterial({ color: data.hairColor || '#1a1412', roughness: 0.72 });
+      if (style === 'short') {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hMat);
+        cap.position.y = 0.03;
+        u.hairGroup.add(cap);
+      } else if (style === 'spiky') {
+        for (let i = 0; i < 7; i++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 6), hMat);
+          const a = (i / 7) * Math.PI * 2;
+          spike.position.set(Math.cos(a) * 0.14, 0.25, Math.sin(a) * 0.14);
+          spike.rotation.z = -Math.cos(a) * 0.35;
+          spike.rotation.x = Math.sin(a) * 0.35;
+          u.hairGroup.add(spike);
+        }
+      } else if (style === 'curly') {
+        for (let i = 0; i < 9; i++) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), hMat);
+          const a = (i / 9) * Math.PI * 2;
+          puff.position.set(Math.cos(a) * 0.19, 0.16 + (i % 2) * 0.08, Math.sin(a) * 0.19);
+          u.hairGroup.add(puff);
+        }
+      } else if (style === 'long') {
+        const top = new THREE.Mesh(new THREE.SphereGeometry(0.295, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hMat);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.16), hMat);
+        back.position.set(0, -0.08, -0.2);
+        u.hairGroup.add(top, back);
+      } else if (style === 'mohawk') {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.46), hMat);
+        fin.position.set(0, 0.26, -0.02);
+        u.hairGroup.add(fin);
+      }
+    }
+
+    // Eyewear rebuild
+    const eyeKey = data.eyewear || 'none';
+    if (u.currentEyewear !== eyeKey) {
+      u.currentEyewear = eyeKey;
+      u.eyewearGroup.clear();
+      if (eyeKey === 'shades' || eyeKey === 'gold') {
+        const col = eyeKey === 'gold' ? 0xfacc15 : 0x0f172a;
+        const gMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.12, metalness: 0.85 });
+        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.04), gMat);
+        l1.position.set(-0.095, 0.03, 0.268);
+        const l2 = l1.clone(); l2.position.x = 0.095;
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.04), gMat);
+        bridge.position.set(0, 0.04, 0.268);
+        u.eyewearGroup.add(l1, l2, bridge);
+      } else if (eyeKey === 'cyber') {
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        visor.position.set(0, 0.035, 0.26);
+        u.eyewearGroup.add(visor);
+      } else if (eyeKey === 'round') {
+        const rMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.9, roughness: 0.2 });
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 8, 18), rMat);
+        r1.position.set(-0.095, 0.03, 0.27);
+        const r2 = r1.clone(); r2.position.x = 0.095;
+        u.eyewearGroup.add(r1, r2);
+      }
+    }
+
+    // Back Gear / Wings rebuild
+    const backKey = data.backGear || 'none';
+    if (u.currentBackGear !== backKey) {
+      u.currentBackGear = backKey;
+      u.backGearGroup.clear();
+      u.wingL = null; u.wingR = null;
+      if (backKey === 'angel_wings' || backKey === 'neon_wings') {
+        const wMat = backKey === 'neon_wings'
+          ? new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82, side: THREE.DoubleSide })
+          : new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfef3c7, emissiveIntensity: 0.25, side: THREE.DoubleSide });
+        const wingGeo = new THREE.BoxGeometry(0.68, 0.42, 0.04);
+        wingGeo.translate(-0.34, 0.12, 0);
+        const wL = new THREE.Mesh(wingGeo, wMat);
+        wL.position.set(-0.08, 0.1, 0);
+        const wingGeoR = new THREE.BoxGeometry(0.68, 0.42, 0.04);
+        wingGeoR.translate(0.34, 0.12, 0);
+        const wR = new THREE.Mesh(wingGeoR, wMat);
+        wR.position.set(0.08, 0.1, 0);
+        u.backGearGroup.add(wL, wR);
+        u.wingL = wL; u.wingR = wR;
+      } else if (backKey === 'cape') {
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.92, 0.04), this.mats.velvetRed);
+        cape.position.set(0, -0.22, -0.05);
+        cape.rotation.x = 0.18;
+        u.backGearGroup.add(cape);
+      } else if (backKey === 'backpack') {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.22), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }));
+        pack.position.set(0, 0.04, -0.08);
+        u.backGearGroup.add(pack);
+      } else if (backKey === 'jetpack') {
+        [-0.13, 0.13].forEach((tx) => {
+          const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.46, 12), this.mats.chrome);
+          tank.position.set(tx, 0.05, -0.08);
+          const flame = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          flame.rotation.x = Math.PI;
+          flame.position.set(tx, -0.28, -0.08);
+          u.backGearGroup.add(tank, flame);
+        });
+      } else if (backKey === 'guitar') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.1, 14), this.mats.wood);
+        body.rotation.x = Math.PI / 2;
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.05), this.mats.darkWood);
+        neck.position.set(0.18, 0.36, 0);
+        neck.rotation.z = -0.45;
+        u.backGearGroup.add(body, neck);
+      }
+    }
+
+    // Floating Pet Companion rebuild
+    const petKey = data.pet || 'none';
+    if (u.currentPet !== petKey) {
+      u.currentPet = petKey;
+      u.petGroup.clear();
+      if (petKey === 'coffee_bot') {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.26, 14), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), this.mats.gold);
+        lid.position.y = 0.15;
+        u.petGroup.add(c, lid);
+      } else if (petKey === 'drone') {
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), this.mats.chrome);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        eye.position.z = 0.14;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 8, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        ring.rotation.x = Math.PI / 2;
+        u.petGroup.add(core, eye, ring);
+      } else if (petKey === 'star') {
+        const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        u.petGroup.add(st);
+      } else if (petKey === 'cat') {
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 6), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        earL.position.set(-0.1, 0.17, 0);
+        const earR = earL.clone(); earR.position.x = 0.1;
+        u.petGroup.add(head, earL, earR);
+      } else if (petKey === 'dragon') {
+        const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x065f46 }));
+        const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        w1.position.set(0, 0.08, -0.05);
+        u.petGroup.add(body, w1);
+      }
+    }
+
+    // Hat rebuild
     const hatKey = data.isVIP && (!data.hat || data.hat === 'none') ? 'crown' : (data.hat || 'none');
     if (u.currentHat !== hatKey) {
       u.currentHat = hatKey;
@@ -1343,8 +1550,7 @@ export class VirtualCafeWorld {
         const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         earL.rotation.z = Math.PI / 2;
         earL.position.set(-0.29, -0.22, 0);
-        const earR = earL.clone();
-        earR.position.x = 0.29;
+        const earR = earL.clone(); earR.position.x = 0.29;
         u.hatGroup.add(band, earL, earR);
       } else if (hatKey === 'chef') {
         const puff = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), new THREE.MeshStandardMaterial({ color: 0xffffff }));
@@ -1362,6 +1568,18 @@ export class VirtualCafeWorld {
   animateAvatar(root, t, isMoving, animState = 'idle', isSitting = false) {
     const u = root.userData;
     if (!u) return;
+
+    // Animated flapping wings & bobbing pet
+    if (u.wingL && u.wingR) {
+      const flap = Math.sin(t * 5.5) * 0.32;
+      u.wingL.rotation.y = 0.35 + flap;
+      u.wingR.rotation.y = -0.35 - flap;
+    }
+    if (u.petGroup && u.petGroup.children.length > 0) {
+      u.petGroup.position.y = 1.55 + Math.sin(t * 3.2) * 0.16;
+      u.petGroup.rotation.y = t * 1.4;
+    }
+
     if (isSitting) {
       u.legL.rotation.x = -Math.PI / 2.2;
       u.legR.rotation.x = -Math.PI / 2.2;

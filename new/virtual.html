@@ -69,6 +69,9 @@
     </div>
 
     <div class="vc-hud-group">
+      <button type="button" id="openMiniGamesBtn" class="vc-icon-btn active" title="بلياردو وألعاب داخل القهوة 🎱" aria-label="ألعاب القهوة">
+        <i class="fa-solid fa-gamepad"></i>
+      </button>
       <button type="button" id="toggleBuildBtn" class="vc-icon-btn" title="وضع البناء وإضافة/حذف الأثاث (B)" aria-label="وضع البناء">
         <i class="fa-solid fa-hammer"></i>
       </button>
@@ -204,11 +207,49 @@
         </div>
       </section>
 
-      <!-- TAB 3: AVATAR STUDIO -->
+      <!-- TAB 3: ENHANCED AVATAR STUDIO -->
       <section id="tab-avatar" class="vc-tab-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="vc-section-sub">خصص شخصيتك 3D بالكامل — كل التغييرات تظهر فوراً لكل اللاعبين!</span>
+          <button type="button" id="randomizeAvatarBtn" class="vc-build-btn primary">
+            <i class="fa-solid fa-shuffle"></i> ستايل عشوائي 🎲
+          </button>
+        </div>
         <div>
-          <h2 class="vc-section-title">لون اللبس <span class="vc-section-sub">24 لون متزامن أونلاين</span></h2>
+          <h2 class="vc-section-title">شارة الاسم (Minecraft Badge)</h2>
+          <div id="mcBadgesGrid" class="vc-grid compact"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">لون البشرة</h2>
+          <div id="skinTonesGrid" class="vc-grid swatches"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">لون الجاكيت واللبس (24 لون)</h2>
           <div id="outfitColorsGrid" class="vc-grid swatches"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">لون البنطلون</h2>
+          <div id="pantsColorsGrid" class="vc-grid swatches"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">تسريحة الشعر</h2>
+          <div id="hairStylesGrid" class="vc-grid compact"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">لون الشعر</h2>
+          <div id="hairColorsGrid" class="vc-grid swatches"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">النظارات والفايزر</h2>
+          <div id="eyewearGrid" class="vc-grid compact"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">الأجنحة ومعدات الظهر (متحركة 3D)</h2>
+          <div id="backGearGrid" class="vc-grid compact"></div>
+        </div>
+        <div>
+          <h2 class="vc-section-title">المرافق الطائر (3D Pet Companion)</h2>
+          <div id="petsGrid" class="vc-grid compact"></div>
         </div>
         <div>
           <h2 class="vc-section-title">الإكسسوارات والقبعات</h2>
@@ -332,6 +373,105 @@
             <i class="fa-solid fa-door-open"></i> العودة للصالة
           </a>
         </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Mini-Games Hub (Billiards 1v1 / 2v2 Teams + Barista + Dice + Darts + Leaderboard) -->
+  <dialog id="miniGamesDialog" class="vc-dialog vc-mg-dialog" closedby="any" aria-labelledby="mgTitle">
+    <div class="vc-dialog-header">
+      <h1 id="mgTitle" class="vc-dialog-title">
+        <i class="fa-solid fa-gamepad"></i> ألعاب القهوة المباشرة (بلياردو أونلاين وتحديات)
+      </h1>
+      <form method="dialog">
+        <button type="submit" class="vc-dialog-close" aria-label="إغلاق الألعاب" autofocus>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </form>
+    </div>
+
+    <nav class="vc-tabs" aria-label="الألعاب المصغرة">
+      <button type="button" class="vc-tab-btn vc-mg-tab active" data-mg="pool">🎱 بلياردو (1v1 / فرق)</button>
+      <button type="button" class="vc-tab-btn vc-mg-tab" data-mg="barista">☕ تحدي الباريستا</button>
+      <button type="button" class="vc-tab-btn vc-mg-tab" data-mg="dice">🎲 نرد القهوة</button>
+      <button type="button" class="vc-tab-btn vc-mg-tab" data-mg="darts">🎯 دارتس</button>
+      <button type="button" class="vc-tab-btn vc-mg-tab" data-mg="leaders">🏆 المتصدرين</button>
+    </nav>
+
+    <div class="vc-dialog-body">
+      <!-- 1. BILLIARDS / POOL -->
+      <section id="mg-pool" class="vc-tab-panel vc-mg-panel active">
+        <div class="vc-build-actions">
+          <button type="button" id="poolSoloBtn" class="vc-build-btn">🎯 تدريب فردي</button>
+          <button type="button" id="poolCreate1v1Btn" class="vc-build-btn primary">⚔️ إنشاء غرفة 1 ضد 1</button>
+          <button type="button" id="poolCreate2v2Btn" class="vc-build-btn primary">👥 إنشاء فريق ضد فريق (2v2)</button>
+          <button type="button" id="poolResetBtn" class="vc-build-btn">🔄 ترتيب الكرات</button>
+          <button type="button" id="poolLeaveRoomBtn" class="vc-build-btn danger" style="display:none;">🚪 مغادرة الغرفة</button>
+        </div>
+
+        <div id="poolStatusBanner" class="vc-mg-banner">🎱 تدريب فردي — اسحب بالماوس أو بإصبعك للتصويب والضرب</div>
+        <div id="poolTeamsBar" class="vc-teams-bar"></div>
+
+        <div class="vc-pool-wrap">
+          <canvas id="poolCanvas" width="760" height="400"></canvas>
+        </div>
+
+        <div>
+          <h2 class="vc-section-title">ادعُ أصدقاءك للبلياردو</h2>
+          <div id="poolFriendsInviteList" class="vc-build-strip"></div>
+        </div>
+
+        <div>
+          <h2 class="vc-section-title">غرف البلياردو المفتوحة الآن (Firebase)</h2>
+          <div id="poolOpenRoomsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 2. BARISTA SPEED RUSH -->
+      <section id="mg-barista" class="vc-tab-panel vc-mg-panel">
+        <div id="baristaOrderText" class="vc-mg-banner">☕ اضغط "ابدأ التحدي" وحضّر أكبر عدد من الطلبات في 25 ثانية!</div>
+        <div id="baristaScoreText" class="vc-card-desc" style="text-align:center;font-size:0.95rem;">النقاط: 0</div>
+        <button type="button" id="baristaStartBtn" class="vc-interact-btn" style="align-self:center;">
+          <i class="fa-solid fa-play"></i> ابدأ تحدي الباريستا
+        </button>
+        <div id="baristaButtonsGrid" class="vc-grid compact"></div>
+      </section>
+
+      <!-- 3. LUCKY DICE DUEL -->
+      <section id="mg-dice" class="vc-tab-panel vc-mg-panel">
+        <div class="vc-mg-banner">🎲 تحدى سيد القهوجي في رمية النرد واربح +15 بن ذهبي!</div>
+        <div class="vc-dice-arena">
+          <div class="vc-card" style="align-items:center;">
+            <div class="vc-card-title">رميتك أنت</div>
+            <div id="diceMyDisplay" style="font-size:2.4rem;">🎲 🎲</div>
+          </div>
+          <div class="vc-card" style="align-items:center;">
+            <div class="vc-card-title">رمية سيد 🤵</div>
+            <div id="diceSayedDisplay" style="font-size:2.4rem;">🎲 🎲</div>
+          </div>
+        </div>
+        <div id="diceResultText" class="vc-card-title" style="text-align:center;color:var(--vc-gold);">اضغط ارمي النرد لتبدأ!</div>
+        <button type="button" id="diceRollBtn" class="vc-interact-btn" style="align-self:center;">
+          <i class="fa-solid fa-dice"></i> ارمي النرد الآن
+        </button>
+      </section>
+
+      <!-- 4. CAFE DARTS -->
+      <section id="mg-darts" class="vc-tab-panel vc-mg-panel">
+        <div id="dartsStatusText" class="vc-mg-banner">🎯 صوّب في المنتصف (50 نقطة) — الأسهم المتبقية: 5</div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="dartsCanvas" width="260" height="260" style="border-radius:50%;border:2px solid var(--vc-gold);max-width:100%;"></canvas>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button type="button" id="dartsThrowBtn" class="vc-interact-btn"><i class="fa-solid fa-bullseye"></i> ارمي السهم!</button>
+          <button type="button" id="dartsResetBtn" class="vc-build-btn">🔄 جولة جديدة</button>
+        </div>
+      </section>
+
+      <!-- 5. LIVE LEADERBOARD -->
+      <section id="mg-leaders" class="vc-tab-panel vc-mg-panel">
+        <h2 class="vc-section-title">🏆 أبطال القهوة 3D (أكثر حبات بن ذهبية)</h2>
+        <div id="cafeLeaderboardList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
     </div>
   </dialog>

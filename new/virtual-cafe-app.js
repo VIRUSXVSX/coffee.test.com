@@ -5,9 +5,12 @@ import {
 import {
   ROOM_ZONES, PORTAL_DEFINITIONS, ATMOSPHERE_PRESETS, FLOOR_THEMES,
   CAFE_MENU, QUICK_EMOTES, OUTFIT_COLORS, HAT_OPTIONS, AURA_OPTIONS,
+  SKIN_TONES, PANTS_COLORS, HAIR_STYLES, HAIR_COLORS, EYEWEAR_OPTIONS,
+  BACK_GEAR_OPTIONS, PET_OPTIONS, MINECRAFT_BADGES,
   ANIM_OPTIONS, FURNITURE_CATALOG, WEATHER_OPTIONS, getRankForBeans
 } from './virtual-cafe-catalog.js';
 import { VirtualCafeWorld } from './virtual-cafe-world.js';
+import { VirtualCafeMiniGames } from './virtual-cafe-games.js';
 
 /* ==========================================================================
    1. PROCEDURAL WEB AUDIO SOUNDSCAPE & SFX ENGINE
@@ -199,6 +202,14 @@ const me = {
   x: 0, y: 0, z: 4.5, rotY: Math.PI,
   room: '☕ الساحة الرئيسية والبار',
   outfitColor: savedPrefs.outfitColor || '#d97706',
+  skinTone: savedPrefs.skinTone || '#f1c29b',
+  pantsColor: savedPrefs.pantsColor || '#1e293b',
+  hairStyle: savedPrefs.hairStyle || 'short',
+  hairColor: savedPrefs.hairColor || '#1a1412',
+  eyewear: savedPrefs.eyewear || 'none',
+  backGear: savedPrefs.backGear || 'none',
+  pet: savedPrefs.pet || 'none',
+  mcBadge: savedPrefs.mcBadge || 'auto',
   hat: savedPrefs.hat || 'none',
   aura: savedPrefs.aura || 'none',
   scale: savedPrefs.scale || 1,
@@ -236,7 +247,10 @@ const buildState = {
 function savePrefs() {
   try {
     localStorage.setItem('vc3d_prefs', JSON.stringify({
-      outfitColor: me.outfitColor, hat: me.hat, aura: me.aura, scale: me.scale, beans: me.beans, ...settings
+      outfitColor: me.outfitColor, skinTone: me.skinTone, pantsColor: me.pantsColor,
+      hairStyle: me.hairStyle, hairColor: me.hairColor, eyewear: me.eyewear,
+      backGear: me.backGear, pet: me.pet, mcBadge: me.mcBadge,
+      hat: me.hat, aura: me.aura, scale: me.scale, beans: me.beans, ...settings
     }));
   } catch {}
 }
@@ -247,7 +261,13 @@ function addBeans(amount) {
   const rank = getRankForBeans(me.beans);
   rankBadgeEl.textContent = `${rank.icon} ${rank.title}`;
   savePrefs();
-  if (myPlayerRef) set(ref(rtdb, `tv_rooms/virtual_cafe_3d_stats/${me.id}/beans`), me.beans).catch(() => {});
+  if (myPlayerRef) {
+    set(ref(rtdb, `tv_rooms/virtual_cafe_3d_stats/${me.id}`), {
+      name: me.name,
+      beans: me.beans,
+      updatedAt: Date.now()
+    }).catch(() => {});
+  }
 }
 
 // Create my 3D avatar
@@ -287,7 +307,10 @@ function syncMeToServer(force = false) {
     id: me.id, name: me.name, photoURL: me.photoURL,
     x: Number(me.x.toFixed(2)), y: Number(me.y.toFixed(2)), z: Number(me.z.toFixed(2)),
     rotY: Number(me.rotY.toFixed(2)), room: me.room,
-    outfitColor: me.outfitColor, hat: me.hat, aura: me.aura, scale: me.scale,
+    outfitColor: me.outfitColor, skinTone: me.skinTone, pantsColor: me.pantsColor,
+    hairStyle: me.hairStyle, hairColor: me.hairColor, eyewear: me.eyewear,
+    backGear: me.backGear, pet: me.pet, mcBadge: me.mcBadge,
+    hat: me.hat, aura: me.aura, scale: me.scale,
     isVIP: me.isVIP, anim: me.anim, sitting: me.sitting,
     hasDrink: me.hasDrink, drinkName: me.drinkName, drinkTimeout: me.drinkTimeout,
     emote: me.emote, emoteTimeout: me.emoteTimeout,
@@ -328,21 +351,26 @@ function initFirebaseListeners() {
     renderOnlinePlayersList();
   });
 
-  // 2. Live Chat Feed
+  // 2. Live Roblox/Minecraft Auto-Delete Chat Feed
   onValue(ref(rtdb, 'tv_rooms/virtual_cafe_3d_chat'), (snap) => {
-    const list = Object.values(snap.val() || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-12);
-    chatLogEl.innerHTML = '';
-    list.forEach((item) => {
-      const div = document.createElement('div');
-      div.className = 'vc-chat-log-item';
-      const strong = document.createElement('strong');
-      strong.textContent = item.name || 'زبون';
-      const span = document.createElement('span');
-      span.textContent = item.text || '';
-      div.append(strong, span);
-      chatLogEl.appendChild(div);
+    const raw = snap.val() || {};
+    const now = Date.now();
+    const entries = Object.entries(raw).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+
+    // Auto-delete messages older than 18s from Firebase RTDB so chat stays fresh
+    entries.forEach(([key, item]) => {
+      if (now - (item.ts || 0) > 18000) {
+        remove(ref(rtdb, `tv_rooms/virtual_cafe_3d_chat/${key}`)).catch(() => {});
+      }
     });
-    chatLogEl.scrollTop = chatLogEl.scrollHeight;
+
+    const recent = entries.filter(([, item]) => now - (item.ts || 0) <= 14000).slice(-8);
+    chatLogEl.innerHTML = '';
+    recent.forEach(([, item]) => {
+      const age = now - (item.ts || now);
+      const remaining = Math.max(1500, 12000 - age);
+      appendRobloxChatLine(item.name || 'زبون', item.text || '', item.tag || 'CAFE', item.tagColor || '#55ff55', remaining);
+    });
   });
 
   // 3. Live Shared Furniture (Add & Single-Item Remove synced cleanly!)
@@ -468,7 +496,20 @@ function undoLastPlaced() {
    5. DESKTOP & MOBILE CONTROLS + RAYCAST INTERACTIONS
    ========================================================================== */
 window.addEventListener('keydown', (e) => {
-  if (document.activeElement === chatInput || hubDialog.open) return;
+  if (document.activeElement === chatInput) {
+    if (e.code === 'Escape') { chatInput.blur(); }
+    return;
+  }
+  if (hubDialog.open) return;
+
+  // Roblox / Minecraft quick chat shortcut (/ or T)
+  if (e.key === '/' || e.code === 'KeyT') {
+    e.preventDefault();
+    chatInput.focus();
+    if (e.key === '/') chatInput.value = '/';
+    return;
+  }
+
   keys[e.code] = true;
   if (e.code === 'Space') triggerJump();
   if (e.code === 'KeyE') triggerInteract();
@@ -482,55 +523,96 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+// Prevent stuck movement/camera on window blur or tab switch
+window.addEventListener('blur', () => {
+  Object.keys(keys).forEach((k) => { keys[k] = false; });
+  isDragging = false;
+  activeTouches.clear();
+});
+
+// Bulletproof Roblox-Style Right-Click Orbit + Left-Click Tap-to-Walk + Touch Pinch
 let isDragging = false;
 let dragMoved = false;
+let dragButton = 0;
+let dragPointerId = null;
 let lastPointerX = 0;
 let lastPointerY = 0;
 const activeTouches = new Map();
 let lastPinchDist = 0;
 
+// Disable browser context menu on 3D canvas so Right-Click smoothly orbits camera!
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
 canvas.addEventListener('pointerdown', (e) => {
-  activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activeTouches.size === 1) {
-    isDragging = true;
-    dragMoved = false;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-  } else if (activeTouches.size === 2) {
-    const pts = [...activeTouches.values()];
-    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  if (e.pointerType === 'touch') {
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 2) {
+      isDragging = false;
+      const pts = [...activeTouches.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      return;
+    }
   }
+  isDragging = true;
+  dragMoved = false;
+  dragButton = e.button; // 0 = left, 2 = right (Roblox camera orbit)
+  dragPointerId = e.pointerId;
+  lastPointerX = e.clientX;
+  lastPointerY = e.clientY;
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
 
 window.addEventListener('pointermove', (e) => {
-  if (activeTouches.has(e.pointerId)) activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activeTouches.size === 2) {
-    const pts = [...activeTouches.values()];
-    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (lastPinchDist > 0) settings.camDist = Math.max(4, Math.min(20, settings.camDist - (dist - lastPinchDist) * 0.03));
-    lastPinchDist = dist;
+  if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 2) {
+      const pts = [...activeTouches.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) settings.camDist = Math.max(1.5, Math.min(20, settings.camDist - (dist - lastPinchDist) * 0.03));
+      lastPinchDist = dist;
+      return;
+    }
+  }
+
+  // Safety: if mouse button was released outside window, stop dragging immediately
+  if (e.pointerType === 'mouse' && e.buttons === 0 && isDragging) {
+    isDragging = false;
+    dragPointerId = null;
     return;
   }
-  if (!isDragging) return;
+
+  if (!isDragging || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
   const dx = e.clientX - lastPointerX;
   const dy = e.clientY - lastPointerY;
-  if (Math.hypot(dx, dy) > 4) dragMoved = true;
-  camYaw -= dx * 0.0055 * settings.sensitivity;
-  camPitch = Math.max(0.14, Math.min(1.18, camPitch + dy * 0.0045 * settings.sensitivity));
+  if (Math.hypot(dx, dy) > 3) dragMoved = true;
+  camYaw -= dx * 0.0058 * settings.sensitivity;
+  camPitch = Math.max(0.12, Math.min(1.22, camPitch + dy * 0.0046 * settings.sensitivity));
   lastPointerX = e.clientX;
   lastPointerY = e.clientY;
 });
 
-window.addEventListener('pointerup', (e) => {
-  const wasSingle = activeTouches.size === 1;
-  activeTouches.delete(e.pointerId);
-  if (activeTouches.size < 2) lastPinchDist = 0;
-  if (isDragging && wasSingle && !dragMoved && e.target === canvas) handleCanvasTap(e.clientX, e.clientY);
-  if (activeTouches.size === 0) isDragging = false;
-});
+const endPointerDrag = (e) => {
+  if (e.pointerType === 'touch') {
+    activeTouches.delete(e.pointerId);
+    if (activeTouches.size < 2) lastPinchDist = 0;
+  }
+  if (dragPointerId !== null && e.pointerId === dragPointerId) {
+    // Only Left-Click (button 0) or Touch tap triggers walk/interact; Right-Click NEVER hijacks movement!
+    const isLeftOrTouch = e.pointerType === 'touch' || dragButton === 0;
+    if (isDragging && !dragMoved && isLeftOrTouch && e.type === 'pointerup') {
+      handleCanvasTap(e.clientX, e.clientY);
+    }
+    isDragging = false;
+    dragPointerId = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+  }
+};
+
+window.addEventListener('pointerup', endPointerDrag);
+window.addEventListener('pointercancel', endPointerDrag);
 
 canvas.addEventListener('wheel', (e) => {
-  settings.camDist = Math.max(4, Math.min(22, settings.camDist + e.deltaY * 0.008));
+  settings.camDist = Math.max(1.4, Math.min(22, settings.camDist + e.deltaY * 0.008));
 }, { passive: true });
 
 const raycaster = new THREE.Raycaster();
@@ -619,6 +701,10 @@ function triggerJump() {
 
 function triggerInteract() {
   if (!activeInteract) return;
+  if (activeInteract.type === 'game') {
+    miniGames.open(activeInteract.data.id);
+    return;
+  }
   if (activeInteract.type === 'portal') {
     showToast(`جاري الانتقال إلى ${activeInteract.data.label}...`);
     setTimeout(() => { window.location.href = activeInteract.data.url; }, 220);
@@ -669,13 +755,70 @@ function orderFromMenu(item) {
   });
 }
 
+function appendRobloxChatLine(name, text, tag = 'CAFE', tagColor = '#55ff55', ttlMs = 11000) {
+  const div = document.createElement('div');
+  div.className = 'vc-chat-log-item';
+  const badge = document.createElement('span');
+  badge.className = 'vc-chat-tag';
+  badge.style.color = tagColor;
+  badge.textContent = `[${tag}]`;
+  const strong = document.createElement('strong');
+  strong.textContent = `${name}:`;
+  const span = document.createElement('span');
+  span.textContent = text;
+  div.append(badge, strong, span);
+  chatLogEl.appendChild(div);
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+
+  // Auto-fade & auto-delete like Minecraft / Roblox chat!
+  setTimeout(() => {
+    div.classList.add('fading');
+    setTimeout(() => div.remove(), 500);
+  }, ttlMs);
+}
+
 function sendChatMessage() {
   const text = chatInput.value.trim();
   if (!text) return;
+
+  // Roblox / Minecraft Slash Commands
+  if (text.startsWith('/')) {
+    const cmd = text.toLowerCase().split(' ')[0];
+    if (cmd === '/dance') { me.anim = 'dance'; syncMeToServer(true); showToast('🕺 وضع الرقص!'); }
+    else if (cmd === '/wave') { me.anim = 'wave'; syncMeToServer(true); showToast('👋 تحية للصحاب!'); }
+    else if (cmd === '/cheer') { me.anim = 'cheer'; syncMeToServer(true); showToast('🙌 تشجيع!'); }
+    else if (cmd === '/idle' || cmd === '/stop') { me.anim = 'idle'; syncMeToServer(true); }
+    else if (cmd === '/fireworks' || cmd === '/fw') { triggerFireworks(); }
+    else if (cmd === '/clear') { chatLogEl.innerHTML = ''; showToast('تم مسح الشات'); }
+    else {
+      appendRobloxChatLine('النظام', 'الأوامر: /dance  /wave  /cheer  /stop  /fireworks  /clear', 'HELP', '#38bdf8', 9000);
+    }
+    chatInput.value = '';
+    chatInput.blur();
+    return;
+  }
+
+  const badgeChoice = MINECRAFT_BADGES.find((b) => b.id === me.mcBadge) || MINECRAFT_BADGES[0];
+  const tagText = me.isVIP ? 'VIP' : (badgeChoice.id === 'auto' ? 'CAFE' : badgeChoice.label);
+  const tagColor = me.isVIP ? '#ffaa00' : badgeChoice.color;
+
   me.message = text;
   me.msgTimeout = Date.now() + 6500;
   syncMeToServer(true);
-  push(ref(rtdb, 'tv_rooms/virtual_cafe_3d_chat'), { uid: me.id, name: me.name, text, ts: Date.now() }).catch(() => {});
+
+  const msgRef = push(ref(rtdb, 'tv_rooms/virtual_cafe_3d_chat'));
+  set(msgRef, {
+    uid: me.id,
+    name: me.name,
+    tag: tagText,
+    tagColor,
+    text,
+    ts: Date.now()
+  }).catch(() => {});
+
+  // Auto-delete from Firebase RTDB after 15 seconds so chat stays clean like Roblox/Minecraft
+  setTimeout(() => { remove(msgRef).catch(() => {}); }, 15000);
+
   audio.playSfx('chat');
   chatInput.value = '';
   chatInput.blur();
@@ -770,32 +913,44 @@ function renderHubContent() {
     menuGrid.appendChild(card);
   });
 
-  // Avatar Studio
-  const colorsGrid = $('outfitColorsGrid');
-  colorsGrid.innerHTML = '';
-  OUTFIT_COLORS.forEach((hex) => {
-    const sw = document.createElement('button');
-    sw.type = 'button';
-    sw.className = 'vc-swatch' + (me.outfitColor === hex ? ' selected' : '');
-    sw.style.background = hex;
-    sw.addEventListener('click', () => {
-      me.outfitColor = hex;
-      world.updateAvatarAppearance(myAvatar, me);
-      syncMeToServer(true); savePrefs();
-      colorsGrid.querySelectorAll('.vc-swatch').forEach((s) => s.classList.remove('selected'));
-      sw.classList.add('selected');
+  const makeSwatchGrid = (containerId, colors, currentVal, onSelect) => {
+    const el = $(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    colors.forEach((hex) => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'vc-swatch' + (currentVal === hex ? ' selected' : '');
+      sw.style.background = hex;
+      sw.addEventListener('click', () => {
+        onSelect(hex);
+        el.querySelectorAll('.vc-swatch').forEach((s) => s.classList.remove('selected'));
+        sw.classList.add('selected');
+      });
+      el.appendChild(sw);
     });
-    colorsGrid.appendChild(sw);
-  });
+  };
+
+  const applyAvatarUpdate = () => {
+    world.updateAvatarAppearance(myAvatar, me);
+    syncMeToServer(true);
+    savePrefs();
+  };
+
+  makeSwatchGrid('outfitColorsGrid', OUTFIT_COLORS, me.outfitColor, (hex) => { me.outfitColor = hex; applyAvatarUpdate(); });
+  makeSwatchGrid('skinTonesGrid', SKIN_TONES, me.skinTone, (hex) => { me.skinTone = hex; applyAvatarUpdate(); });
+  makeSwatchGrid('pantsColorsGrid', PANTS_COLORS, me.pantsColor, (hex) => { me.pantsColor = hex; applyAvatarUpdate(); });
+  makeSwatchGrid('hairColorsGrid', HAIR_COLORS, me.hairColor, (hex) => { me.hairColor = hex; applyAvatarUpdate(); });
 
   const makeSelectableGrid = (containerId, list, currentVal, onSelect) => {
     const el = $(containerId);
+    if (!el) return;
     el.innerHTML = '';
     list.forEach((item) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'vc-card' + (currentVal === item.id ? ' selected' : '');
-      card.innerHTML = `<div class="vc-card-head"><span>${item.icon}</span></div><div class="vc-card-title">${item.name}</div>`;
+      card.innerHTML = `<div class="vc-card-head"><span>${item.icon || '🏷️'}</span></div><div class="vc-card-title" ${item.color ? `style="color:${item.color}"` : ''}>${item.name || item.label}</div>`;
       card.addEventListener('click', () => {
         onSelect(item);
         el.querySelectorAll('.vc-card').forEach((c) => c.classList.remove('selected'));
@@ -805,8 +960,13 @@ function renderHubContent() {
     });
   };
 
-  makeSelectableGrid('hatsGrid', HAT_OPTIONS, me.hat, (h) => { me.hat = h.id; world.updateAvatarAppearance(myAvatar, me); syncMeToServer(true); savePrefs(); });
-  makeSelectableGrid('aurasGrid', AURA_OPTIONS, me.aura, (a) => { me.aura = a.id; world.updateAvatarAppearance(myAvatar, me); syncMeToServer(true); savePrefs(); });
+  makeSelectableGrid('hairStylesGrid', HAIR_STYLES, me.hairStyle, (h) => { me.hairStyle = h.id; applyAvatarUpdate(); });
+  makeSelectableGrid('eyewearGrid', EYEWEAR_OPTIONS, me.eyewear, (e) => { me.eyewear = e.id; applyAvatarUpdate(); });
+  makeSelectableGrid('hatsGrid', HAT_OPTIONS, me.hat, (h) => { me.hat = h.id; applyAvatarUpdate(); });
+  makeSelectableGrid('backGearGrid', BACK_GEAR_OPTIONS, me.backGear, (g) => { me.backGear = g.id; applyAvatarUpdate(); });
+  makeSelectableGrid('petsGrid', PET_OPTIONS, me.pet, (p) => { me.pet = p.id; applyAvatarUpdate(); });
+  makeSelectableGrid('aurasGrid', AURA_OPTIONS, me.aura, (a) => { me.aura = a.id; applyAvatarUpdate(); });
+  makeSelectableGrid('mcBadgesGrid', MINECRAFT_BADGES, me.mcBadge, (b) => { me.mcBadge = b.id; applyAvatarUpdate(); });
   makeSelectableGrid('animsGrid', ANIM_OPTIONS, me.anim, (an) => { me.anim = an.id; syncMeToServer(true); });
 
   // Furniture Colors & Catalog in Hub
@@ -885,10 +1045,29 @@ function bindUIEvents() {
   document.querySelectorAll('.vc-tab-btn').forEach((btn) => btn.addEventListener('click', () => openHubTab(btn.dataset.tab)));
 
   $('openHubBtn').addEventListener('click', () => openHubTab('rooms'));
+  $('openMiniGamesBtn').addEventListener('click', () => miniGames.open('pool'));
   $('openMenuBtn').addEventListener('click', () => openHubTab('menu'));
   $('openAvatarBtn').addEventListener('click', () => openHubTab('avatar'));
   $('openPlayersBtn').addEventListener('click', () => openHubTab('players'));
   $('openSettingsBtn').addEventListener('click', () => openHubTab('settings'));
+  $('randomizeAvatarBtn').addEventListener('click', () => {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    me.outfitColor = pick(OUTFIT_COLORS);
+    me.skinTone = pick(SKIN_TONES.slice(0, 6));
+    me.pantsColor = pick(PANTS_COLORS);
+    me.hairStyle = pick(HAIR_STYLES).id;
+    me.hairColor = pick(HAIR_COLORS);
+    me.eyewear = pick(EYEWEAR_OPTIONS).id;
+    me.hat = pick(HAT_OPTIONS).id;
+    me.backGear = pick(BACK_GEAR_OPTIONS).id;
+    me.pet = pick(PET_OPTIONS).id;
+    me.aura = pick(AURA_OPTIONS).id;
+    world.updateAvatarAppearance(myAvatar, me);
+    syncMeToServer(true);
+    savePrefs();
+    renderHubContent();
+    showToast('🎲 تم إنشاء ستايل شخصية عشوائي رهيب!');
+  });
   $('toggleBuildBtn').addEventListener('click', () => toggleBuildMode());
   $('fireworksBtn').addEventListener('click', triggerFireworks);
   $('minimapWrap').addEventListener('click', () => openHubTab('rooms'));
@@ -991,17 +1170,27 @@ function updateProjectedLabel(id, worldPos, playerData) {
   const hasMsg = playerData.message && now < (playerData.msgTimeout || 0);
   const hasEmote = playerData.emote && now < (playerData.emoteTimeout || 0);
   const hasDrink = playerData.hasDrink && now < (playerData.drinkTimeout || 0);
-  const key = `${playerData.name}|${playerData.isVIP}|${hasMsg ? playerData.message : ''}|${hasEmote ? playerData.emote : ''}|${hasDrink}`;
+  const badgeChoice = MINECRAFT_BADGES.find((b) => b.id === playerData.mcBadge) || MINECRAFT_BADGES[0];
+  const tagText = playerData.isVIP ? 'VIP' : (badgeChoice.id === 'auto' ? 'CAFE' : badgeChoice.label);
+  const tagColor = playerData.isVIP ? '#ffaa00' : badgeChoice.color;
+  const key = `${playerData.name}|${tagText}|${tagColor}|${hasMsg ? playerData.message : ''}|${hasEmote ? playerData.emote : ''}|${hasDrink}`;
 
   if (el.dataset.key !== key) {
     el.dataset.key = key;
     el.innerHTML = '';
     if (hasEmote) { const em = document.createElement('div'); em.className = 'vc-emote-3d'; em.textContent = playerData.emote; el.appendChild(em); }
     if (hasMsg) { const bub = document.createElement('div'); bub.className = 'vc-chat-bubble-3d'; bub.textContent = playerData.message; el.appendChild(bub); }
-    const pill = document.createElement('div');
-    pill.className = 'vc-name-pill' + (playerData.isVIP ? ' is-vip' : '');
-    pill.textContent = `${playerData.isVIP ? '👑 ' : ''}${playerData.name || 'زبون'}${hasDrink ? ' ☕' : ''}`;
-    el.appendChild(pill);
+    const mcTag = document.createElement('div');
+    mcTag.className = 'vc-mc-badge' + (playerData.isVIP ? ' is-vip' : '');
+    const prefix = document.createElement('span');
+    prefix.className = 'vc-mc-rank';
+    prefix.style.color = tagColor;
+    prefix.textContent = `[${tagText}]`;
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'vc-mc-name';
+    nameSpan.textContent = `${playerData.name || 'زبون'}${hasDrink ? ' ☕' : ''}`;
+    mcTag.append(prefix, nameSpan);
+    el.appendChild(mcTag);
   }
 }
 
@@ -1046,6 +1235,24 @@ fpsBadge.classList.toggle('show', settings.showFps);
 beansCountEl.textContent = me.beans;
 const initRank = getRankForBeans(me.beans);
 rankBadgeEl.textContent = `${initRank.icon} ${initRank.title}`;
+const miniGames = new VirtualCafeMiniGames({
+  me,
+  addBeans,
+  showToast,
+  playSfx: (t) => audio.playSfx(t),
+  triggerWinCelebration: (announceText) => {
+    triggerFireworks();
+    if (announceText) {
+      me.message = announceText;
+      me.msgTimeout = Date.now() + 6000;
+      syncMeToServer(true);
+      push(ref(rtdb, 'tv_rooms/virtual_cafe_3d_chat'), {
+        uid: me.id, name: me.name, text: announceText, ts: Date.now()
+      }).catch(() => {});
+    }
+  }
+});
+
 renderHubContent();
 bindUIEvents();
 
@@ -1133,11 +1340,16 @@ function animate() {
     }
   }
 
-  // Proximity Prompt
+  // Proximity Prompt (Game Stations -> Portals -> Seats)
   activeInteract = null;
   if (!buildState.active) {
-    for (const p of world.portals) {
-      if (Math.hypot(me.x - p.x, me.z - p.z) < 2.6) { activeInteract = { type: 'portal', data: p }; break; }
+    for (const gs of world.gameStations) {
+      if (Math.hypot(me.x - gs.x, me.z - gs.z) < gs.radius) { activeInteract = { type: 'game', data: gs }; break; }
+    }
+    if (!activeInteract) {
+      for (const p of world.portals) {
+        if (Math.hypot(me.x - p.x, me.z - p.z) < 2.6) { activeInteract = { type: 'portal', data: p }; break; }
+      }
     }
     if (!activeInteract) {
       for (const s of world.seats) {
@@ -1148,7 +1360,11 @@ function animate() {
 
   if (activeInteract) {
     interactPrompt.classList.add('visible');
-    if (activeInteract.type === 'portal') {
+    if (activeInteract.type === 'game') {
+      interactTitle.textContent = `${activeInteract.data.icon} ${activeInteract.data.label}`;
+      interactSub.textContent = activeInteract.data.sub;
+      interactBtn.innerHTML = '<i class="fa-solid fa-gamepad"></i> العب الآن (E)';
+    } else if (activeInteract.type === 'portal') {
       interactTitle.textContent = `${activeInteract.data.icon} ${activeInteract.data.label}`;
       interactSub.textContent = activeInteract.data.sub;
       interactBtn.innerHTML = '<i class="fa-solid fa-door-open"></i> دخول الآن (E)';
@@ -1176,13 +1392,14 @@ function animate() {
 
   if (settings.showNameplates) updateProjectedLabel(me.id, myAvatar.position, me);
 
-  // Camera Modes (including Smooth Cinematic Showcase Tour!)
+  // Camera Modes (Roblox-style: scrolling all the way in enters 1st-person automatically!)
+  const autoFirstPerson = settings.cameraMode === 'first' || (settings.cameraMode === 'third' && settings.camDist <= 1.85);
   if (settings.cameraMode === 'tour') {
     myAvatar.visible = true;
     const angle = elapsed * 0.22;
     world.camera.position.lerp(new THREE.Vector3(Math.cos(angle) * 26, 13 + Math.sin(angle * 2) * 3, Math.sin(angle) * 26), Math.min(1, dt * 3));
     world.camera.lookAt(0, 2, 0);
-  } else if (settings.cameraMode === 'first') {
+  } else if (autoFirstPerson) {
     myAvatar.visible = false;
     world.camera.position.set(me.x, me.y + 1.65, me.z);
     world.camera.lookAt(me.x - Math.sin(camYaw) * 5, me.y + 1.5 - (camPitch - 0.4) * 3, me.z - Math.cos(camYaw) * 5);
@@ -1194,7 +1411,7 @@ function animate() {
     const cx = me.x + Math.sin(camYaw) * Math.cos(pitch) * dist;
     const cy = me.y + 1.6 + Math.sin(pitch) * dist;
     const cz = me.z + Math.cos(camYaw) * Math.cos(pitch) * dist;
-    world.camera.position.lerp(new THREE.Vector3(cx, Math.max(1.2, cy), cz), Math.min(1, dt * 9));
+    world.camera.position.lerp(new THREE.Vector3(cx, Math.max(1.2, cy), cz), Math.min(1, dt * 11));
     world.camera.lookAt(me.x, me.y + 1.4, me.z);
   }
 

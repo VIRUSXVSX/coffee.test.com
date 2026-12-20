@@ -223,26 +223,71 @@ html, body {
 }
 
 /* ==========================================================================
-   TOP HUD BAR
+   MINECRAFT-STYLE FLOATING NAMETAG BADGE
+   ========================================================================== */
+.vc-mc-badge {
+  background: rgba(0, 0, 0, 0.56);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 3px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-family: 'Courier New', 'Cairo', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.92);
+}
+
+.vc-mc-badge.is-vip {
+  background: rgba(20, 14, 4, 0.74);
+  border-color: rgba(255, 170, 0, 0.75);
+}
+
+.vc-mc-rank {
+  font-weight: 900;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.95);
+}
+
+.vc-mc-name {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   TOP HUD BAR (HORIZONTALLY SCROLLABLE & 100% RESPONSIVE)
    ========================================================================== */
 .vc-hud-top {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: 12px;
-  right: 12px;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
   z-index: 40;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  pointer-events: none;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 2px 6px;
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+
+.vc-hud-top::-webkit-scrollbar {
+  display: none;
 }
 
 .vc-hud-group {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
   pointer-events: auto;
 }
 
@@ -252,12 +297,14 @@ html, body {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--vc-border);
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 7px 13px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.88rem;
+  gap: 7px;
+  font-size: 0.86rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--vc-cream);
   box-shadow: var(--vc-shadow);
 }
@@ -561,43 +608,59 @@ html, body {
   border-color: var(--vc-gold);
 }
 
-/* Live Chat Feed Drawer (compact floating log on desktop) */
+/* Live Roblox / Minecraft Auto-Delete Chat Feed */
 .vc-chat-log {
   position: fixed;
-  bottom: 84px;
-  right: 14px;
-  width: 280px;
-  max-height: 190px;
-  overflow-y: auto;
+  top: 66px;
+  right: 12px;
+  width: min(320px, 72vw);
+  max-height: 210px;
+  overflow-y: hidden;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  z-index: 30;
+  gap: 4px;
+  z-index: 32;
   pointer-events: none;
-  scrollbar-width: none;
-}
-
-.vc-chat-log::-webkit-scrollbar {
-  display: none;
 }
 
 .vc-chat-log-item {
-  background: rgba(18, 11, 8, 0.72);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(212, 163, 115, 0.2);
-  border-radius: 12px;
-  padding: 5px 10px;
-  font-size: 0.8rem;
-  line-height: 1.35;
-  color: var(--vc-cream);
+  background: rgba(0, 0, 0, 0.54);
+  border-right: 3px solid var(--vc-gold);
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 0.83rem;
+  line-height: 1.38;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.9);
   align-self: flex-start;
   max-width: 100%;
   word-break: break-word;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+  animation: vcChatSlideIn 0.2s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.vc-chat-log-item.fading {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.vc-chat-tag {
+  font-family: 'Courier New', monospace;
+  font-weight: 900;
+  font-size: 0.78rem;
 }
 
 .vc-chat-log-item strong {
   color: var(--vc-gold);
-  margin-left: 5px;
+}
+
+@keyframes vcChatSlideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 /* ==========================================================================
@@ -680,7 +743,10 @@ html, body {
     display: flex;
   }
   .vc-chat-log {
-    display: none;
+    top: 58px;
+    right: 8px;
+    width: min(250px, 60vw);
+    max-height: 130px;
   }
   .vc-minimap-wrap {
     width: 108px;
@@ -1189,24 +1255,118 @@ body.photo-mode .vc-build-toolbar {
   pointer-events: none;
 }
 
+/* ==========================================================================
+   MINI-GAMES HUB & BILLIARDS (POOL) RESPONSIVE STYLES
+   ========================================================================== */
+dialog.vc-mg-dialog {
+  width: min(96vw, 900px);
+}
+
+.vc-mg-banner {
+  background: rgba(244, 196, 124, 0.14);
+  border: 1px solid var(--vc-border-bright);
+  color: var(--vc-gold);
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.vc-teams-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vc-team-pill {
+  flex: 1;
+  min-width: 190px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  border: 1px solid var(--vc-border);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.vc-team-pill.red.active {
+  background: rgba(220, 38, 38, 0.28);
+  border-color: #f87171;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.3);
+}
+
+.vc-team-pill.blue.active {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: #60a5fa;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.3);
+}
+
+.vc-pool-wrap {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--vc-gold);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  background: #23140c;
+  touch-action: none;
+}
+
+#poolCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 760 / 400;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.vc-dice-arena {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
 @media (max-width: 600px) {
   .vc-hud-top {
-    top: max(8px, env(safe-area-inset-top));
-    left: 8px;
-    right: 8px;
+    top: max(6px, env(safe-area-inset-top));
+    left: 6px;
+    right: 6px;
+    gap: 6px;
   }
   .vc-chip {
-    padding: 6px 10px;
-    font-size: 0.78rem;
+    padding: 5px 10px;
+    font-size: 0.76rem;
   }
   .vc-icon-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    font-size: 0.98rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    font-size: 0.94rem;
+    flex-shrink: 0;
+  }
+  .vc-minimap-wrap {
+    width: 92px;
+    height: 92px;
+    top: 58px;
+    left: 8px;
+  }
+  .vc-mobile-joystick {
+    width: 112px;
+    height: 112px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    left: 12px;
+  }
+  .vc-mobile-actions {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    right: 12px;
+  }
+  .vc-touch-action-btn {
+    width: 46px;
+    height: 46px;
   }
   .vc-grid {
-    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
   }
   .vc-dialog-body {
     padding: 12px 14px 18px;

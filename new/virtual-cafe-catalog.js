@@ -109,6 +109,65 @@ export const AURA_OPTIONS = [
   { id: 'white', name: 'نور أبيض', icon: '✨' }
 ];
 
+export const SKIN_TONES = [
+  '#ffdfc4', '#f1c29b', '#e0ac69', '#c68642', '#8d5524', '#5c3818', '#bae6fd', '#ddd6fe'
+];
+
+export const PANTS_COLORS = [
+  '#1e293b', '#0f172a', '#334155', '#1e3a8a', '#3f2e21', '#7f1d1d', '#064e3b', '#e2e8f0'
+];
+
+export const HAIR_STYLES = [
+  { id: 'short', name: 'قصير عصري', icon: '💇' },
+  { id: 'spiky', name: 'سبايكي جيمر', icon: '⚡' },
+  { id: 'curly', name: 'كيرلي فوليوم', icon: '🌀' },
+  { id: 'long', name: 'طويل ناعم', icon: '✨' },
+  { id: 'mohawk', name: 'موهوك نيون', icon: '🔥' },
+  { id: 'none', name: 'أصلع / بدون', icon: '🧑' }
+];
+
+export const HAIR_COLORS = [
+  '#1a1412', '#4a2e1b', '#8b5a2b', '#e6b85c', '#dc2626', '#2563eb', '#a855f7', '#ec4899', '#e2e8f0', '#10b981'
+];
+
+export const EYEWEAR_OPTIONS = [
+  { id: 'none', name: 'بدون نظارة', icon: '👀' },
+  { id: 'shades', name: 'نظارة شمس', icon: '🕶️' },
+  { id: 'cyber', name: 'فايزر نيون', icon: '🥽' },
+  { id: 'round', name: 'نظارة دائرية', icon: '👓' },
+  { id: 'gold', name: 'نظارة ذهبية', icon: '✨' }
+];
+
+export const BACK_GEAR_OPTIONS = [
+  { id: 'none', name: 'بدون إضافات', icon: '➖' },
+  { id: 'angel_wings', name: 'أجنحة ملاك', icon: '🪽' },
+  { id: 'neon_wings', name: 'أجنحة نيون', icon: '🦋' },
+  { id: 'cape', name: 'عباءة ملكية', icon: '🦸' },
+  { id: 'backpack', name: 'شنطة ظهر', icon: '🎒' },
+  { id: 'jetpack', name: 'جيت باك نفاث', icon: '🚀' },
+  { id: 'guitar', name: 'جيتار خشبي', icon: '🎸' }
+];
+
+export const PET_OPTIONS = [
+  { id: 'none', name: 'بدون مرافق', icon: '➖' },
+  { id: 'coffee_bot', name: 'كوب قهوة طائر', icon: '☕' },
+  { id: 'drone', name: 'درون سايبربانك', icon: '🤖' },
+  { id: 'star', name: 'نجمة ذهبية', icon: '⭐' },
+  { id: 'cat', name: 'قطة ظريفة', icon: '🐱' },
+  { id: 'dragon', name: 'تنين صغير', icon: '🐉' }
+];
+
+export const MINECRAFT_BADGES = [
+  { id: 'auto', label: 'تلقائي', color: '#55ff55' },
+  { id: 'VIP', label: 'VIP', color: '#ffaa00' },
+  { id: 'PRO', label: 'PRO', color: '#55ffff' },
+  { id: 'KING', label: 'KING', color: '#ffd700' },
+  { id: 'GAMER', label: 'GAMER', color: '#ff55ff' },
+  { id: 'BARISTA', label: 'BARISTA', color: '#f4c47c' },
+  { id: 'LEGEND', label: 'LEGEND', color: '#ff5555' },
+  { id: 'MVP+', label: 'MVP+', color: '#38bdf8' }
+];
+
 export const ANIM_OPTIONS = [
   { id: 'idle', name: 'وقفة طبيعية', icon: '🧍' },
   { id: 'dance', name: 'رقص واحتفال', icon: '🕺' },
