@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - مكتبة المكونات الجاهزة (Standalone Components)</title>
+    <!-- تحتاج فقط هذين الملفين في أي صفحة جديدة بدون modern-shell.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <style>
+        /* تنسيقات خاصة بصفحة عرض المكونات فقط */
+        body.comp-gallery-page {
+            background: var(--hn-bg-page);
+            color: var(--hn-text-primary);
+            padding: 28px 18px 80px;
+            font-family: inherit;
+        }
+        .comp-wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .comp-hero {
+            background: var(--hn-hero-gradient);
+            color: #FFFFFF;
+            padding: 28px;
+            border-radius: var(--hn-radius-xl);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--hn-shadow-md);
+        }
+        .comp-hero h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 900; }
+        .comp-hero p { margin: 0; opacity: 0.92; font-size: 0.95rem; max-width: 640px; line-height: 1.6; }
+        .comp-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .comp-hero-btn {
+            padding: 9px 16px;
+            border-radius: var(--hn-radius-full);
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.16);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            backdrop-filter: blur(8px);
+        }
+        .comp-section {
+            background: var(--hn-bg-surface);
+            border: 1px solid var(--hn-border-soft);
+            border-radius: var(--hn-radius-xl);
+            padding: 22px;
+            box-shadow: var(--hn-shadow-xs);
+        }
+        .comp-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--hn-border-soft);
+        }
+        .comp-section-head h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--hn-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .comp-section-head h2 i { color: var(--hn-accent); }
+        .comp-copy-btn {
+            padding: 7px 14px;
+            border-radius: var(--hn-radius-full);
+            border: 1px solid var(--hn-border);
+            background: var(--hn-accent-soft);
+            color: var(--hn-accent);
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.16s ease, background-color 0.16s ease;
+        }
+        .comp-copy-btn:hover { background: var(--hn-accent); color: #FFFFFF; transform: translateY(-1px); }
+        [data-theme="dark"] .comp-copy-btn:hover { color: #1A120B; }
+        .comp-preview-box {
+            padding: 18px;
+            border-radius: var(--hn-radius-lg);
+            background: var(--hn-bg-page);
+            border: 1px dashed var(--hn-border);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .comp-code-box {
+            direction: ltr;
+            text-align: left;
+            background: #1A120B;
+            color: #F5F5DC;
+            padding: 14px 16px;
+            border-radius: var(--hn-radius-md);
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            max-height: 290px;
+            margin: 0;
+            white-space: pre;
+        }
+        .comp-note {
+            font-size: 0.83rem;
+            color: var(--hn-text-muted);
+            margin: 0 0 12px;
+            line-height: 1.6;
+        }
+        /* Preview overrides so fixed components display inline inside the gallery */
+        .comp-inline-sidebar {
+            position: relative !important;
+            height: 460px !important;
+            right: auto !important;
+            top: auto !important;
+            border-radius: var(--hn-radius-lg);
+            border: 1px solid var(--hn-border-soft) !important;
+            margin: 0 auto;
+        }
+        .comp-inline-dock {
+            position: relative !important;
+            bottom: auto !important;
+            left: auto !important;
+            right: auto !important;
+            display: flex !important;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .comp-inline-more {
+            position: relative !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            pointer-events: auto !important;
+            inset: auto !important;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="comp-gallery-page">
+    <div class="comp-wrap">
+
+        <!-- HERO -->
+        <header class="comp-hero">
+            <div>
+                <h1><i class="fa-solid fa-cubes"></i> مكتبة مكونات القهوة (Standalone Components)</h1>
+                <p>
+                    كل مكونات الموقع الجاهزة (السايدبار، الشريط السفلي، الهيدر، قائمة الخدمات، مبدل الثيم، الكروت، المودال) بصيغة <strong>HTML جاهز للنسخ واللصق</strong> في أي صفحة جديدة <strong>بدون الحاجة لربط <code>modern-shell.js</code></strong> — فقط اربط <code>modern-ui.css</code>.
+                </p>
+            </div>
+            <div class="comp-hero-actions">
+                <button type="button" class="comp-hero-btn" id="galleryThemeToggle">
+                    <i class="fa-solid fa-circle-half-stroke"></i> تبديل فاتح / سهرة
+                </button>
+                <a href="index.html" class="comp-hero-btn">
+                    <i class="fa-solid fa-house"></i> الرئيسية
+                </a>
+            </div>
+        </header>
+
+        <!-- ============================================================== -->
+        <!-- 1. COLLAPSIBLE SIDEBAR COMPONENT (WITHOUT modern-shell.js)     -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-table-columns"></i> 1. السايدبار القابل للطي (Collapsible Sidebar)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-sidebar">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <p class="comp-note">
+                أضف كلاس <code>has-coffee-shell</code> على وسم <code>&lt;body class="has-coffee-shell"&gt;</code> في صفحتك عشان المحتوى يتظبط تلقائياً جنب السايدبار.
+            </p>
+            <div class="comp-preview-box">
+                <aside class="coffee-sidebar comp-inline-sidebar" aria-label="معاينة السايدبار">
+                    <div class="coffee-sidebar-header-fixed">
+                        <div class="coffee-brand-row">
+                            <a href="index.html" class="coffee-brand-link">
+                                <img src="images/logo1.png" alt="القهوة" onerror="this.style.display='none'">
+                                <span class="coffee-brand-wordmark">القهوة</span>
+                            </a>
+                            <button type="button" class="coffee-sidebar-toggle" title="طي/توسيع">
+                                <i class="fa-solid fa-table-columns"></i>
+                            </button>
+                        </div>
+                        <a href="dashboard.html?compose=1" class="coffee-sidebar-cta">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span class="coffee-nav-label">نزّل مشروب</span>
+                        </a>
+                    </div>
+                    <div class="coffee-sidebar-scroll-area">
+                        <div class="coffee-sidebar-section-label">الأساسي</div>
+                        <nav class="coffee-nav-list">
+                            <a href="index.html" class="coffee-nav-item active"><i class="fa-solid fa-house"></i><span class="coffee-nav-label">الرئيسية</span></a>
+                            <a href="dashboard.html" class="coffee-nav-item"><i class="fa-solid fa-mug-hot"></i><span class="coffee-nav-label">الصالة</span></a>
+                            <a href="search.html" class="coffee-nav-item"><i class="fa-solid fa-magnifying-glass"></i><span class="coffee-nav-label">الاستعلامات</span></a>
+                            <a href="chat.html" class="coffee-nav-item"><i class="fa-solid fa-comments"></i><span class="coffee-nav-label">المحادثات</span></a>
+                            <button type="button" class="coffee-nav-item coffee-more-trigger">
+                                <i class="fa-solid fa-ellipsis"></i>
+                                <span class="coffee-nav-label">خدمات أكتر</span>
+                                <i class="fa-solid fa-chevron-left coffee-more-arrow"></i>
+                            </button>
+                        </nav>
+                    </div>
+                    <div class="coffee-sidebar-footer coffee-sidebar-footer-fixed">
+                        <button type="button" class="coffee-theme-trigger">
+                            <span class="coffee-theme-trigger-left"><i class="fa-solid fa-moon"></i><span class="coffee-nav-label">المظهر</span></span>
+                            <i class="fa-solid fa-chevron-up" style="font-size:0.72rem;"></i>
+                        </button>
+                        <div class="coffee-sidebar-profile-wrap">
+                            <button type="button" class="coffee-sidebar-profile-btn">
+                                <span class="coffee-sp-left">
+                                    <span class="coffee-sp-avatar-wrap">
+                                        <img src="images/user.png" alt="Profile" class="coffee-sp-avatar" onerror="this.src='images/user.png'">
+                                    </span>
+                                    <span class="coffee-sp-info">
+                                        <span class="coffee-sp-name">اسم المستخدم</span>
+                                        <span class="coffee-sp-role">زبون القهوة</span>
+                                    </span>
+                                </span>
+                                <i class="fa-solid fa-chevron-up coffee-sp-chevron"></i>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <pre class="comp-code-box" id="tpl-sidebar"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 2. TOP GLASS NAVBAR COMPONENT                                  -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-window-maximize"></i> 2. الشريط العلوي الزجاجي (Top Glass Navbar)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-navbar">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <div class="comp-preview-box">
+                <nav class="navbar" style="position:relative; border-radius:14px; display:flex; align-items:center; justify-content:space-between; padding:10px 18px; background:var(--hn-bg-surface); border:1px solid var(--hn-border-soft);">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <a href="index.html" class="coffee-brand-link" style="font-size:1.15rem;">
+                            <img src="images/logo1.png" alt="القهوة" onerror="this.style.display='none'">
+                            <span>القهوة</span>
+                        </a>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <a href="search.html" class="cchat-circle-btn" title="بحث"><i class="fa-solid fa-magnifying-glass"></i></a>
+                        <a href="notifications.html" class="cchat-circle-btn" title="الإشعارات"><i class="fa-regular fa-bell"></i></a>
+                        <a href="profile.html" style="display:inline-flex;">
+                            <img src="images/user.png" alt="حسابي" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid var(--hn-accent);" onerror="this.src='images/user.png'">
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <pre class="comp-code-box" id="tpl-navbar"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 3. MOBILE BOTTOM BAR (FLOATING GLASS & CLASSIC DEFAULT)        -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-mobile-screen-button"></i> 3. شريط التنقل السفلي للموبايل (Floating Glass &amp; Classic)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-dock">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <p class="comp-note">
+                غيّر الكلاس بين <code>is-floating</code> (الزجاجي العائم مع زر القائمة الدائري) أو <code>is-default</code> (الكلاسيكي بعرض الشاشة).
+            </p>
+            <div class="comp-preview-box" style="display:flex; flex-direction:column; gap:18px;">
+                <nav class="coffee-mobile-dock is-floating comp-inline-dock" aria-label="الشريط السفلي العائم">
+                    <div class="coffee-dock-pill">
+                        <a href="dashboard.html" class="coffee-dock-item active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+                        <a href="search.html" class="coffee-dock-item"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+                        <a href="games.html" class="coffee-dock-item"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+                        <a href="chat.html" class="coffee-dock-item"><i class="fa-solid fa-message"></i><span>المحادثات</span></a>
+                        <button type="button" class="coffee-dock-item coffee-dock-inline-menu"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+                    </div>
+                    <button type="button" class="coffee-dock-float-menu" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i></button>
+                </nav>
+            </div>
+            <pre class="comp-code-box" id="tpl-dock"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 4. 3-DOTS "MORE SERVICES" FLOATING SUBMENU                     -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-ellipsis"></i> 4. قائمة خدمات أكتر (More Services Submenu)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-more">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <div class="comp-preview-box">
+                <div class="coffee-more-submenu comp-inline-more" role="menu">
+                    <div class="coffee-more-header">
+                        <span><i class="fa-solid fa-cubes"></i> خدمات وأقسام أكتر</span>
+                        <button type="button" class="coffee-more-close" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="coffee-more-grid">
+                        <a href="games.html" class="coffee-more-item">
+                            <span class="coffee-more-item-icon"><i class="fa-solid fa-gamepad"></i></span>
+                            <span class="coffee-more-item-text"><strong>صالة الألعاب</strong><small>دومينو، شطرنج، إكس أو</small></span>
+                        </a>
+                        <a href="settings.html" class="coffee-more-item">
+                            <span class="coffee-more-item-icon"><i class="fa-solid fa-gear"></i></span>
+                            <span class="coffee-more-item-text"><strong>الإعدادات</strong><small>تحكم في حسابك ومظهرك</small></span>
+                        </a>
+                        <a href="updates.html" class="coffee-more-item">
+                            <span class="coffee-more-item-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                            <span class="coffee-more-item-text"><strong>التحديثات</strong><small>إيه الجديد في القهوة؟</small></span>
+                        </a>
+                        <a href="about.html" class="coffee-more-item">
+                            <span class="coffee-more-item-icon"><i class="fa-solid fa-circle-info"></i></span>
+                            <span class="coffee-more-item-text"><strong>عن القهوة</strong><small>حكايتنا والفريق</small></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <pre class="comp-code-box" id="tpl-more"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 5. MULTI-UI THEME SWITCHER CARDS                               -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-palette"></i> 5. كروت تبديل المظهر (Theme Switcher Cards)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-theme">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <div class="comp-preview-box">
+                <div class="coffee-visual-theme-grid" style="max-width:560px; margin:0 auto;">
+                    <button type="button" class="coffee-visual-theme-card" data-standalone-theme="system">
+                        <div class="cvt-frame cvt-auto"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+                        <span class="cvt-label">تلقائي</span>
+                    </button>
+                    <button type="button" class="coffee-visual-theme-card active" data-standalone-theme="light">
+                        <div class="cvt-frame cvt-light"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+                        <span class="cvt-label">فاتح</span>
+                    </button>
+                    <button type="button" class="coffee-visual-theme-card" data-standalone-theme="dark">
+                        <div class="cvt-frame cvt-dark"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+                        <span class="cvt-label">سهرة القهوة</span>
+                    </button>
+                </div>
+            </div>
+            <pre class="comp-code-box" id="tpl-theme"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 6. CARDS, BUTTONS, CHIPS & MODAL                               -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-layer-group"></i> 6. الكروت والأزرار والبادجات والتنبيهات (Cards &amp; UI Kit)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-uikit">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <div class="comp-preview-box" style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    <button type="button" class="btn-primary"><i class="fa-solid fa-mug-hot"></i> زر أساسي</button>
+                    <button type="button" class="coffee-qt-btn active"><i class="fa-solid fa-star"></i> شارة نشطة</button>
+                    <button type="button" class="coffee-topic-chip">#القهوة_يا_معلم</button>
+                    <span class="cchat-retention-pill"><i class="fa-solid fa-shield-halved"></i> تنبيه كبسولة</span>
+                </div>
+                <div class="coffee-widget-card" style="max-width:460px;">
+                    <div class="coffee-widget-head">
+                        <span><i class="fa-solid fa-sparkles"></i> كارت جاهز (Widget Card)</span>
+                        <span class="coffee-tab-count">جديد</span>
+                    </div>
+                    <p style="margin:0; font-size:0.9rem; color:var(--hn-text-secondary); line-height:1.65;">
+                        تقدر تستخدم الكارت ده في أي صفحة لعرض محتوى، إحصائيات، أو أخبار القهوة بنفس الهوية البصرية.
+                    </p>
+                </div>
+            </div>
+            <pre class="comp-code-box" id="tpl-uikit"></pre>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 7. OPTIONAL TINY STANDALONE JS (NO modern-shell.js NEEDED!)    -->
+        <!-- ============================================================== -->
+        <section class="comp-section" data-component-block>
+            <div class="comp-section-head">
+                <h2><i class="fa-solid fa-bolt"></i> 7. كود JS خفيف لتشغيل السايدبار والثيم (بدون modern-shell.js)</h2>
+                <button type="button" class="comp-copy-btn" data-copy-target="tpl-js">
+                    <i class="fa-regular fa-copy"></i> نسخ الكود
+                </button>
+            </div>
+            <p class="comp-note">
+                لو حطيت السايدبار أو الشريط السفلي في صفحة مش مربوطة بـ <code>modern-shell.js</code>، الصق السكربت الصغير ده قبل <code>&lt;/body&gt;</code> عشان الطي والتوسيع وقائمة الموبايل والثيم يشتغلوا فوراً.
+            </p>
+            <pre class="comp-code-box" id="tpl-js"></pre>
+        </section>
+
+    </div>
+
+    <div id="coffeeToast" class="coffee-toast"></div>
+
+    <script>
+    (function () {
+        // Store raw HTML snippets cleanly so user can copy-paste 1-click
+        const SNIPPETS = {
+            'tpl-sidebar': `<!-- أضف class="has-coffee-shell" على <body> -->
+<div class="coffee-drawer-backdrop" id="coffeeDrawerBackdrop"></div>
+<aside class="coffee-sidebar" id="coffeeSidebar" aria-label="التنقل الرئيسي">
+    <!-- 1. الهيدر الثابت -->
+    <div class="coffee-sidebar-header-fixed">
+        <div class="coffee-brand-row">
+            <a href="index.html" class="coffee-brand-link">
+                <img src="images/logo1.png" alt="القهوة" onerror="this.style.display='none'">
+                <span class="coffee-brand-wordmark">القهوة</span>
+            </a>
+            <button type="button" class="coffee-sidebar-toggle" id="coffeeSidebarToggle" title="طي/توسيع">
+                <i class="fa-solid fa-table-columns"></i>
+            </button>
+            <button type="button" class="coffee-drawer-close" id="coffeeDrawerClose" aria-label="إغلاق">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <a href="dashboard.html?compose=1" class="coffee-sidebar-cta">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span class="coffee-nav-label">نزّل مشروب</span>
+        </a>
+    </div>
+
+    <!-- 2. الروابط (قابلة للتمرير) -->
+    <div class="coffee-sidebar-scroll-area">
+        <div class="coffee-sidebar-section-label">الأساسي</div>
+        <nav class="coffee-nav-list">
+            <a href="index.html" class="coffee-nav-item active"><i class="fa-solid fa-house"></i><span class="coffee-nav-label">الرئيسية</span></a>
+            <a href="dashboard.html" class="coffee-nav-item"><i class="fa-solid fa-mug-hot"></i><span class="coffee-nav-label">الصالة</span></a>
+            <a href="search.html" class="coffee-nav-item"><i class="fa-solid fa-magnifying-glass"></i><span class="coffee-nav-label">الاستعلامات</span></a>
+            <a href="friends.html" class="coffee-nav-item"><i class="fa-solid fa-user-group"></i><span class="coffee-nav-label">شلة الصحاب</span></a>
+            <a href="chat.html" class="coffee-nav-item"><i class="fa-solid fa-comments"></i><span class="coffee-nav-label">المحادثات</span></a>
+            <a href="profile.html" class="coffee-nav-item"><i class="fa-solid fa-user"></i><span class="coffee-nav-label">حسابي</span></a>
+            <button type="button" class="coffee-nav-item coffee-more-trigger" id="coffeeMoreServicesBtn">
+                <i class="fa-solid fa-ellipsis"></i>
+                <span class="coffee-nav-label">خدمات أكتر</span>
+                <i class="fa-solid fa-chevron-left coffee-more-arrow"></i>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 3. الفوتر الثابت (الثيم + الحساب) -->
+    <div class="coffee-sidebar-footer coffee-sidebar-footer-fixed">
+        <button type="button" class="coffee-theme-trigger" id="coffeeThemeTrigger">
+            <span class="coffee-theme-trigger-left">
+                <i class="fa-solid fa-moon"></i>
+                <span class="coffee-nav-label">تبديل المظهر</span>
+            </span>
+        </button>
+        <a href="profile.html" class="coffee-sidebar-profile-btn" style="text-decoration:none;">
+            <span class="coffee-sp-left">
+                <span class="coffee-sp-avatar-wrap">
+                    <img src="images/user.png" alt="Profile" class="coffee-sp-avatar">
+                </span>
+                <span class="coffee-sp-info">
+                    <span class="coffee-sp-name">اسم المستخدم</span>
+                    <span class="coffee-sp-role">زبون القهوة</span>
+                </span>
+            </span>
+        </a>
+    </div>
+</aside>`,
+
+            'tpl-navbar': `<nav class="navbar" style="position:sticky; top:0; z-index:900; display:flex; align-items:center; justify-content:space-between; padding:10px 18px; background:var(--hn-bg-glass); backdrop-filter:blur(14px); border-bottom:1px solid var(--hn-border-soft);">
+    <a href="index.html" class="coffee-brand-link" style="font-size:1.15rem;">
+        <img src="images/logo1.png" alt="القهوة" onerror="this.style.display='none'">
+        <span>القهوة</span>
+    </a>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <a href="search.html" class="cchat-circle-btn" title="بحث"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a href="notifications.html" class="cchat-circle-btn" title="الإشعارات"><i class="fa-regular fa-bell"></i></a>
+        <a href="profile.html">
+            <img src="images/user.png" alt="حسابي" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid var(--hn-accent);">
+        </a>
+    </div>
+</nav>`,
+
+            'tpl-dock': `<!-- غيّر is-floating إلى is-default للشكل الكلاسيكي -->
+<nav class="coffee-mobile-dock is-floating" id="coffeeMobileDock" aria-label="شريط التنقل السفلي">
+    <div class="coffee-dock-pill">
+        <a href="dashboard.html" class="coffee-dock-item active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+        <a href="search.html" class="coffee-dock-item"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="games.html" class="coffee-dock-item"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="chat.html" class="coffee-dock-item"><i class="fa-solid fa-message"></i><span>المحادثات</span></a>
+        <button type="button" class="coffee-dock-item coffee-dock-inline-menu" id="coffeeDockInlineMenuBtn">
+            <i class="fa-solid fa-bars"></i><span>القائمة</span>
+        </button>
+    </div>
+    <button type="button" class="coffee-dock-float-menu" id="coffeeDockFloatMenuBtn" aria-label="فتح القائمة">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+</nav>`,
+
+            'tpl-more': `<div class="coffee-more-submenu" id="coffeeMoreServicesMenu" role="menu">
+    <div class="coffee-more-header">
+        <span><i class="fa-solid fa-cubes"></i> خدمات وأقسام أكتر</span>
+        <button type="button" class="coffee-more-close" id="coffeeMoreCloseBtn" aria-label="إغلاق">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="coffee-more-grid">
+        <a href="games.html" class="coffee-more-item">
+            <span class="coffee-more-item-icon"><i class="fa-solid fa-gamepad"></i></span>
+            <span class="coffee-more-item-text"><strong>صالة الألعاب</strong><small>دومينو، شطرنج، إكس أو</small></span>
+        </a>
+        <a href="settings.html" class="coffee-more-item">
+            <span class="coffee-more-item-icon"><i class="fa-solid fa-gear"></i></span>
+            <span class="coffee-more-item-text"><strong>الإعدادات</strong><small>تحكم في حسابك ومظهرك</small></span>
+        </a>
+        <a href="updates.html" class="coffee-more-item">
+            <span class="coffee-more-item-icon"><i class="fa-solid fa-bullhorn"></i></span>
+            <span class="coffee-more-item-text"><strong>التحديثات</strong><small>إيه الجديد في القهوة؟</small></span>
+        </a>
+        <a href="about.html" class="coffee-more-item">
+            <span class="coffee-more-item-icon"><i class="fa-solid fa-circle-info"></i></span>
+            <span class="coffee-more-item-text"><strong>عن القهوة</strong><small>حكايتنا والفريق</small></span>
+        </a>
+    </div>
+</div>`,
+
+            'tpl-theme': `<div class="coffee-visual-theme-grid">
+    <button type="button" class="coffee-visual-theme-card" data-standalone-theme="system">
+        <div class="cvt-frame cvt-auto"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+        <span class="cvt-label">تلقائي</span>
+    </button>
+    <button type="button" class="coffee-visual-theme-card" data-standalone-theme="light">
+        <div class="cvt-frame cvt-light"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+        <span class="cvt-label">فاتح</span>
+    </button>
+    <button type="button" class="coffee-visual-theme-card" data-standalone-theme="dark">
+        <div class="cvt-frame cvt-dark"><div class="cvt-browser-bar"><span></span><span></span><span></span></div></div>
+        <span class="cvt-label">سهرة القهوة</span>
+    </button>
+</div>`,
+
+            'tpl-uikit': `<!-- أزرار وشارات -->
+<button type="button" class="btn-primary"><i class="fa-solid fa-mug-hot"></i> زر أساسي</button>
+<button type="button" class="coffee-qt-btn active"><i class="fa-solid fa-star"></i> شارة نشطة</button>
+<button type="button" class="coffee-topic-chip">#القهوة_يا_معلم</button>
+
+<!-- كارت القهوة -->
+<div class="coffee-widget-card">
+    <div class="coffee-widget-head">
+        <span><i class="fa-solid fa-sparkles"></i> عنوان الكارت</span>
+        <span class="coffee-tab-count">جديد</span>
+    </div>
+    <p>محتوى الكارت هنا...</p>
+</div>`,
+
+            'tpl-js': `<script>
+(function () {
+    // 1. طي وتوسيع السايدبار في الديسكتوب
+    document.getElementById('coffeeSidebarToggle')?.addEventListener('click', function () {
+        document.documentElement.classList.toggle('coffee-sidebar-collapsed');
+    });
+
+    // 2. فتح وإغلاق قائمة الموبايل
+    function toggleDrawer(open) {
+        document.getElementById('coffeeSidebar')?.classList.toggle('open', open);
+        document.getElementById('coffeeDrawerBackdrop')?.classList.toggle('open', open);
+    }
+    document.getElementById('coffeeDockFloatMenuBtn')?.addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('coffeeDockInlineMenuBtn')?.addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('coffeeDrawerClose')?.addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('coffeeDrawerBackdrop')?.addEventListener('click', () => toggleDrawer(false));
+
+    // 3. قائمة خدمات أكتر
+    const moreMenu = document.getElementById('coffeeMoreServicesMenu');
+    document.getElementById('coffeeMoreServicesBtn')?.addEventListener('click', () => moreMenu?.classList.toggle('open'));
+    document.getElementById('coffeeMoreCloseBtn')?.addEventListener('click', () => moreMenu?.classList.remove('open'));
+
+    // 4. تبديل الثيم وحفظه
+    function setTheme(mode) {
+        const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        localStorage.setItem('theme', mode);
+    }
+    setTheme(localStorage.getItem('theme') || 'system');
+    document.getElementById('coffeeThemeTrigger')?.addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme');
+        setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+    document.querySelectorAll('[data-standalone-theme]').forEach(function (btn) {
+        btn.addEventListener('click', () => setTheme(btn.getAttribute('data-standalone-theme')));
+    });
+})();
+<\/script>`
+        };
+
+        // Populate code boxes
+        Object.keys(SNIPPETS).forEach((id) => {
+            const pre = document.getElementById(id);
+            if (pre) pre.textContent = SNIPPETS[id];
+        });
+
+        // Copy buttons
+        function showToast(msg) {
+            const t = document.getElementById('coffeeToast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const targetId = btn.getAttribute('data-copy-target');
+                const code = SNIPPETS[targetId] || '';
+                try {
+                    await navigator.clipboard.writeText(code);
+                    showToast('تم نسخ الكود بنجاح ✓');
+                } catch (e) {
+                    showToast('انسخ الكود يدوياً من الصندوق');
+                }
+            });
+        });
+
+        // Live theme toggle inside gallery
+        function applyGalleryTheme(mode) {
+            const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            localStorage.setItem('theme', mode);
+            document.querySelectorAll('[data-standalone-theme]').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-standalone-theme') === mode);
+            });
+        }
+        applyGalleryTheme(localStorage.getItem('theme') || 'light');
+
+        document.getElementById('galleryThemeToggle')?.addEventListener('click', () => {
+            const cur = document.documentElement.getAttribute('data-theme');
+            applyGalleryTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+        document.querySelectorAll('[data-standalone-theme]').forEach((btn) => {
+            btn.addEventListener('click', () => applyGalleryTheme(btn.getAttribute('data-standalone-theme')));
+        });
+    })();
+    </script>
+</body>
+</html>

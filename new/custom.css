@@ -1,0 +1,528 @@
+/* custom.css - Real-Time Appearance & Layout Engine */
+
+:root {
+    /* Functional Variables */
+    --bg-color: var(--bg-color-custom, #f4f7f6);
+    --card-color: var(--card-color-custom, #ffffff);
+    --text-color: var(--text-color-custom, #333333);
+    
+    /* App Layout Variables (Desktop) */
+    --app-sidebar-expanded: 260px;
+    --app-sidebar-collapsed: 80px;
+    --current-sidebar-width: var(--app-sidebar-expanded);
+}
+
+/* --- Smart Dark Mode Override --- */
+[data-theme="dark"] {
+    --bg-color: #121212 !important;
+    --card-color: #1e1e1e !important;
+    --text-color: #e0e0e0 !important;
+}
+
+/* =========================================
+   DESKTOP APP LAYOUT 
+   ========================================= */
+@media (min-width: 914px) {
+/* @media (min-width: 769px) { */
+
+    /* ===================================================
+    [1] FIXED SIDEBAR (الوضع الثابت - المفعل حالياً) 
+    =================================================== 
+    */
+    /* .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        height: 100vh;
+        background: var(--bg-card);
+        border-left: 1px solid var(--border-color);
+        z-index: 1002;
+        display: none;
+        flex-direction: column;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-x: visible; 
+        box-shadow: var(--shadow-sm);
+    } */
+/* --- The App Sidebar --- */
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0; /* RTL alignment */
+        height: 100vh;
+        background: var(--bg-card);
+        border-left: 1px solid var(--border-color);
+        z-index: 1002;
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-sm);
+        
+        /* السطر السحري اللي هيحل المشكلة 👇 */
+        overflow-x: visible; 
+    }
+    [data-theme="dark"] .app-sidebar {
+        box-shadow: 2px 0 15px rgba(0,0,0,0.4);
+    }
+
+
+    /* ===================================================
+    [2] FLOATING SIDEBAR (الوضع العائم - معطل) 
+    عشان تشغله، امسح الكود الثابت اللي فوق وشيل علامات التعليق من هنا
+    =================================================== 
+    
+    .app-sidebar {
+        position: fixed;
+        top: 15px; 
+        bottom: 15px; 
+        right: 15px; 
+        height: calc(100vh - 30px); 
+        background: var(--bg-card);
+        border: none; 
+        border-radius: 24px; 
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+        z-index: 1002;
+        display: none;
+        flex-direction: column;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-x: visible; 
+    }
+
+    [data-theme="dark"] .app-sidebar {
+        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    */
+
+    /* --- Sidebar Inner Elements --- */
+    .app-sidebar-header {
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        white-space: nowrap;
+    }
+
+    .app-sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .app-sidebar-link {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: var(--text-dark);
+        text-decoration: none;
+        transition: 0.2s;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .app-sidebar-link i {
+        font-size: 1.3rem;
+        width: 30px;
+        text-align: center;
+        color: var(--text-grey);
+        transition: 0.2s;
+    }
+
+    .app-sidebar-link span {
+        margin-right: 15px; /* RTL */
+        transition: opacity 0.2s;
+    }
+
+    .app-sidebar-link:hover, .app-sidebar-link.active {
+        background: rgba(111, 78, 55, 0.08);
+        color: var(--primary-blue);
+        border-right: 4px solid var(--primary-blue);
+    }
+
+    .app-sidebar-link:hover i, .app-sidebar-link.active i {
+        color: var(--primary-blue);
+    }
+
+    .sidebar-toggle-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-dark);
+        font-size: 1.2rem;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .sidebar-toggle-btn:hover { background: rgba(0,0,0,0.05); }
+
+    /* --- SIDEBAR STATE: Collapsed --- */
+    [data-sidebar="collapsed"] {
+        --current-sidebar-width: var(--app-sidebar-collapsed);
+    }
+
+    [data-sidebar="collapsed"] .app-sidebar {
+        width: var(--current-sidebar-width);
+    }
+
+    [data-sidebar="collapsed"] .app-sidebar-link span,
+    [data-sidebar="collapsed"] .app-sidebar-header .logo-text {
+        opacity: 0;
+        pointer-events: none;
+        display: none;
+    }
+
+    [data-sidebar="collapsed"] .app-sidebar-header {
+        justify-content: center;
+    }
+
+    /* --- LAYOUT MODE ADJUSTMENTS --- */
+    /* (مظبوطة حالياً على الـ Fixed Sidebar) */
+    
+    /* [data-layout="nav-only"] .navbar { display: flex; }
+    [data-layout="nav-only"] .app-sidebar { display: none !important; }
+    [data-layout="nav-only"] .container { margin-right: auto; }
+
+    [data-layout="sidebar-only"] .navbar { display: none !important; }
+    [data-layout="sidebar-only"] .app-sidebar { display: flex; width: var(--current-sidebar-width); }
+    [data-layout="sidebar-only"] {
+        margin-right: var(--current-sidebar-width);
+        transition: margin-right 0.3s;
+    }
+
+    [data-layout="both"] .app-sidebar { display: flex; width: var(--current-sidebar-width); }
+    [data-layout="both"] .navbar {
+        width: calc(100% - var(--current-sidebar-width));
+        margin-right: var(--current-sidebar-width);
+        transition: width 0.3s, margin-right 0.3s;
+    }
+    [data-layout="both"] .container {
+        transition: margin-right 0.3s, max-width 0.3s;
+    } */
+
+
+
+
+
+
+/* =========================================
+       LAYOUT MODE ADJUSTMENTS & SIDEBAR POSITION
+       ========================================= */
+    
+    /* 1. Nav Only (علوي فقط) */
+    html[data-layout="nav-only"] .navbar { display: flex; }
+    html[data-layout="nav-only"] .app-sidebar { display: none !important; }
+    html[data-layout="nav-only"] body { padding-right: 0 !important; padding-left: 0 !important; }
+
+    /* 2. Sidebar Only (جانبي فقط) */
+    html[data-layout="sidebar-only"] .navbar { display: none !important; }
+    html[data-layout="sidebar-only"] .app-sidebar { display: flex; width: var(--current-sidebar-width); }
+    
+    /* 3. Both (الاتنين مع بعض) */
+    html[data-layout="both"] .app-sidebar { display: flex; width: var(--current-sidebar-width); }
+
+    /* =========================================
+       BODY PADDING (السر هنا لتوسيط المحتوى)
+       ========================================= */
+    /* يمين (الوضع الافتراضي) */
+    html[data-sidebar-position="right"] body,
+    html:not([data-sidebar-position="left"]) body {
+        padding-right: var(--current-sidebar-width);
+        padding-left: 0;
+        transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* شمال */
+    html[data-sidebar-position="left"] body {
+        padding-left: var(--current-sidebar-width);
+        padding-right: 0;
+        transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =========================================
+       POSITION: RIGHT (السايدبار يمين)
+       ========================================= */
+    html[data-sidebar-position="right"] .app-sidebar,
+    html:not([data-sidebar-position="left"]) .app-sidebar {
+        right: 0;
+        left: auto;
+        border-left: 1px solid var(--border-color);
+        border-right: none;
+    }
+
+    /* =========================================
+       POSITION: LEFT (السايدبار شمال)
+       ========================================= */
+    html[data-sidebar-position="left"] .app-sidebar {
+        left: 0;
+        right: auto;
+        border-right: 1px solid var(--border-color);
+        border-left: none;
+    }
+
+
+
+
+
+
+    /* لو شغلت الـ Floating Sidebar، استبدل الأكواد اللي فوق باللي تحت دي:
+    [data-layout="sidebar-only"] { margin-right: calc(var(--current-sidebar-width) + 30px); }
+    [data-layout="both"] .navbar { width: calc(100% - var(--current-sidebar-width) - 30px); margin-right: calc(var(--current-sidebar-width) + 30px); }
+    */
+
+    
+    /* =========================================
+       SIDEBAR FOOTER & USER DROPDOWN
+       ========================================= */
+    .app-sidebar-footer {
+        padding: 15px;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        margin-top: auto;
+        position: relative; /* ضروري عشان الـ Dropdown */
+    }
+
+    .sidebar-user-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .sidebar-user-box:hover {
+        background: rgba(111, 78, 55, 0.08);
+    }
+
+    .sidebar-user-box img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--primary-blue);
+    }
+
+    .sidebar-user-info {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-user-info .name {
+        font-weight: bold;
+        color: var(--primary-blue);
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .sidebar-user-info .role {
+        font-size: 0.75rem;
+        color: var(--text-grey);
+    }
+
+    /* إخفاء التفاصيل لما يكون الـ Sidebar مقفول */
+    [data-sidebar="collapsed"] .sidebar-user-info,
+    [data-sidebar="collapsed"] .sidebar-user-box i {
+        display: none;
+    }
+    
+    [data-sidebar="collapsed"] .sidebar-user-box {
+        justify-content: center;
+    }
+
+    /* تصميم القائمة المنسدلة للفوتر (عشان تخرج لبره) */
+    .sidebar-dropdown-content {
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        position: absolute;
+        
+        /* تظبيط الخروج لبره */
+        bottom: calc(100% + 10px); 
+        right: 15px;
+        width: 220px; /* عرض ثابت عشان ماتنضغطش */
+        
+        background-color: var(--bg-card);
+        box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        z-index: 2000;
+        overflow: hidden;
+    }
+
+    /* تعديل مكان القائمة المنسدلة لما السايدبار يكون مصغر (تفتح على الشمال) */
+    [data-sidebar="collapsed"] .sidebar-dropdown-content {
+        bottom: 10px; /* توازي الزرار من تحت */
+        right: calc(100% + 10px); /* تفتح برا السايدبار خالص من على الشمال */
+    }
+
+    .sidebar-dropdown-content.show {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .sidebar-dropdown-content a {
+        color: var(--text-dark);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .sidebar-dropdown-content a:hover {
+        background-color: rgba(111, 78, 55, 0.08);
+        color: var(--primary-blue);
+    }
+}
+
+/* =========================================
+   Layout Settings Card Styles
+   ========================================= */
+.layout-settings-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.layout-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.layout-btn-group button {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+       SIDEBAR NOTIFICATIONS DROPDOWN
+       ========================================= */
+    .sidebar-notification-wrapper {
+        position: relative;
+        
+    }
+
+    .sidebar-notif-btn {
+        cursor: pointer;
+        
+        
+    }
+/* =========================================
+       SIDEBAR NOTIFICATIONS CIRCLE BUTTON
+       ========================================= */
+    .sidebar-notif-circle-btn {
+        background: var(--bg-light);
+        border: 1px solid var(--border-color);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--text-dark);
+        cursor: pointer;
+        transition: 0.2s;
+        position: relative; /* ضروري عشان الرقم الأحمر (Badge) يثبت عليه */
+    }
+
+    .sidebar-notif-circle-btn:hover {
+        background: var(--tag-bg);
+        color: var(--primary-blue);
+    }
+
+    /* عشان الزرار يتوسطن في النص بالظبط لما السايدبار يصغر */
+    [data-sidebar="collapsed"] .sidebar-notification-wrapper {
+        display: flex;
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    /* شكل القائمة المنسدلة للإشعارات في السايدبار */
+    .sidebar-notif-dropdown {
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        position: absolute;
+        
+        /* تظبيط الخروج لبره السايدبار */
+        bottom: 0; 
+        right: calc(100% + 15px); /* تفتح على شمال السايدبار (عشان إحنا RTL) */
+        width: 320px; /* عرض مناسب للإشعارات */
+        
+        background-color: var(--bg-card);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        z-index: 2000;
+        overflow: hidden;
+    }
+
+    .sidebar-notif-dropdown.show {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* لو السايدبار على الشمال، خلي القائمة تفتح لليمين */
+    html[data-sidebar-position="left"] .sidebar-notif-dropdown {
+        right: auto;
+        left: calc(100% + 15px);
+    }
+
+    /* لما السايدبار يكون مقفول (Collapsed) */
+    [data-sidebar="collapsed"] .sidebar-notif-dropdown {
+        right: calc(100% + 10px);
+    }
+    
+    html[data-sidebar-position="left"][data-sidebar="collapsed"] .sidebar-notif-dropdown {
+        left: calc(100% + 10px);
+        right: auto;
+    }

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الإعدادات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="profile-load.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <div class="coffee-settings-shell">
+            <!-- Hero Header -->
+            <section class="coffee-settings-hero">
+                <div class="coffee-settings-hero-left">
+                    <img id="profileImage" src="images/user.png" alt="Profile">
+                    <div>
+                        <h1 id="userName">إعدادات القهوة</h1>
+                        <p id="userEmail">جاري تحميل بيانات حسابك...</p>
+                        <span id="userEducation" style="display:none;">زبون جديد</span>
+                    </div>
+                </div>
+                <div class="coffee-settings-save-pill" id="settingsSaveStatus">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>الحفظ التلقائي شغّال</span>
+                </div>
+            </section>
+
+            <!-- Settings Grid -->
+            <div class="coffee-settings-grid">
+                <!-- 1. Theme & Appearance -->
+                <section class="coffee-settings-card is-full">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-palette"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">المظهر والثيم</h2>
+                            <p class="coffee-sc-sub">اختار الأجواء اللي تريح عينك — بتتحفظ تلقائياً في حسابك</p>
+                        </div>
+                    </div>
+                    <div class="coffee-multi-theme-grid">
+                        <!-- 1. Light Theme Card -->
+                        <button type="button" class="coffee-visual-theme-card" data-setting-theme="light" id="btn-light">
+                            <div class="cvt-frame">
+                                <!-- Desktop Browser Mockup (> 768px) -->
+                                <div class="cvt-desktop-ui is-light">
+                                    <div class="cvt-win-bar">
+                                        <span class="cvt-dot"></span><span class="cvt-dot"></span><span class="cvt-dot"></span>
+                                        <span class="cvt-win-pill"></span>
+                                    </div>
+                                    <div class="cvt-win-body">
+                                        <div class="cvt-line w-60 is-accent"></div>
+                                        <div class="cvt-line w-90"></div>
+                                        <div class="cvt-line w-75"></div>
+                                        <div class="cvt-line w-85"></div>
+                                    </div>
+                                </div>
+                                <!-- Mobile Phone Mockup (<= 768px) -->
+                                <div class="cvt-mobile-ui is-light">
+                                    <div class="cvt-phone-top">
+                                        <div class="cvt-line w-60"></div>
+                                        <div class="cvt-line w-40"></div>
+                                    </div>
+                                    <div class="cvt-phone-dots">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <div class="cvt-phone-cta"></div>
+                                </div>
+                                <span class="cvt-check"><i class="fa-solid fa-check"></i></span>
+                            </div>
+                            <span class="cvt-label">فاتح (نهاري)</span>
+                        </button>
+
+                        <!-- 2. Dark Theme Card (سهرة القهوة) -->
+                        <button type="button" class="coffee-visual-theme-card" data-setting-theme="dark" id="btn-dark">
+                            <div class="cvt-frame">
+                                <!-- Desktop Browser Mockup (> 768px) -->
+                                <div class="cvt-desktop-ui is-dark">
+                                    <div class="cvt-win-bar">
+                                        <span class="cvt-dot"></span><span class="cvt-dot"></span><span class="cvt-dot"></span>
+                                        <span class="cvt-win-pill"></span>
+                                    </div>
+                                    <div class="cvt-win-body">
+                                        <div class="cvt-line w-60 is-accent"></div>
+                                        <div class="cvt-line w-90"></div>
+                                        <div class="cvt-line w-75"></div>
+                                        <div class="cvt-line w-85"></div>
+                                    </div>
+                                </div>
+                                <!-- Mobile Phone Mockup (<= 768px) -->
+                                <div class="cvt-mobile-ui is-dark">
+                                    <div class="cvt-phone-top">
+                                        <div class="cvt-line w-60"></div>
+                                        <div class="cvt-line w-40"></div>
+                                    </div>
+                                    <div class="cvt-phone-dots">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <div class="cvt-phone-cta"></div>
+                                </div>
+                                <span class="cvt-check"><i class="fa-solid fa-check"></i></span>
+                            </div>
+                            <span class="cvt-label">سهرة (داكن)</span>
+                        </button>
+
+                        <!-- 3. System / Auto Split Card -->
+                        <button type="button" class="coffee-visual-theme-card" data-setting-theme="system" id="btn-system">
+                            <div class="cvt-frame">
+                                <!-- Desktop Split Browser Mockup (> 768px) -->
+                                <div class="cvt-desktop-ui is-system">
+                                    <div class="cvt-split-half is-light">
+                                        <div class="cvt-win-bar">
+                                            <span class="cvt-dot"></span><span class="cvt-dot"></span>
+                                        </div>
+                                        <div class="cvt-win-body">
+                                            <div class="cvt-line w-75 is-accent"></div>
+                                            <div class="cvt-line w-90"></div>
+                                            <div class="cvt-line w-60"></div>
+                                        </div>
+                                    </div>
+                                    <div class="cvt-split-half is-dark">
+                                        <div class="cvt-win-bar">
+                                            <span class="cvt-win-pill"></span>
+                                        </div>
+                                        <div class="cvt-win-body">
+                                            <div class="cvt-line w-75 is-accent"></div>
+                                            <div class="cvt-line w-90"></div>
+                                            <div class="cvt-line w-60"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Mobile Split Phone Mockup (<= 768px) -->
+                                <div class="cvt-mobile-ui is-system">
+                                    <div class="cvt-phone-split is-light">
+                                        <div class="cvt-phone-top"><div class="cvt-line w-75"></div></div>
+                                        <div class="cvt-phone-dots"><span></span><span></span></div>
+                                        <div class="cvt-phone-cta"></div>
+                                    </div>
+                                    <div class="cvt-phone-split is-dark">
+                                        <div class="cvt-phone-top"><div class="cvt-line w-75"></div></div>
+                                        <div class="cvt-phone-dots"><span></span><span></span></div>
+                                        <div class="cvt-phone-cta"></div>
+                                    </div>
+                                </div>
+                                <span class="cvt-check"><i class="fa-solid fa-check"></i></span>
+                            </div>
+                            <span class="cvt-label">تلقائي (النظام)</span>
+                        </button>
+                    </div>
+                    <!-- Mobile Bottom Bar Style Switcher (2 Options: Floating Liquid Glass vs Default Classic) -->
+                    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--hn-border-soft);">
+                        <div style="font-size:0.86rem; font-weight:800; color:var(--hn-text-primary); margin-bottom:4px;">
+                            <i class="fa-solid fa-mobile-screen" style="color:var(--hn-accent);"></i> شكل الشريط السفلي في الموبايل
+                        </div>
+                        <p style="font-size:0.78rem; color:var(--hn-text-muted); margin-bottom:10px;">
+                            اختار بين الشريط الزجاجي العائم مع زر القائمة الدائري، أو الشريط الكلاسيكي العادي
+                        </p>
+                        <div class="coffee-dock-style-grid">
+                            <button type="button" class="coffee-dock-style-btn" data-bottom-bar-style="floating">
+                                <i class="fa-solid fa-wand-magic-sparkles fa-lg"></i>
+                                <span>العائم الزجاجي (جديد ✨)</span>
+                            </button>
+                            <button type="button" class="coffee-dock-style-btn" data-bottom-bar-style="default">
+                                <i class="fa-solid fa-bars fa-lg"></i>
+                                <span>الكلاسيكي (الافتراضي)</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Privacy Settings (Saved to Firestore) -->
+                <section class="coffee-settings-card">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">الخصوصية</h2>
+                            <p class="coffee-sc-sub">تحكم مين يشوف بياناتك وحالتك</p>
+                        </div>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إخفاء حالة "متصل الآن"</strong>
+                            <span>متظهرش النقطة الخضرا لباقي الشلة</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="hideOnlineStatus">
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>السماح بطلبات الصداقة</strong>
+                            <span>أي حد يقدر يبعتلك طلب إضافة للشلة</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="allowFriendRequests" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إظهار الإيميل في البروفايل</strong>
+                            <span>عرض بريدك الإلكتروني في صفحتك</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="showEmail">
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إظهار قائمة الأصدقاء للآخرين</strong>
+                            <span>خلي زوار حسابك يشوفوا شلتك</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="showFriends" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 3. Notification Settings (Saved to Firestore) -->
+                <section class="coffee-settings-card">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-bell"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">الإشعارات</h2>
+                            <p class="coffee-sc-sub">اختار إيه التنبيهات اللي توصلك</p>
+                        </div>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إشعارات الواجب (اللايكات)</strong>
+                            <span>تنبيه لما حد يعملك واجب على مشروب</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="notifLikes" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إشعارات التعليقات</strong>
+                            <span>تنبيه لما حد يرد على مشروبك</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="notifComments" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إشعارات طلبات الصداقة</strong>
+                            <span>تنبيه فوري بأي طلب صداقة جديد</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="notifFriends" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="coffee-setting-row">
+                        <div class="coffee-setting-info">
+                            <strong>إشعارات المحادثات</strong>
+                            <span>تنبيه بالرسائل الخاصة الجديدة</span>
+                        </div>
+                        <label class="coffee-switch">
+                            <input type="checkbox" data-setting-key="notifMessages" checked>
+                            <span class="coffee-switch-slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 4. Composer & Feed Preferences -->
+                <section class="coffee-settings-card is-full">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">تفضيلات الصالة والكتابة</h2>
+                            <p class="coffee-sc-sub">اضبط تجربة كتابة المشاريب على مزاجك</p>
+                        </div>
+                    </div>
+
+                    <div class="coffee-settings-grid" style="gap: 12px;">
+                        <div class="coffee-setting-row">
+                            <div class="coffee-setting-info">
+                                <strong>حفظ المسودات تلقائياً</strong>
+                                <span>لو قفلت النافذة كلامك مبيضيعش</span>
+                            </div>
+                            <label class="coffee-switch">
+                                <input type="checkbox" data-setting-key="autoSaveDrafts" checked>
+                                <span class="coffee-switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="coffee-setting-row">
+                            <div class="coffee-setting-info">
+                                <strong>النشر السريع بـ Ctrl + Enter</strong>
+                                <span>انشر المشروب بسرعة من الكيبورد</span>
+                            </div>
+                            <label class="coffee-switch">
+                                <input type="checkbox" data-setting-key="ctrlEnterPublish" checked>
+                                <span class="coffee-switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Quick Account Links -->
+                <section class="coffee-settings-card is-full">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-compass"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">إعدادات الحساب والاختصارات</h2>
+                            <p class="coffee-sc-sub">انتقل لأي قسم في حسابك بضغطة واحدة</p>
+                        </div>
+                    </div>
+
+                    <div class="coffee-settings-links-grid">
+                        <a href="settings-account.html" class="coffee-settings-link-tile">
+                            <i class="fa-solid fa-user-pen"></i> تعديل البيانات والصورة
+                        </a>
+                        <a href="appearance.html" class="coffee-settings-link-tile">
+                            <i class="fa-solid fa-swatchbook"></i> تخصيص المظهر
+                        </a>
+                        <a href="profile.html" class="coffee-settings-link-tile">
+                            <i class="fa-solid fa-user"></i> الملف الشخصي
+                        </a>
+                        <a href="notifications.html" class="coffee-settings-link-tile">
+                            <i class="fa-solid fa-bell"></i> سجل الإشعارات
+                        </a>
+                        <button type="button" id="logoutBtn" class="coffee-settings-link-tile" style="cursor:pointer; color:#c5221f; border-color: rgba(197,34,31,0.25);">
+                            <i class="fa-solid fa-right-from-bracket" style="color:#c5221f;"></i> أقوم أمشي (تسجيل خروج)
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db, doc, onAuthStateChanged, getUserData, updateDoc, logout } from './auth-service.js';
+
+        const DEFAULT_SETTINGS = {
+            hideOnlineStatus: false,
+            allowFriendRequests: true,
+            showEmail: false,
+            showFriends: true,
+            notifLikes: true,
+            notifComments: true,
+            notifFriends: true,
+            notifMessages: true,
+            autoSaveDrafts: true,
+            ctrlEnterPublish: true,
+            theme: localStorage.getItem('theme') || 'system'
+        };
+
+        let currentUser = null;
+        let currentSettings = { ...DEFAULT_SETTINGS };
+
+        const statusEl = document.getElementById('settingsSaveStatus');
+        function setStatus(text, icon = 'fa-check-circle') {
+            if (!statusEl) return;
+            statusEl.innerHTML = `<i class="fa-solid ${icon}"></i><span>${text}</span>`;
+        }
+
+        function syncThemeButtons(mode) {
+            document.querySelectorAll('[data-setting-theme]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-setting-theme') === mode);
+            });
+        }
+
+        function applySettingsToUI(settings) {
+            document.querySelectorAll('[data-setting-key]').forEach(input => {
+                const key = input.getAttribute('data-setting-key');
+                if (key in settings) input.checked = !!settings[key];
+            });
+            const tMode = settings.theme || localStorage.getItem('theme') || 'system';
+            syncThemeButtons(tMode);
+        }
+
+        async function persistSettings(patch) {
+            currentSettings = { ...currentSettings, ...patch };
+            try { localStorage.setItem('coffee_user_settings', JSON.stringify(currentSettings)); } catch (e) {}
+
+            if (!currentUser) {
+                setStatus('تم الحفظ محلياً ✓');
+                return;
+            }
+            setStatus('جاري الحفظ...', 'fa-spinner fa-spin');
+            try {
+                await updateDoc(doc(db, 'users', currentUser.uid), {
+                    settings: currentSettings
+                });
+                setStatus('تم الحفظ في حسابك ✓', 'fa-cloud-check');
+                if (typeof window.coffeeToast === 'function') {
+                    window.coffeeToast('تم حفظ الإعدادات في قاعدة البيانات ✓');
+                }
+            } catch (err) {
+                console.error('Save settings error:', err);
+                setStatus('تحفظ محلياً فقط', 'fa-triangle-exclamation');
+            }
+        }
+
+        // Load local cache first for zero flicker
+        try {
+            const cached = JSON.parse(localStorage.getItem('coffee_user_settings') || 'null');
+            if (cached) currentSettings = { ...DEFAULT_SETTINGS, ...cached };
+        } catch (e) {}
+        applySettingsToUI(currentSettings);
+
+        // Toggle listeners
+        document.querySelectorAll('[data-setting-key]').forEach(input => {
+            input.addEventListener('change', () => {
+                const key = input.getAttribute('data-setting-key');
+                persistSettings({ [key]: input.checked });
+            });
+        });
+
+        // Mobile Bottom Bar style switcher
+        function syncDockButtons(style) {
+            document.querySelectorAll('[data-bottom-bar-style]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-bottom-bar-style') === style);
+            });
+        }
+        const initialDockStyle = localStorage.getItem('coffee_bottom_bar_style') || 'floating';
+        syncDockButtons(initialDockStyle);
+
+        document.querySelectorAll('[data-bottom-bar-style]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const st = btn.getAttribute('data-bottom-bar-style');
+                if (typeof window.setCoffeeBottomBarStyle === 'function') {
+                    window.setCoffeeBottomBarStyle(st);
+                } else {
+                    localStorage.setItem('coffee_bottom_bar_style', st);
+                }
+                syncDockButtons(st);
+                persistSettings({ bottomBarStyle: st });
+            });
+        });
+
+        // Theme buttons
+        document.querySelectorAll('[data-setting-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.getAttribute('data-setting-theme');
+                if (typeof window.setTheme === 'function') window.setTheme(mode);
+                syncThemeButtons(mode);
+                persistSettings({ theme: mode });
+            });
+        });
+
+        // Logout button
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async () => {
+                if (confirm('متأكد إنك عايز تقوم وتمشي من القهوة؟')) {
+                    try {
+                        await logout();
+                        window.location.href = 'index.html';
+                    } catch (e) {
+                        if (typeof window.coffeeToast === 'function') window.coffeeToast('حصل مشكلة أثناء الخروج');
+                    }
+                }
+            });
+        }
+
+        // Sync user profile & Firestore settings
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            const img = document.getElementById('profileImage');
+            const nameEl = document.getElementById('userName');
+            const emailEl = document.getElementById('userEmail');
+            if (img) img.src = user.photoURL || 'images/user.png';
+            if (nameEl) nameEl.textContent = user.displayName || 'المعلم';
+            if (emailEl) emailEl.textContent = user.email || '';
+
+            try {
+                const res = await getUserData(user.uid);
+                if (res && res.success && res.data) {
+                    const d = res.data;
+                    if (img && d.profileImage) img.src = d.profileImage;
+                    if (nameEl && d.fullName) nameEl.textContent = d.fullName;
+                    if (emailEl && d.email) emailEl.textContent = d.email;
+                    if (d.settings && typeof d.settings === 'object') {
+                        currentSettings = { ...DEFAULT_SETTINGS, ...d.settings };
+                        applySettingsToUI(currentSettings);
+                        try { localStorage.setItem('coffee_user_settings', JSON.stringify(currentSettings)); } catch (e) {}
+                        if (d.settings.theme && typeof window.setTheme === 'function') {
+                            window.setTheme(d.settings.theme);
+                        }
+                    }
+                    setStatus('مزامنة مكتملة ✓', 'fa-check-circle');
+                }
+            } catch (e) {
+                console.warn('Settings load error:', e);
+            }
+        });
+    </script>
+</body>
+</html>

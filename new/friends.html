@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - شلة الصحاب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="profile-load.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1"><img src="images/logo1.png" class="logoimg" alt="Logo"></div>
+            القهوة
+        </div>
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header"><span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span></div>
+                    <div class="notif-list-mini" id="notifListMini"></div>
+                    <a href="notifications.html" class="notif-footer-link">عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i></a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <!-- Shilla Hero Header -->
+        <section class="coffee-page-hero" style="margin-bottom: 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <img id="myAvatar" src="images/user.png" alt="" style="width:58px; height:58px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.85);">
+                    <div class="coffee-page-hero-text">
+                        <h1>شلة الصحاب 🤝</h1>
+                        <p id="myName">جاري تجميع شلتك...</p>
+                    </div>
+                </div>
+                <div class="coffee-big-search-box" style="max-width:300px; margin:0;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="friendsQuickFilter" placeholder="دوّر في شلتك بالاسم...">
+                </div>
+            </div>
+        </section>
+
+        <!-- Shilla Hub Tabs -->
+        <div class="coffee-feed-tabs" id="shillaTabs" style="margin-bottom: 18px;">
+            <button type="button" class="coffee-feed-tab active" data-shilla-tab="friends">
+                <i class="fa-solid fa-user-group"></i> شلتي (<span id="friendsCountPill">0</span>)
+            </button>
+            <button type="button" class="coffee-feed-tab" data-shilla-tab="requests">
+                <i class="fa-solid fa-user-plus"></i> طلبات الصداقة
+                <span class="coffee-tab-count" id="requestsCountPill">0</span>
+            </button>
+            <button type="button" class="coffee-feed-tab" data-shilla-tab="discover">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> اقتراحات شلة جديدة
+            </button>
+        </div>
+
+        <!-- Tab 1: My Friends -->
+        <div id="friendsTabPanel">
+            <div id="friendsList" class="coffee-friends-hub-grid">
+                <div class="coffee-widget-card" style="grid-column:1/-1; text-align:center; padding:3rem;">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--hn-accent);"></i>
+                    <p style="margin-top:10px; color:var(--hn-text-muted);">بنجمع الشلة...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Incoming Friend Requests -->
+        <div id="requestsTabPanel" style="display:none;">
+            <div id="inlineRequestsList" class="coffee-notif-feed"></div>
+        </div>
+
+        <!-- Tab 3: Smart Friend Suggestions -->
+        <div id="discoverTabPanel" style="display:none;">
+            <div id="discoverUsersList" class="coffee-friends-hub-grid"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import {
+            auth, db, collection, getDocs, onAuthStateChanged,
+            getUserFriends, getUserData, getIncomingRequests,
+            acceptFriendRequest, denyFriendRequest, sendFriendRequest, removeFriend
+        } from './auth-service.js';
+
+        let me = null;
+        let myFriendIds = [];
+        let myFriendsData = [];
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function toast(m) { if (window.coffeeToast) window.coffeeToast(m); else alert(m); }
+
+        // Tab Switching
+        document.querySelectorAll('#shillaTabs [data-shilla-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-shilla-tab');
+                document.querySelectorAll('#shillaTabs [data-shilla-tab]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('friendsTabPanel').style.display = tab === 'friends' ? 'block' : 'none';
+                document.getElementById('requestsTabPanel').style.display = tab === 'requests' ? 'block' : 'none';
+                document.getElementById('discoverTabPanel').style.display = tab === 'discover' ? 'block' : 'none';
+            });
+        });
+
+        function renderFriends(filterStr = '') {
+            const list = document.getElementById('friendsList');
+            const q = filterStr.trim().toLowerCase();
+            const items = myFriendsData.filter(f => !q || (f.fullName || '').toLowerCase().includes(q));
+            document.getElementById('friendsCountPill').textContent = String(myFriendsData.length);
+
+            if (items.length === 0) {
+                list.innerHTML = `
+                    <div class="coffee-widget-card" style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--hn-text-muted);">
+                        <i class="fa-solid fa-user-group" style="font-size:2.8rem; color:var(--hn-accent); opacity:0.6; margin-bottom:12px;"></i>
+                        <h3 style="color:var(--hn-text-primary);">${q ? 'مفيش حد بالاسم ده في شلتك' : 'لسه مفيش حد في الشلة'}</h3>
+                        <p style="margin-top:6px;">جرّب تبويب "اقتراحات شلة جديدة" وتعرّف على ناس رايقة!</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = items.map(f => `
+                <div class="coffee-friend-hub-card">
+                    <img src="${esc(f.profileImage || f.photoURL || 'images/user.png')}" alt="" onerror="this.src='images/user.png'">
+                    <h3>${esc(f.fullName || 'زبون القهوة')}</h3>
+                    <span class="profile-meta-pill" style="font-size:0.75rem;">${esc(f.educationLevel || f.role || 'زبون')}</span>
+                    <div class="coffee-fh-actions">
+                        <a href="chat.html?uid=${f.id}" class="btn-primary" style="flex:1; padding:8px; font-size:0.84rem; display:inline-flex; justify-content:center; gap:6px;">
+                            <i class="fa-solid fa-comments"></i> دردشة
+                        </a>
+                        <a href="user.html?uid=${f.id}" class="btn-outline" style="flex:1; padding:8px; font-size:0.84rem; display:inline-flex; justify-content:center; gap:6px;">
+                            <i class="fa-solid fa-user"></i> بروفايل
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadRequestsTab() {
+            const box = document.getElementById('inlineRequestsList');
+            const res = await getIncomingRequests();
+            const reqs = (res && res.success) ? (res.data || []) : [];
+            document.getElementById('requestsCountPill').textContent = String(reqs.length);
+
+            if (reqs.length === 0) {
+                box.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding:3rem; color:var(--hn-text-muted);">
+                        <i class="fa-regular fa-envelope-open" style="font-size:2.6rem; color:var(--hn-accent); opacity:0.65; margin-bottom:10px;"></i>
+                        <h3 style="color:var(--hn-text-primary);">مفيش طلبات صداقة حالياً</h3>
+                    </div>`;
+                return;
+            }
+
+            box.innerHTML = reqs.map(r => `
+                <div class="coffee-notif-card" id="inline-req-${r.requestId}">
+                    <img src="${esc((r.sender && r.sender.profileImage) || 'images/user.png')}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid var(--hn-accent);">
+                    <div class="coffee-notif-body">
+                        <p style="font-weight:800;">${esc((r.sender && r.sender.fullName) || 'زبون القهوة')}</p>
+                        <span>بعتلك طلب انضمام للشلة</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-primary" data-accept-req="${r.requestId}" data-from="${r.from}" style="padding:7px 14px; font-size:0.82rem;">قبول ✓</button>
+                        <button type="button" class="btn-outline" data-deny-req="${r.requestId}" style="padding:7px 12px; font-size:0.82rem;">رفض</button>
+                    </div>
+                </div>
+            `).join('');
+
+            box.querySelectorAll('[data-accept-req]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const rid = btn.getAttribute('data-accept-req');
+                    const fromUid = btn.getAttribute('data-from');
+                    btn.disabled = true;
+                    const r = await acceptFriendRequest(rid, fromUid);
+                    if (r && r.success) {
+                        toast('أصبحتم في شلة واحدة 🤝');
+                        await reloadAll();
+                    }
+                });
+            });
+
+            box.querySelectorAll('[data-deny-req]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const rid = btn.getAttribute('data-deny-req');
+                    await denyFriendRequest(rid);
+                    toast('تم رفض الطلب');
+                    await loadRequestsTab();
+                });
+            });
+        }
+
+        async function loadSuggestionsTab() {
+            const box = document.getElementById('discoverUsersList');
+            const snap = await getDocs(collection(db, 'users'));
+            const suggestions = [];
+            snap.forEach(d => {
+                if (d.id !== me.uid && !myFriendIds.includes(d.id)) {
+                    suggestions.push({ id: d.id, ...d.data() });
+                }
+            });
+
+            if (suggestions.length === 0) {
+                box.innerHTML = `<div class="coffee-widget-card" style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--hn-text-muted);">أنت مصاحب القهوة كلها يا معلم 😂☕</div>`;
+                return;
+            }
+
+            box.innerHTML = suggestions.slice(0, 12).map(u => `
+                <div class="coffee-friend-hub-card">
+                    <img src="${esc(u.profileImage || u.photoURL || 'images/user.png')}" alt="" onerror="this.src='images/user.png'">
+                    <h3>${esc(u.fullName || 'زبون القهوة')}</h3>
+                    <span class="profile-meta-pill" style="font-size:0.74rem;">${esc(u.educationLevel || u.role || 'زبون')}</span>
+                    <div class="coffee-fh-actions">
+                        <button type="button" class="btn-primary" data-add-suggest="${u.id}" style="flex:1; padding:8px; font-size:0.84rem;">
+                            <i class="fa-solid fa-user-plus"></i> إضافة للشلة
+                        </button>
+                        <a href="user.html?uid=${u.id}" class="btn-outline" style="padding:8px 12px; font-size:0.84rem;">
+                            <i class="fa-regular fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+
+            box.querySelectorAll('[data-add-suggest]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const tid = btn.getAttribute('data-add-suggest');
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> تم الإرسال';
+                    await sendFriendRequest(tid);
+                    toast('تم إرسال طلب الصداقة ✓');
+                });
+            });
+        }
+
+        async function reloadAll() {
+            const myData = await getUserData(me.uid);
+            if (myData && myData.success && myData.data) {
+                document.getElementById('myName').textContent = `أهلاً يا ${myData.data.fullName} — شوف شلتك وطلباتك`;
+                document.getElementById('myAvatar').src = myData.data.profileImage || 'images/user.png';
+                myFriendIds = myData.data.friends || [];
+            }
+            const fRes = await getUserFriends(me.uid);
+            myFriendsData = (fRes && fRes.success) ? (fRes.data || []) : [];
+            renderFriends(document.getElementById('friendsQuickFilter').value);
+            await loadRequestsTab();
+            await loadSuggestionsTab();
+        }
+
+        document.getElementById('friendsQuickFilter').addEventListener('input', (e) => {
+            renderFriends(e.target.value);
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) return;
+            me = user;
+            await reloadAll();
+        });
+    </script>
+</body>
+</html>

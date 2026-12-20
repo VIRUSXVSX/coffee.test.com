@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - معاينة المشروب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="posts.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <div style="font-size:0.9rem; color:var(--hn-text-muted); display:flex; align-items:center; gap:8px;">
+                <a href="dashboard.html" style="color:var(--hn-text-muted); display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+                    <i class="fa-solid fa-arrow-right"></i> رجوع للصالة
+                </a>
+                <i class="fa-solid fa-chevron-left" style="font-size:0.65rem;"></i>
+                <span style="color:var(--hn-accent); font-weight:800;">معاينة ومشاركة المشروب</span>
+            </div>
+            <button type="button" class="btn-outline" id="topQuickShareBtn" style="padding:7px 15px; font-size:0.84rem;">
+                <i class="fa-solid fa-share-nodes"></i> مشاركة المشروب
+            </button>
+        </div>
+
+        <div class="coffee-single-post-grid" id="singlePostRoot">
+            <!-- Main Post + Comments Column -->
+            <main class="coffee-sp-main">
+                <div id="singlePostCardContainer">
+                    <div class="coffee-widget-card" style="text-align:center; padding:4rem 1.5rem;">
+                        <i class="fa-solid fa-mug-hot fa-spin fa-2x" style="color:var(--hn-accent);"></i>
+                        <p style="margin-top:14px; color:var(--hn-text-muted); font-weight:700;">بنجيب المشروب على الصينية...</p>
+                    </div>
+                </div>
+
+                <!-- Full Page Comments Thread -->
+                <section class="coffee-widget-card" id="singlePostCommentsCard" style="display:none; padding:22px;">
+                    <div class="profile-panel-title" style="margin-bottom:14px;">
+                        <span><i class="fa-regular fa-comments"></i> التلقيح والتعليقات (<span id="spCommentsCount">0</span>)</span>
+                    </div>
+
+                    <div class="coffee-cm-emoji-bar" id="spEmojiBar" style="margin-bottom:10px;">
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="😂">😂</button>
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="❤️">❤️</button>
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="🔥">🔥</button>
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="👏">👏</button>
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="☕">☕</button>
+                        <button type="button" class="coffee-cm-emoji-chip" data-sp-emoji="👍">👍</button>
+                    </div>
+
+                    <div class="coffee-cm-input-row" style="margin-bottom:18px;">
+                        <img id="spMyAvatar" src="images/user.png" alt="">
+                        <textarea id="spCommentInput" rows="1" placeholder="اكتب ردك أو تلقيحك هنا يا معلم..."></textarea>
+                        <button type="button" class="coffee-cm-send-btn" id="spCommentSendBtn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+
+                    <div id="spCommentsList" class="coffee-sp-comments-list"></div>
+                </section>
+            </main>
+
+            <!-- Right Author & Share Preview Column -->
+            <aside class="coffee-sp-aside">
+                <!-- Author Card -->
+                <div class="coffee-widget-card" id="spAuthorCard" style="display:none;">
+                    <div class="coffee-widget-head">
+                        <span><i class="fa-solid fa-id-badge"></i> صاحب المشروب</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                        <img id="spAuthorImg" src="images/user.png" alt="" style="width:58px; height:58px; border-radius:50%; object-fit:cover; border:2.5px solid var(--hn-accent);">
+                        <div>
+                            <h3 id="spAuthorName" style="font-size:1.05rem; margin:0 0 3px;">...</h3>
+                            <span id="spAuthorRole" class="profile-meta-pill" style="font-size:0.75rem;">زبون</span>
+                        </div>
+                    </div>
+                    <p id="spAuthorBio" style="font-size:0.86rem; color:var(--hn-text-secondary); line-height:1.65; background:var(--hn-bg-subtle); padding:10px 12px; border-radius:10px; margin-bottom:12px;"></p>
+                    <a href="#" id="spVisitAuthorBtn" class="btn-outline" style="width:100%; display:inline-flex; justify-content:center; align-items:center; gap:8px; padding:9px;">
+                        <i class="fa-solid fa-user"></i> زيارة البروفايل
+                    </a>
+                </div>
+
+                <!-- Share Link Card -->
+                <div class="coffee-widget-card">
+                    <div class="coffee-widget-head">
+                        <span><i class="fa-solid fa-link"></i> رابط المشاركة المباشر</span>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--hn-text-muted); margin-bottom:10px;">
+                        ابعت اللينك ده لأي حد وهيشوف المشروب ومعاينته فوراً:
+                    </p>
+                    <div style="display:flex; gap:6px; margin-bottom:12px;">
+                        <input type="text" id="spDirectUrl" readonly dir="ltr" style="flex:1; min-width:0; padding:8px 10px; border-radius:10px; border:1px solid var(--hn-border-soft); background:var(--hn-bg-subtle); color:var(--hn-text-primary); font-size:0.8rem;">
+                        <button type="button" class="btn-primary" id="spCopyBtn" style="padding:8px 14px; font-size:0.82rem;">
+                            <i class="fa-regular fa-copy"></i> نسخ
+                        </button>
+                    </div>
+                    <div id="spSocialBtns" class="coffee-share-platforms"></div>
+                </div>
+
+                <!-- More Posts from Author -->
+                <div class="coffee-widget-card" id="spMoreFromAuthorCard" style="display:none;">
+                    <div class="coffee-widget-head">
+                        <span><i class="fa-solid fa-mug-saucer"></i> مشاريب تانية للمعلم</span>
+                    </div>
+                    <div id="spMoreList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script type="module">
+        import {
+            auth,
+            db,
+            doc,
+            updateDoc,
+            onAuthStateChanged,
+            getPostById,
+            getUserData,
+            getUserPosts,
+            toggleLike,
+            addComment,
+            getComments,
+            deleteComment
+        } from './auth-service.js';
+
+        const REACTION_TYPES = {
+            like:    { icon: '👍', label: 'تسلم إيدك' },
+            love:    { icon: '❤️', label: 'حبيبي يا هندسة' },
+            haha:    { icon: '😂', label: 'هموت' },
+            wow:     { icon: '😮', label: 'يا صلاة النبي' },
+            angry:   { icon: '😡', label: 'جرا إيه!' },
+            dislike: { icon: '👎', label: 'هبد' }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const postId = params.get('id');
+        let currentUser = null;
+        let currentPost = null;
+
+        function esc(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function toast(msg) {
+            if (window.coffeeToast) window.coffeeToast(msg);
+            else alert(msg);
+        }
+
+        onAuthStateChanged(auth, async (u) => {
+            currentUser = u || null;
+            const myAv = document.getElementById('spMyAvatar');
+            if (myAv && u && u.photoURL) myAv.src = u.photoURL;
+            await loadSinglePost();
+        });
+
+        async function loadSinglePost() {
+            const box = document.getElementById('singlePostCardContainer');
+            if (!postId) {
+                box.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding:3.5rem 1.5rem;">
+                        <i class="fa-solid fa-mug-saucer" style="font-size:3rem; color:var(--hn-border); margin-bottom:12px;"></i>
+                        <h3>رابط المشروب مش كامل!</h3>
+                        <p style="color:var(--hn-text-muted); margin:8px 0 18px;">ارجع للصالة واختار المشروب اللي عايز تفتحه</p>
+                        <a href="dashboard.html" class="btn-primary" style="padding:10px 22px; display:inline-block;">روح الصالة</a>
+                    </div>`;
+                return;
+            }
+
+            const shareUrl = window.location.href;
+            document.getElementById('spDirectUrl').value = shareUrl;
+
+            const res = await getPostById(postId);
+            if (!res || !res.success || !res.data) {
+                box.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding:3.5rem 1.5rem;">
+                        <i class="fa-regular fa-face-sad-tear" style="font-size:3rem; color:var(--hn-accent); margin-bottom:12px;"></i>
+                        <h3>المشروب ده اتمسح أو مش موجود</h3>
+                        <p style="color:var(--hn-text-muted); margin:8px 0 18px;">ممكن يكون صاحبه شاله من الصالة</p>
+                        <a href="dashboard.html" class="btn-primary" style="padding:10px 22px; display:inline-block;">تصفح الصالة</a>
+                    </div>`;
+                return;
+            }
+
+            currentPost = res.data;
+            document.title = `القهوة - مشروب من ${currentPost.authorName || 'معلم القهوة'}`;
+
+            renderPostCard(currentPost);
+            setupShareWidgets(currentPost, shareUrl);
+            loadAuthorSidebar(currentPost.authorId);
+            document.getElementById('singlePostCommentsCard').style.display = 'block';
+            await loadPageComments();
+        }
+
+        function renderPostCard(post) {
+            const box = document.getElementById('singlePostCardContainer');
+            let reactions = {};
+            if (Array.isArray(post.likes)) post.likes.forEach(uid => { reactions[uid] = 'like'; });
+            if (post.reactions) Object.assign(reactions, post.reactions);
+
+            const myReact = currentUser ? reactions[currentUser.uid] : null;
+            const totalReacts = Object.keys(reactions).length;
+            const isAuthor = currentUser && post.authorId === currentUser.uid;
+            const authorUrl = isAuthor ? 'profile.html' : `user.html?uid=${post.authorId}`;
+
+            let timeText = 'دلوقتي';
+            if (post.timestamp && typeof post.timestamp.toDate === 'function') {
+                timeText = post.timestamp.toDate().toLocaleDateString('ar-EG', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                    hour: 'numeric', minute: 'numeric'
+                });
+            }
+
+            const formattedText = window.CoffeePosts
+                ? window.CoffeePosts.formatRichPostText(post.content || '')
+                : esc(post.content || '');
+
+            // Poll HTML
+            let pollHtml = '';
+            if (post.poll && Array.isArray(post.poll.options)) {
+                const votes = post.pollVotes || {};
+                const totalV = Object.keys(votes).length;
+                const myV = currentUser ? votes[currentUser.uid] : undefined;
+                pollHtml = `
+                    <div class="coffee-poll-box" style="margin-top:14px;">
+                        <div class="coffee-poll-q"><i class="fa-solid fa-square-poll-horizontal"></i> ${esc(post.poll.question)}</div>
+                        <div class="coffee-poll-options">
+                            ${post.poll.options.map((opt, idx) => {
+                                const c = Object.values(votes).filter(v => v === idx).length;
+                                const pct = totalV > 0 ? Math.round((c / totalV) * 100) : 0;
+                                return `
+                                    <button type="button" class="coffee-poll-choice ${myV === idx ? 'voted' : ''}" data-sp-poll="${idx}">
+                                        <span class="coffee-poll-bar" style="width:${pct}%"></span>
+                                        <span class="coffee-poll-label">${esc(opt)} ${myV === idx ? '✓' : ''}</span>
+                                        <span class="coffee-poll-pct">${pct}%</span>
+                                    </button>`;
+                            }).join('')}
+                        </div>
+                        <div class="coffee-poll-meta">${totalV} تصويت</div>
+                    </div>`;
+            }
+
+            // Image HTML
+            const imageHtml = post.imageUrl
+                ? `<div class="coffee-post-image-wrap" style="margin-top:14px;">
+                     <img src="${esc(post.imageUrl)}" class="coffee-post-attached-img" id="spAttachedImg" alt="صورة المشروب" onerror="this.parentElement.style.display='none'">
+                   </div>`
+                : '';
+
+            const reactionChipsHtml = Object.entries(REACTION_TYPES).map(([type, info]) => {
+                const countForType = Object.values(reactions).filter(v => v === type).length;
+                const active = myReact === type;
+                return `
+                    <button type="button" class="coffee-sp-react-pill ${active ? 'active' : ''}" data-sp-react="${type}" title="${info.label}">
+                        <span>${info.icon}</span>
+                        <span class="r-lbl">${info.label}</span>
+                        ${countForType > 0 ? `<strong>${countForType}</strong>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <article class="uni-card coffee-single-showcase-card" id="post-${post.id}">
+                    <div class="uni-content">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; padding-left:38px;">
+                            <a href="${authorUrl}" style="display:flex; align-items:center; gap:12px; text-decoration:none;">
+                                <img src="${esc(post.authorImage || 'images/user.png')}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2.5px solid var(--hn-accent);" onerror="this.src='images/user.png'">
+                                <div>
+                                    <h1 style="font-size:1.12rem; font-weight:800; color:var(--hn-text-primary); margin:0;">${esc(post.authorName || 'معلم القهوة')}</h1>
+                                    <span style="font-size:0.8rem; color:var(--hn-text-muted);">${timeText} ${post.edited ? '· <span class="coffee-edited-pill">معدّل</span>' : ''}</span>
+                                </div>
+                            </a>
+                            ${isAuthor ? `<button class="delete-btn" data-id="${post.id}" style="display:none;"></button>` : ''}
+                        </div>
+
+                        <div class="description" style="font-size:1.14rem; line-height:1.85; white-space:pre-wrap; color:var(--hn-text-primary);">${formattedText}</div>
+                        ${imageHtml}
+                        ${pollHtml}
+                    </div>
+
+                    <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--hn-border-soft);">
+                        <div style="font-size:0.82rem; color:var(--hn-text-muted); margin-bottom:10px; font-weight:700;">
+                            اعمل واجب على المشروب (${totalReacts} تفاعل):
+                        </div>
+                        <div class="coffee-sp-reactions-bar">${reactionChipsHtml}</div>
+                    </div>
+                </article>
+            `;
+
+            // Attach image zoom
+            const attImg = document.getElementById('spAttachedImg');
+            if (attImg && window.CoffeePosts) {
+                attImg.addEventListener('click', () => window.CoffeePosts.openImageLightbox(post.imageUrl));
+            }
+
+            // Attach poll votes
+            box.querySelectorAll('[data-sp-poll]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!currentUser) { toast('سجّل دخولك الأول عشان تصوّت!'); return; }
+                    const idx = Number(btn.getAttribute('data-sp-poll'));
+                    await updateDoc(doc(db, 'posts', post.id), { [`pollVotes.${currentUser.uid}`]: idx });
+                    post.pollVotes = { ...(post.pollVotes || {}), [currentUser.uid]: idx };
+                    renderPostCard(post);
+                    toast('تم تسجيل صوتك ✓');
+                });
+            });
+
+            // Attach reactions
+            box.querySelectorAll('[data-sp-react]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!currentUser) { toast('سجّل دخولك الأول عشان تعمل واجب!'); return; }
+                    const type = btn.getAttribute('data-sp-react');
+                    const nextType = myReact === type ? null : type;
+                    await toggleLike(post.id, nextType);
+                    if (!post.reactions) post.reactions = {};
+                    if (nextType) post.reactions[currentUser.uid] = nextType;
+                    else delete post.reactions[currentUser.uid];
+                    renderPostCard(post);
+                });
+            });
+
+            // Trigger posts.js 3-dots enhancer
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 60);
+        }
+
+        function setupShareWidgets(post, shareUrl) {
+            const snippet = (post.content || 'شوف المشروب ده على القهوة ☕').slice(0, 140);
+            const encUrl = encodeURIComponent(shareUrl);
+            const encTxt = encodeURIComponent(`${snippet}\n— عبر القهوة ☕\n`);
+
+            document.getElementById('spSocialBtns').innerHTML = `
+                <a href="https://wa.me/?text=${encTxt}${encUrl}" target="_blank" rel="noopener" class="coffee-share-plat is-wa"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></a>
+                <a href="https://t.me/share/url?url=${encUrl}&text=${encTxt}" target="_blank" rel="noopener" class="coffee-share-plat is-tg"><i class="fa-brands fa-telegram"></i><span>تيليجرام</span></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener" class="coffee-share-plat is-fb"><i class="fa-brands fa-facebook"></i><span>فيسبوك</span></a>
+                <a href="https://twitter.com/intent/tweet?url=${encUrl}&text=${encTxt}" target="_blank" rel="noopener" class="coffee-share-plat is-x"><i class="fa-brands fa-x-twitter"></i><span>إكس</span></a>
+            `;
+
+            document.getElementById('spCopyBtn').onclick = async () => {
+                try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    toast('تم نسخ رابط المشروب 🔗');
+                } catch (e) {}
+            };
+
+            document.getElementById('topQuickShareBtn').onclick = () => {
+                if (window.CoffeePosts) window.CoffeePosts.openShareModal(post.id);
+            };
+        }
+
+        async function loadAuthorSidebar(authorId) {
+            if (!authorId) return;
+            const uRes = await getUserData(authorId);
+            if (uRes && uRes.success && uRes.data) {
+                const u = uRes.data;
+                document.getElementById('spAuthorCard').style.display = 'block';
+                document.getElementById('spAuthorImg').src = u.profileImage || 'images/user.png';
+                document.getElementById('spAuthorName').textContent = u.fullName || 'زبون القهوة';
+                document.getElementById('spAuthorRole').textContent = u.educationLevel || u.role || 'زبون';
+                document.getElementById('spAuthorBio').textContent = u.bio || 'قاعد في القهوة ☕';
+                document.getElementById('spVisitAuthorBtn').href =
+                    (currentUser && currentUser.uid === authorId) ? 'profile.html' : `user.html?uid=${authorId}`;
+            }
+
+            const pRes = await getUserPosts(authorId);
+            if (pRes && pRes.success && Array.isArray(pRes.data)) {
+                const others = pRes.data.filter(p => p.id !== postId).slice(0, 3);
+                if (others.length > 0) {
+                    document.getElementById('spMoreFromAuthorCard').style.display = 'block';
+                    document.getElementById('spMoreList').innerHTML = others.map(p => `
+                        <a href="post.html?id=${encodeURIComponent(p.id)}" class="profile-quick-link" style="align-items:flex-start; flex-direction:column; gap:4px;">
+                            <span style="font-size:0.86rem; color:var(--hn-text-primary); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(p.content || 'مشروب في القهوة')}</span>
+                            <span style="font-size:0.73rem; color:var(--hn-text-muted);">${p.commentsCount || 0} تلقيح</span>
+                        </a>
+                    `).join('');
+                }
+            }
+        }
+
+        async function loadPageComments() {
+            const listEl = document.getElementById('spCommentsList');
+            const countEl = document.getElementById('spCommentsCount');
+            const res = await getComments(postId);
+            const comments = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+            countEl.textContent = String(comments.length);
+
+            if (comments.length === 0) {
+                listEl.innerHTML = `
+                    <div class="coffee-cm-empty" style="padding:28px 12px;">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <h4>مفيش تعليقات لسه</h4>
+                        <p>ابدأ الكلام واكتب أول تعليق على المشروب ده ☕</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = comments.map(c => {
+                const canDel = currentUser && (c.authorId === currentUser.uid || (currentPost && currentPost.authorId === currentUser.uid));
+                const href = (currentUser && c.authorId === currentUser.uid) ? 'profile.html' : `user.html?uid=${c.authorId}`;
+                const relTime = window.CoffeePosts ? window.CoffeePosts.formatRelativeTime(c.timestamp) : '';
+                const body = window.CoffeePosts ? window.CoffeePosts.formatRichPostText(c.content) : esc(c.content);
+                return `
+                    <div class="coffee-cm-item">
+                        <a href="${href}" class="coffee-cm-item-avatar">
+                            <img src="${esc(c.authorImage || 'images/user.png')}" alt="" onerror="this.src='images/user.png'">
+                        </a>
+                        <div class="coffee-cm-item-bubble">
+                            <div class="coffee-cm-item-top">
+                                <a href="${href}" class="coffee-cm-item-name">${esc(c.authorName || 'زبون')}</a>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="coffee-cm-item-time">${relTime}</span>
+                                    ${canDel ? `<button type="button" class="coffee-cm-del-btn" data-sp-del="${c.id}" title="حذف"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+                                </div>
+                            </div>
+                            <div class="coffee-cm-item-text">${body}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-sp-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!confirm('مسح التعليق؟')) return;
+                    const cid = btn.getAttribute('data-sp-del');
+                    const d = await deleteComment(postId, cid);
+                    if (d && d.success) {
+                        toast('تم مسح التعليق');
+                        await loadPageComments();
+                    }
+                });
+            });
+        }
+
+        // Comment composer on single post page
+        const spInput = document.getElementById('spCommentInput');
+        const spSend = document.getElementById('spCommentSendBtn');
+
+        document.querySelectorAll('[data-sp-emoji]').forEach(b => {
+            b.addEventListener('click', () => {
+                spInput.value += b.getAttribute('data-sp-emoji');
+                spInput.focus();
+            });
+        });
+
+        async function sendSpComment() {
+            if (!currentUser) {
+                toast('سجّل دخولك الأول عشان تعلق!');
+                setTimeout(() => { window.location.href = 'login.html'; }, 700);
+                return;
+            }
+            const txt = spInput.value.trim();
+            if (!txt) return;
+            spSend.disabled = true;
+            spInput.value = '';
+            const r = await addComment(postId, txt);
+            spSend.disabled = false;
+            if (r && r.success) {
+                await loadPageComments();
+                toast('نزل تعليقك يا معلم ✓');
+            }
+        }
+
+        spSend.addEventListener('click', sendSpComment);
+        spInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendSpComment();
+            }
+        });
+
+        // Redirect home if post is deleted via 3-dots menu
+        window.addEventListener('coffee:postDeleted', () => {
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+        });
+    </script>
+</body>
+</html>

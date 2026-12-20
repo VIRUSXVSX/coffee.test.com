@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الإشعارات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1"><img src="images/logo1.png" class="logoimg" alt="Logo"></div>
+            القهوة
+        </div>
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header"><span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span></div>
+                    <div class="notif-list-mini" id="notifListMini"></div>
+                    <a href="notifications.html" class="notif-footer-link">عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i></a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <section class="coffee-page-hero" style="margin-bottom: 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+                <div class="coffee-page-hero-text">
+                    <h1><i class="fa-solid fa-bell"></i> الإشعارات والتنبيهات</h1>
+                    <p id="notifRetentionHint">الإشعارات القديمة بتتمسح تلقائياً من قاعدة البيانات بعد 5 أيام عشان القهوة تفضل سريعة</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="coffee-settings-save-pill" id="unreadCountPill">0 غير مقروء</span>
+                    <button type="button" class="profile-cover-btn" id="markAllReadBtn">
+                        <i class="fa-solid fa-check-double"></i> تحديد الكل كمقروء
+                    </button>
+                    <button type="button" class="profile-cover-btn" id="clearReadNotifsBtn">
+                        <i class="fa-regular fa-trash-can"></i> مسح المقروء
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Tabs -->
+        <div class="coffee-feed-tabs" id="notifFilterTabs" style="margin-bottom: 18px;">
+            <button type="button" class="coffee-feed-tab active" data-n-filter="all"><i class="fa-solid fa-layer-group"></i> الكل</button>
+            <button type="button" class="coffee-feed-tab" data-n-filter="unread"><i class="fa-solid fa-circle-dot"></i> غير مقروءة</button>
+            <button type="button" class="coffee-feed-tab" data-n-filter="friends"><i class="fa-solid fa-user-plus"></i> الشلة</button>
+            <button type="button" class="coffee-feed-tab" data-n-filter="games"><i class="fa-solid fa-gamepad"></i> الألعاب</button>
+        </div>
+
+        <div id="notifList" class="coffee-notif-feed">
+            <div class="coffee-widget-card" style="text-align:center; padding:3rem;">
+                <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--hn-accent);"></i>
+                <p style="margin-top:12px; color:var(--hn-text-muted);">بنجيب آخر الأخبار...</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import {
+            auth, db, doc, deleteDoc,
+            onAuthStateChanged, getNotifications, markNotificationRead
+        } from './auth-service.js';
+
+        let allNotifs = [];
+        let activeFilter = 'all';
+
+        function getExpireDays() {
+            return (window.COFFEE_NOTIF_CONFIG && window.COFFEE_NOTIF_CONFIG.expireAfterDays) || 5;
+        }
+
+        function getMs(ts) {
+            if (!ts) return Date.now();
+            if (typeof ts.toDate === 'function') return ts.toDate().getTime();
+            if (ts.seconds) return ts.seconds * 1000;
+            return Number(ts) || Date.now();
+        }
+
+        function relTime(ts) {
+            const diff = Math.max(0, Math.floor((Date.now() - getMs(ts)) / 1000));
+            if (diff < 60) return 'دلوقتي';
+            if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د`;
+            if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س`;
+            return `منذ ${Math.floor(diff / 86400)} يوم`;
+        }
+
+        function remainingDaysLabel(ts) {
+            const maxMs = getExpireDays() * 86400000;
+            const leftMs = Math.max(0, maxMs - (Date.now() - getMs(ts)));
+            const leftDays = Math.ceil(leftMs / 86400000);
+            if (leftDays <= 1) return 'يختفي خلال يوم';
+            return `يختفي خلال ${leftDays} أيام`;
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderNotifs() {
+            const list = document.getElementById('notifList');
+            const unreadCount = allNotifs.filter(n => !n.read).length;
+            document.getElementById('unreadCountPill').textContent = `${unreadCount} غير مقروء`;
+            document.getElementById('notifRetentionHint').textContent =
+                `الإشعارات القديمة بتتمسح تلقائياً من قاعدة البيانات بعد ${getExpireDays()} أيام عشان القهوة تفضل سريعة`;
+
+            let filtered = allNotifs.slice();
+            if (activeFilter === 'unread') filtered = filtered.filter(n => !n.read);
+            else if (activeFilter === 'friends') filtered = filtered.filter(n => n.type === 'friend_request' || n.type === 'request_accepted');
+            else if (activeFilter === 'games') filtered = filtered.filter(n => n.type === 'game_invite');
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding:3.5rem 1.5rem; color:var(--hn-text-muted);">
+                        <i class="fa-regular fa-bell-slash" style="font-size:2.8rem; color:var(--hn-accent); opacity:0.65; margin-bottom:12px;"></i>
+                        <h3 style="color:var(--hn-text-primary); margin-bottom:6px;">الدنيا هادية ورايقة ☕</h3>
+                        <p>مفيش إشعارات في القسم ده دلوقتي</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(n => {
+                let icon = 'fa-solid fa-bell';
+                let actionHtml = '';
+                if (n.type === 'friend_request') {
+                    icon = 'fa-solid fa-user-plus';
+                    actionHtml = `<a href="friends-requests.html" class="btn-primary" style="padding:6px 14px; font-size:0.8rem;">شوف الطلب</a>`;
+                } else if (n.type === 'request_accepted') {
+                    icon = 'fa-solid fa-user-check';
+                    if (n.friendId) actionHtml = `<a href="user.html?uid=${n.friendId}" class="btn-outline" style="padding:6px 14px; font-size:0.8rem;">البروفايل</a>`;
+                } else if (n.type === 'game_invite') {
+                    icon = 'fa-solid fa-gamepad';
+                    const link = n.gameType === 'chess' ? `games-chess.html?gameId=${n.gameId}` : `games-xo.html?gameId=${n.gameId}`;
+                    actionHtml = `<a href="${link}" class="btn-primary" style="padding:6px 14px; font-size:0.8rem;">العب دلوقتي</a>`;
+                }
+
+                return `
+                    <div class="coffee-notif-card ${n.read ? '' : 'is-unread'}" data-notif-id="${n.id}">
+                        <div class="coffee-notif-icon"><i class="${icon}"></i></div>
+                        <div class="coffee-notif-body">
+                            <p>${esc(n.message)}</p>
+                            <div class="coffee-notif-meta-row">
+                                <span><i class="fa-regular fa-clock"></i> ${relTime(n.timestamp)}</span>
+                                <span class="coffee-expiry-tag"><i class="fa-solid fa-hourglass-half"></i> ${remainingDaysLabel(n.timestamp)}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            ${actionHtml}
+                            ${!n.read ? '<span class="coffee-unread-dot" title="غير مقروء"></span>' : ''}
+                            <button type="button" class="coffee-notif-del-btn" data-del-notif="${n.id}" title="حذف الإشعار">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            list.querySelectorAll('.coffee-notif-card.is-unread').forEach(card => {
+                card.addEventListener('click', async (e) => {
+                    if (e.target.closest('button, a')) return;
+                    const id = card.getAttribute('data-notif-id');
+                    await markNotificationRead(id);
+                    const found = allNotifs.find(x => x.id === id);
+                    if (found) found.read = true;
+                    renderNotifs();
+                });
+            });
+
+            list.querySelectorAll('[data-del-notif]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = btn.getAttribute('data-del-notif');
+                    await deleteDoc(doc(db, 'notifications', id));
+                    allNotifs = allNotifs.filter(x => x.id !== id);
+                    renderNotifs();
+                    if (window.coffeeToast) window.coffeeToast('تم مسح الإشعار ✓');
+                });
+            });
+        }
+
+        document.querySelectorAll('#notifFilterTabs [data-n-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-n-filter');
+                document.querySelectorAll('#notifFilterTabs [data-n-filter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderNotifs();
+            });
+        });
+
+        document.getElementById('markAllReadBtn').addEventListener('click', async () => {
+            const unread = allNotifs.filter(n => !n.read);
+            if (unread.length === 0) {
+                if (window.coffeeToast) window.coffeeToast('كل الإشعارات مقروءة بالفعل ✓');
+                return;
+            }
+            for (const n of unread) {
+                await markNotificationRead(n.id);
+                n.read = true;
+            }
+            renderNotifs();
+            if (window.coffeeToast) window.coffeeToast('تم تحديد الكل كمقروء ✓');
+        });
+
+        document.getElementById('clearReadNotifsBtn').addEventListener('click', async () => {
+            const readNotifs = allNotifs.filter(n => n.read);
+            if (readNotifs.length === 0) {
+                if (window.coffeeToast) window.coffeeToast('مفيش إشعارات مقروءة عشان تتمسح');
+                return;
+            }
+            if (!confirm(`مسح ${readNotifs.length} إشعار مقروء من قاعدة البيانات؟`)) return;
+            await Promise.allSettled(readNotifs.map(n => deleteDoc(doc(db, 'notifications', n.id))));
+            allNotifs = allNotifs.filter(n => !n.read);
+            renderNotifs();
+            if (window.coffeeToast) window.coffeeToast('تم تنظيف الإشعارات المقروءة ✓');
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) return;
+            const res = await getNotifications();
+            if (res && res.success) {
+                const raw = res.data || [];
+                const maxAgeMs = getExpireDays() * 86400000;
+                const now = Date.now();
+                const expired = raw.filter(n => (now - getMs(n.timestamp)) >= maxAgeMs);
+                allNotifs = raw.filter(n => (now - getMs(n.timestamp)) < maxAgeMs);
+
+                // Auto-delete expired notifications from Firestore
+                if (expired.length > 0) {
+                    Promise.allSettled(expired.map(n => deleteDoc(doc(db, 'notifications', n.id)))).catch(() => {});
+                }
+                renderNotifs();
+            }
+        });
+    </script>
+</body>
+</html>

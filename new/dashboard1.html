@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الصالة</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="dashboard.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="greetings.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    
+    <style>
+        /* CSS خفيف لتحسين شكل الداشبورد الجديدة */
+        .trending-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .trending-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);
+            font-size: 0.9rem; color: var(--text-dark);
+        }
+        .trending-item:last-child { border-bottom: none; }
+        .trending-item span { color: var(--primary-blue); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav class="modern-formal-nav">
+    <div class="nav-container-formal">
+        
+        <a href="index.html" class="nav-brand-formal">
+            <img src="images/logo1.png" alt="Logo" class="brand-logo-formal">
+            <span class="brand-text-formal">القهوة</span>
+        </a>
+
+        <ul class="main-nav-links" id="mainNavLinks">
+            <li><a href="dashboard.html" class="nav-item-formal active"><i class="ri-home-4-fill"></i><span>الرئيسية</span></a></li>
+            <li><a href="friends.html" class="nav-item-formal"><i class="ri-group-line"></i><span>الشلة</span></a></li>
+            <li class="floating-action-item">
+                <button class="floating-add-btn" onclick="document.getElementById('postInput').focus()"><i class="ri-add-line"></i></button>
+            </li>
+            <li><a href="games.html" class="nav-item-formal"><i class="ri-gamepad-line"></i><span>لعب</span></a></li>
+            <li><a href="profile.html" class="nav-item-formal"><i class="ri-user-line"></i><span>حسابي</span></a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div id="navAuth" class="auth-box-formal"></div>
+        </div>
+
+    </div>
+</nav>
+
+<div class="container">
+    <div style="background: var(--banner); padding: 2rem; border-radius: var(--radius); margin-bottom: 2rem; text-align: center; border: 1px solid var(--border-color);">
+        <h2 id="welcomeText" style="color: var(--primary-text); font-size: 1.8rem; margin-bottom: 0.5rem;">يا هلا بيك يا معلم</h2>
+        <p style="color: var(--text-dark);">المكان مكانك.. اطلب واتمنى</p>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <aside class="filters-sidebar">
+            <div class="modern-search-wrapper">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="userSearchInput" placeholder="بتدور على مين يا زميلي؟" autocomplete="off">
+                    <div class="search-loader" id="searchLoader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+                </div>
+                <div id="searchResultsDropdown" class="search-results-list"></div>
+            </div>
+
+            <hr style="border-color: var(--border-color); opacity: 0.3; margin: 15px 0;">
+
+            <div class="filter-group">
+                <h3><i class="fa-solid fa-bars"></i> قائمة المشاريب</h3>
+                <br>
+                <ul style="list-style: none;">
+                    <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--primary-blue); background: rgba(111, 78, 55, 0.1); font-weight: bold; margin-bottom: 5px;" onclick="window.location.href='dashboard.html'">
+                        <i class="fa-solid fa-fire"></i> الكل (التريند)
+                    </li>
+                    <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='friends.html'">
+                        <i class="fa-solid fa-user-group"></i> شلة الصحاب
+                    </li>
+                    <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='notifications.html'">
+                        <i class="fa-solid fa-bell"></i> الإشعارات
+                    </li>
+                </ul>
+            </div>
+
+            <div class="trending-box">
+                <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--primary-blue);"><i class="fa-solid fa-arrow-trend-up"></i> تريند القهوة</h3>
+                <div class="trending-item">#ماتش_القمة <span>🔥</span></div>
+                <div class="trending-item">#شاي_بالنعناع <span>🌿</span></div>
+                <div class="trending-item">#سهرة_الخميس <span>☕</span></div>
+            </div>
+        </aside>
+
+        <main class="results-area">
+            
+            <div class="search-input-header">
+                <img id="userAvatarSmall" src="images/user.png" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color);">
+                <textarea id="postInput" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
+                <button id="publishBtn" class="btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i> انشر
+                </button>
+            </div>
+
+            <div id="postsFeed">
+                <div style="text-align: center; padding: 4rem; color: var(--text-grey);">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                    <p style="margin-top: 15px;">بنسخن الرملة...</p>
+                </div>
+            </div>
+        </main> 
+    </div>
+</div>
+
+<div class="ai-chat-widget" id="aiChatWidget">
+    <div class="ai-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="ai-avatar"><i class="fa-solid fa-mug-hot"></i></div>
+            <div>
+                <h4 style="margin: 0; color: white;">القهوجي الذكي</h4>
+                <span style="font-size: 0.7rem; color: #eee; opacity: 0.8;">مدعوم من Puter.js</span>
+            </div>
+        </div>
+        <button id="closeAiBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="ai-messages" id="aiMessagesArea">
+        <div class="ai-msg-row received">
+            <div class="ai-msg-bubble">
+                أحلى مسا عليك يا كبير! ☕<br>
+                أنا القهوجي بتاع القهوة اطلب واتمنى يا باشا.
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-input-area">
+        <input type="text" id="aiInput" placeholder="اكتب للقهوجي..." autocomplete="off">
+        <button id="sendAiBtn"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<button id="scrollToTopBtn" title="Go to top"><i class="fa-solid fa-up-long"></i></button>
+
+<script>
+let mybutton = document.getElementById("scrollToTopBtn");
+window.onscroll = function() {scrollFunction()};
+function scrollFunction() {
+  if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+    mybutton.style.display = "block";
+  } else {
+    mybutton.style.display = "none";
+  }
+}
+mybutton.onclick = function() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// AI Script
+let conversationHistory = [];
+function setupGahwajyAI() {
+    const toggleBtn = document.getElementById('aiToggleBtn');
+    const widget = document.getElementById('aiChatWidget');
+    const closeBtn = document.getElementById('closeAiBtn');
+    const sendBtn = document.getElementById('sendAiBtn');
+    const input = document.getElementById('aiInput');
+    const msgArea = document.getElementById('aiMessagesArea');
+
+    if(!toggleBtn || !widget) return;
+    toggleBtn.addEventListener('click', () => widget.classList.add('active'));
+    closeBtn.addEventListener('click', () => widget.classList.remove('active'));
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+        addMessage(text, 'sent');
+        input.value = '';
+        conversationHistory.push({ role: 'user', content: text });
+        const loadingId = addLoadingBubble();
+
+        try {
+            const reply = await getPuterResponse();
+            removeMessage(loadingId);
+            addMessage(reply, 'received');
+            conversationHistory.push({ role: 'assistant', content: reply });
+        } catch (error) {
+            removeMessage(loadingId);
+            addMessage("معلش يا باشا النت قطع أو السيرفر مشغول. جرب تاني.", 'received');
+        }
+    }
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    function addMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = `ai-msg-row ${type}`;
+        const formattedText = text.replace(/\n/g, '<br>');
+        div.innerHTML = `<div class="ai-msg-bubble">${formattedText}</div>`;
+        msgArea.appendChild(div);
+        msgArea.scrollTop = msgArea.scrollHeight;
+    }
+    function addLoadingBubble() {
+        const id = 'loading-' + Date.now();
+        const div = document.createElement('div');
+        div.id = id;
+        div.className = 'ai-msg-row received';
+        div.innerHTML = `<div class="ai-msg-bubble"><i class="fa-solid fa-mug-hot fa-bounce"></i></div>`;
+        msgArea.appendChild(div);
+        msgArea.scrollTop = msgArea.scrollHeight;
+        return id;
+    }
+    function removeMessage(id) {
+        const el = document.getElementById(id);
+        if(el) el.remove();
+    }
+}
+
+async function getPuterResponse() {
+    if (typeof puter === 'undefined') return "يا باشا مكتبة القهوة مش شغالة.";
+    let userName = "زبون";
+    if (window.currentGahwaUser && window.currentGahwaUser.displayName) {
+        userName = window.currentGahwaUser.displayName.split(' ')[0];
+    }
+    const siteMap = `
+    1. صفحة الألعاب -> "games.html"
+    2. الفضفضة -> "fadfada.html"
+    3. الأصدقاء -> "friends.html"
+    4. حسابي -> "profile.html"
+    `;
+    const recentHistory = conversationHistory.slice(-6); 
+    let chatContext = "";
+    recentHistory.forEach(msg => {
+        const roleName = msg.role === 'user' ? "الزبون" : "القهوجي";
+        chatContext += `${roleName}: ${msg.content}\n`;
+    });
+    const prompt = `
+    ${siteMap}
+    أنت القهوجي الذكي في موقع "القهوة". اسم الزبون: ${userName}
+    لهجة مصرية، لو طلب حاجة حط زرار: <br><a href="رابط_الصفحة" class="ai-link-btn"><i class="fa-solid fa-link"></i> النص</a>
+    الحوار: ${chatContext}
+    `;
+    const response = await puter.ai.chat(prompt);
+    return response.message ? response.message.content : response.toString();
+}
+</script>
+</body>
+</html>

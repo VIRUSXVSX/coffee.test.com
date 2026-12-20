@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <title>القهوة - المحادثات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+</head>
+<body class="coffee-chat-page">
+    <div class="coffee-chat-app-shell">
+        <div id="chatContainer" class="cchat-layout">
+
+            <!-- ================= LEFT/RIGHT PANE: CONVERSATIONS LIST ================= -->
+            <aside class="cchat-sidebar">
+                <!-- App Top Header -->
+                <div class="cchat-side-header">
+                    <div class="cchat-title-group">
+                        <span class="cchat-app-badge"><i class="fa-solid fa-comments"></i></span>
+                        <div class="cchat-title-text">
+                            <div class="cchat-title-row">
+                                <h1>المحادثات</h1>
+                                <span id="chatCountBadge" class="cchat-count-pill" style="display:none;">0</span>
+                            </div>
+                            <span class="cchat-retention-sub" id="chatRetentionSubtitle">
+                                <i class="fa-regular fa-clock"></i> تُحذف الرسائل تلقائياً بعد 10 أيام
+                            </span>
+                        </div>
+                    </div>
+                    <div class="cchat-header-actions">
+                        <button type="button" id="btnFocusNewChat" class="cchat-circle-btn" title="محادثة جديدة">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <a href="dashboard.html" class="cchat-circle-btn" title="العودة للصالة">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="cchat-search-wrap">
+                    <div class="cchat-search-pill">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="chatSearchBox" placeholder="ابحث عن صديق أو ابدأ دردشة..." autocomplete="off">
+                        <button type="button" id="clearChatSearchBtn" class="cchat-clear-btn" style="display:none;" aria-label="مسح البحث">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <i id="searchLoader" class="fa-solid fa-circle-notch fa-spin" style="display:none; color:var(--hn-accent); font-size:0.85rem;"></i>
+                    </div>
+                    <div id="chatSearchResults" class="cchat-search-dropdown" style="display:none;"></div>
+                </div>
+
+                <!-- Dynamic Active / Quick Contacts Strip -->
+                <div id="chatQuickStrip" class="cchat-quick-strip" style="display:none;"></div>
+
+                <!-- Quick Filter Tabs -->
+                <div class="cchat-filter-row" id="chatFilterRow">
+                    <button type="button" class="cchat-filter-chip active" data-chat-filter="all">الكل</button>
+                    <button type="button" class="cchat-filter-chip" data-chat-filter="online">
+                        <span class="cchat-live-dot"></span> متصلين الآن
+                    </button>
+                    <button type="button" class="cchat-filter-chip" data-chat-filter="today">اليوم</button>
+                </div>
+
+                <!-- Conversations Scrollable List -->
+                <div id="chatList" class="cchat-list">
+                    <div class="cchat-list-skeleton">
+                        <div class="cchat-skel-row"><span></span><div><b></b><i></i></div></div>
+                        <div class="cchat-skel-row"><span></span><div><b></b><i></i></div></div>
+                        <div class="cchat-skel-row"><span></span><div><b></b><i></i></div></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ================= ACTIVE CONVERSATION PANE ================= -->
+            <main class="cchat-main" id="chatMainArea">
+                <!-- App Conversation Header -->
+                <header class="cchat-conv-header">
+                    <div class="cchat-peer-block">
+                        <button type="button" id="backToChatList" class="cchat-circle-btn cchat-back-btn" aria-label="رجوع للمحادثات">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <a href="#" id="chatHeaderProfileLink" class="cchat-peer-link">
+                            <div class="cchat-avatar-box">
+                                <img id="chatHeaderImg" src="images/user.png" alt="صورة الصديق" onerror="this.src='images/user.png'">
+                                <span id="chatHeaderOnlineDot" class="cchat-online-indicator" style="display:none;"></span>
+                            </div>
+                            <div class="cchat-peer-meta">
+                                <h2 id="chatHeaderName">...</h2>
+                                <span id="onlineStatus" class="cchat-peer-status">...</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="cchat-header-actions">
+                        <button type="button" class="cchat-circle-btn" id="btnToggleInChatSearch" title="بحث في الرسائل">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                        <a href="#" class="cchat-circle-btn" id="btnVisitPeerProfile" title="الملف الشخصي">
+                            <i class="fa-regular fa-user"></i>
+                        </a>
+                    </div>
+                </header>
+
+                <!-- Slide-down In-Chat Search -->
+                <div class="cchat-inchat-search" id="inChatSearchBar" style="display:none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="inChatSearchInput" placeholder="ابحث داخل المحادثة...">
+                    <span id="inChatMatchCount" class="cchat-match-count"></span>
+                    <button type="button" id="closeInChatSearch" aria-label="إغلاق البحث"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Messages Feed -->
+                <div id="messagesArea" class="cchat-messages"></div>
+
+                <!-- Live Typing Indicator Bubble (Dynamic) -->
+                <div id="liveTypingBubble" class="cchat-typing-wrap" style="display:none;">
+                    <div class="cchat-typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <small id="liveTypingLabel">يكتب الآن...</small>
+                </div>
+
+                <!-- Floating Scroll to Bottom Button -->
+                <button type="button" id="chatScrollDownBtn" class="cchat-scroll-fab" style="display:none;" aria-label="انزل لآخر رسالة">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <!-- Reply Quote Preview Bar -->
+                <div class="cchat-reply-bar" id="chatReplyBar" style="display:none;">
+                    <div class="cchat-reply-content">
+                        <strong id="replyToName">ترد على رسالة</strong>
+                        <span id="replyToSnippet">...</span>
+                    </div>
+                    <button type="button" id="cancelReplyBtn" class="cchat-clear-btn" aria-label="إلغاء الرد">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!--
+                Disabled by request (no image send in chat):
+                <div class="coffee-wa-img-bar" id="chatImgAttachBar" style="display:none;">
+                    <input type="url" id="chatImageUrlInput" placeholder="حط رابط الصورة هنا (https://...)" dir="ltr">
+                    <button type="button" id="sendImageUrlBtn" class="btn-primary">إرسال</button>
+                    <button type="button" id="cancelImgAttachBtn" class="cchat-circle-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                -->
+
+                <!-- App-style Floating Bottom Composer (Text + Emoji only, no image send) -->
+                <div id="chatInputContainer" class="cchat-composer">
+                    <div class="cchat-composer-shell">
+                        <button type="button" class="cchat-emoji-btn" id="btnEmojiToggle" title="إيموجي">
+                            <i class="fa-regular fa-face-smile"></i>
+                        </button>
+                        <textarea id="msgInput" placeholder="اكتب رسالتك يا معلم..." rows="1"></textarea>
+                    </div>
+                    <button type="button" id="sendBtn" class="cchat-send-btn" aria-label="إرسال">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </main>
+
+            <!-- ================= DESKTOP EMPTY STATE ================= -->
+            <main class="cchat-empty" id="emptyState">
+                <div class="cchat-empty-card">
+                    <div class="cchat-empty-orb">
+                        <i class="fa-solid fa-mug-hot"></i>
+                    </div>
+                    <h3>مساحة دردشة القهوة ☕</h3>
+                    <p>اختار صاحبك من القائمة على اليمين أو ابحث بالاسم وابدأ الكلام فوراً بواجهة سريعة وسلسة.</p>
+                    <div class="cchat-empty-badges">
+                        <span><i class="fa-solid fa-shield-halved"></i> مسح تلقائي بعد 10 أيام</span>
+                        <span><i class="fa-solid fa-bolt"></i> لحظي وسريع</span>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script type="module" src="chat.js"></script>
+    <script type="module" src="statues.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

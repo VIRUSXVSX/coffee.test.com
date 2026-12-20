@@ -1,0 +1,781 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — القهوة (coffee.com)
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// 1. Collection: users/{userId}
+//    - fullName: string (optional/required on signup, <= 200 chars)
+//    - username: string (optional, <= 100 chars)
+//    - searchKey: string (optional, <= 200 chars)
+//    - email: string (optional, <= 320 chars) - NOTE: Public read is enabled
+//      on users/{userId} per explicit app requirement for unauthenticated
+//      shared post previews (post.html?id=...) and client-side user search.
+//    - role: string (optional, <= 100 chars, must be 'زبون' on client create;
+//      immutable on client update to prevent privilege/badge escalation)
+//    - profileImage / photoURL / coverImage: string (optional, <= 4096 chars)
+//    - educationLevel / location: string (optional, <= 200 chars)
+//    - birthYear: string (<= 20 chars) or number (optional)
+//    - signatureDrink: string (optional, <= 100 chars)
+//    - bio: string (optional, <= 5000 chars)
+//    - interests: list (optional, <= 100 items)
+//    - friends: list of userId strings (optional, <= 5000 items; batch-updated
+//      on both users during acceptFriendRequest / removeFriend)
+//    - customImages: list of image URLs (optional, <= 500 items)
+//    - settings / socialLinks: map (optional, <= 50 keys)
+//    - createdAt: timestamp (immutable after creation)
+//
+// 2. Subcollection: users/{userId}/bookmarks/{postId}
+//    - postId: string (optional, <= 200 chars)
+//    - savedAt / createdAt / timestamp: timestamp (optional)
+//    - Optional cached post metadata (authorId, authorName, content, etc.)
+//
+// 3. Collection: posts/{postId}
+//    - authorId: string (required, == request.auth.uid on create, immutable)
+//    - authorName: string (optional, <= 200 chars)
+//    - authorImage: string (optional, <= 4096 chars)
+//    - content: string (optional, <= 10000 chars)
+//    - imageUrl: string (optional, <= 4096 chars)
+//    - mood / type: string (optional, <= 100 chars)
+//    - bgStyle: string (optional, <= 40 chars, e.g. 'none', 'espresso',
+//      'caramel', 'mocha', 'dawn')
+//    - commentsDisabled: bool (optional; blocks new comments server-side when true)
+//    - lifespan: string (optional, <= 40 chars, e.g. 'today', '6h', 'permanent'
+//      — Real Cafe Mode)
+//    - poll: map or null (optional, { question, options }, <= 10 keys)
+//    - pollVotes: map of { [uid]: optionIndex } (optional, <= 10000 keys)
+//    - reactions: map of { [uid]: reactionType } (optional, <= 10000 keys)
+//    - likes: list of uids (optional, <= 10000 items)
+//    - commentsCount / sharesCount / viewsCount: number (optional)
+//    - edited: bool (optional)
+//    - timestamp / createdAt: timestamp (immutable after creation)
+//    - updatedAt: timestamp (optional)
+//
+// 4. Subcollection: posts/{postId}/comments/{commentId}
+//    - authorId: string (required, == request.auth.uid on create, immutable)
+//    - authorName: string (optional, <= 200 chars)
+//    - authorImage: string (optional, <= 4096 chars)
+//    - content: string (required, 1..5000 chars)
+//    - timestamp: timestamp (immutable after creation)
+//
+// 5. Collection: secrets/{secretId} & Subcollection: comments/{commentId}
+//    - authorId: string (required on secrets, == request.auth.uid, immutable)
+//    - fakeName: string (optional, <= 200 chars)
+//    - content: string (required, 1..10000 chars)
+//    - reactions: map (optional), likes: list (optional), commentsCount: number
+//    - timestamp: timestamp (immutable)
+//
+// 6. Collection: reports/{reportId}
+//    - postId / targetId / commentId / secretId: string (optional, <= 200 chars)
+//    - reporterId / userId: string (must match request.auth.uid if present)
+//    - reason / details: string (optional, <= 3000 chars)
+//    - timestamp: timestamp (immutable; reports cannot be updated or deleted)
+//
+// 7. Collection: friendRequests/{requestId}
+//    - from: string (required, == request.auth.uid on create, immutable)
+//    - to: string (required, != from, immutable)
+//    - status: string (optional, <= 40 chars)
+//    - timestamp: timestamp (immutable)
+//
+// 8. Collection: notifications/{notificationId}
+//    - userId: string (required recipient UID, immutable; recipient can read,
+//      mark as read, and delete for 5-day auto-cleanup and manual delete buttons)
+//    - senderId: string (optional, must match request.auth.uid if present)
+//    - type: string (<= 100 chars), message: string (<= 1000 chars)
+//    - read: bool, link / gameId / gameType / friendId / postId / roomId: string
+//    - timestamp: timestamp (immutable)
+//
+// 9. Collections: games/{gameId}, chess_games/{gameId}, domino_games/{gameId}
+//    - Real-time match state documents for XO, Chess, and Domino rooms
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             !('uid' in resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function onlyChangesFields(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isRequiredString(data, field, minLen, maxLen) {
+      return (field in data) &&
+             data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] == null || data[field] is bool;
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || data[field] is number;
+    }
+
+    function isOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is map && data[field].keys().size() <= maxKeys);
+    }
+
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is timestamp ||
+             data[field] is number ||
+             (data[field] is string && data[field].size() <= 64);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.keys().size() <= 40 &&
+             isOptionalString(data, 'uid', 128) &&
+             isOptionalString(data, 'fullName', 200) &&
+             isOptionalString(data, 'username', 100) &&
+             isOptionalString(data, 'searchKey', 200) &&
+             isOptionalString(data, 'email', 320) &&
+             isOptionalString(data, 'role', 100) &&
+             isOptionalString(data, 'profileImage', 4096) &&
+             isOptionalString(data, 'photoURL', 4096) &&
+             isOptionalString(data, 'coverImage', 4096) &&
+             isOptionalString(data, 'educationLevel', 200) &&
+             isOptionalString(data, 'location', 200) &&
+             (!('birthYear' in data) || data.birthYear == null ||
+              (data.birthYear is string && data.birthYear.size() <= 20) ||
+              data.birthYear is number) &&
+             isOptionalString(data, 'signatureDrink', 100) &&
+             isOptionalString(data, 'bio', 5000) &&
+             isOptionalString(data, 'gender', 50) &&
+             isOptionalString(data, 'phone', 40) &&
+             isOptionalString(data, 'status', 200) &&
+             isOptionalList(data, 'interests', 100) &&
+             isOptionalList(data, 'friends', 5000) &&
+             isOptionalList(data, 'customImages', 500) &&
+             isOptionalMap(data, 'settings', 50) &&
+             isOptionalMap(data, 'socialLinks', 20) &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt') &&
+             isOptionalTimestamp(data, 'lastSeen');
+    }
+
+    function isValidFriendsBatchUpdate() {
+      let oldSize = ('friends' in resource.data && resource.data.friends is list)
+        ? resource.data.friends.size()
+        : 0;
+      let newSize = ('friends' in request.resource.data && request.resource.data.friends is list)
+        ? request.resource.data.friends.size()
+        : -10;
+      return onlyChangesFields(['friends']) &&
+             newSize >= 0 &&
+             newSize <= 5000 &&
+             (newSize - oldSize <= 1) &&
+             (oldSize - newSize <= 1);
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().size() <= 30 &&
+             hasOnlyAllowedFields([
+               'postId', 'id', 'userId', 'uid', 'savedAt', 'createdAt', 'timestamp', 'updatedAt',
+               'authorId', 'authorName', 'authorImage', 'content', 'snippet', 'imageUrl', 'mood',
+               'poll', 'pollVotes', 'reactions', 'likes', 'commentsCount', 'sharesCount',
+               'viewsCount', 'edited', 'type', 'collectionName', 'tags'
+             ]) &&
+             isOptionalString(data, 'postId', 200) &&
+             isOptionalString(data, 'id', 200) &&
+             isOptionalString(data, 'userId', 128) &&
+             isOptionalString(data, 'uid', 128) &&
+             isOptionalString(data, 'authorId', 128) &&
+             isOptionalString(data, 'authorName', 200) &&
+             isOptionalString(data, 'authorImage', 4096) &&
+             isOptionalString(data, 'content', 10000) &&
+             isOptionalString(data, 'snippet', 2000) &&
+             isOptionalString(data, 'imageUrl', 4096) &&
+             isOptionalString(data, 'mood', 100) &&
+             isOptionalString(data, 'type', 60) &&
+             isOptionalString(data, 'collectionName', 60) &&
+             isOptionalMap(data, 'poll', 10) &&
+             isOptionalMap(data, 'pollVotes', 10000) &&
+             isOptionalMap(data, 'reactions', 10000) &&
+             isOptionalList(data, 'likes', 10000) &&
+             isOptionalList(data, 'tags', 30) &&
+             isOptionalNumber(data, 'commentsCount') &&
+             isOptionalNumber(data, 'sharesCount') &&
+             isOptionalNumber(data, 'viewsCount') &&
+             isOptionalBool(data, 'edited') &&
+             isOptionalTimestamp(data, 'savedAt') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidPost(data) {
+      return data.keys().size() <= 30 &&
+             isRequiredString(data, 'authorId', 1, 128) &&
+             isOptionalString(data, 'authorName', 200) &&
+             isOptionalString(data, 'authorImage', 4096) &&
+             isOptionalString(data, 'content', 10000) &&
+             isOptionalString(data, 'imageUrl', 4096) &&
+             isOptionalString(data, 'mood', 100) &&
+             isOptionalString(data, 'type', 60) &&
+             isOptionalString(data, 'bgStyle', 40) &&
+             isOptionalBool(data, 'commentsDisabled') &&
+             isOptionalString(data, 'lifespan', 40) &&
+             isOptionalMap(data, 'poll', 10) &&
+             isOptionalMap(data, 'pollVotes', 10000) &&
+             isOptionalMap(data, 'reactions', 10000) &&
+             isOptionalList(data, 'likes', 10000) &&
+             isOptionalList(data, 'tags', 30) &&
+             isOptionalNumber(data, 'commentsCount') &&
+             isOptionalNumber(data, 'sharesCount') &&
+             isOptionalNumber(data, 'viewsCount') &&
+             isOptionalBool(data, 'edited') &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidComment(data) {
+      return data.keys().size() <= 15 &&
+             isRequiredString(data, 'authorId', 1, 128) &&
+             isRequiredString(data, 'content', 1, 5000) &&
+             isOptionalString(data, 'authorName', 200) &&
+             isOptionalString(data, 'authorImage', 4096) &&
+             isOptionalString(data, 'authorRole', 100) &&
+             isOptionalString(data, 'parentId', 128) &&
+             isOptionalString(data, 'replyTo', 200) &&
+             isOptionalBool(data, 'edited') &&
+             isOptionalMap(data, 'reactions', 5000) &&
+             isOptionalList(data, 'likes', 5000) &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidSecret(data) {
+      return data.keys().size() <= 15 &&
+             isRequiredString(data, 'authorId', 1, 128) &&
+             isRequiredString(data, 'content', 1, 10000) &&
+             isOptionalString(data, 'fakeName', 200) &&
+             isOptionalString(data, 'type', 60) &&
+             isOptionalString(data, 'mood', 100) &&
+             isOptionalMap(data, 'reactions', 10000) &&
+             isOptionalList(data, 'likes', 10000) &&
+             isOptionalNumber(data, 'commentsCount') &&
+             isOptionalBool(data, 'edited') &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidSecretComment(data) {
+      return data.keys().size() <= 15 &&
+             isOptionalString(data, 'authorId', 128) &&
+             isRequiredString(data, 'content', 1, 5000) &&
+             isOptionalString(data, 'authorName', 200) &&
+             isOptionalString(data, 'authorImage', 4096) &&
+             isOptionalBool(data, 'edited') &&
+             isOptionalMap(data, 'reactions', 5000) &&
+             isOptionalList(data, 'likes', 5000) &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidReport(data) {
+      return data.keys().size() <= 15 &&
+             hasOnlyAllowedFields([
+               'postId', 'targetId', 'targetType', 'collectionName', 'commentId',
+               'secretId', 'reportedUserId', 'reporterId', 'userId', 'reason',
+               'details', 'status', 'timestamp', 'createdAt'
+             ]) &&
+             isOptionalString(data, 'postId', 200) &&
+             isOptionalString(data, 'targetId', 200) &&
+             isOptionalString(data, 'targetType', 80) &&
+             isOptionalString(data, 'collectionName', 80) &&
+             isOptionalString(data, 'commentId', 200) &&
+             isOptionalString(data, 'secretId', 200) &&
+             isOptionalString(data, 'reportedUserId', 128) &&
+             isOptionalString(data, 'reporterId', 128) &&
+             isOptionalString(data, 'userId', 128) &&
+             isOptionalString(data, 'reason', 2000) &&
+             isOptionalString(data, 'details', 3000) &&
+             isOptionalString(data, 'status', 60) &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidFriendRequest(data) {
+      return data.keys().size() <= 10 &&
+             isRequiredString(data, 'from', 1, 128) &&
+             isRequiredString(data, 'to', 1, 128) &&
+             data.from != data.to &&
+             isOptionalString(data, 'status', 40) &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidNotification(data) {
+      return data.keys().size() <= 20 &&
+             isRequiredString(data, 'userId', 1, 128) &&
+             isOptionalString(data, 'type', 100) &&
+             isOptionalString(data, 'message', 1000) &&
+             isOptionalBool(data, 'read') &&
+             isOptionalString(data, 'senderId', 128) &&
+             isOptionalString(data, 'senderName', 200) &&
+             isOptionalString(data, 'senderImage', 4096) &&
+             isOptionalString(data, 'friendId', 128) &&
+             isOptionalString(data, 'gameId', 128) &&
+             isOptionalString(data, 'gameType', 60) &&
+             isOptionalString(data, 'postId', 128) &&
+             isOptionalString(data, 'commentId', 128) &&
+             isOptionalString(data, 'secretId', 128) &&
+             isOptionalString(data, 'roomId', 128) &&
+             isOptionalString(data, 'link', 2048) &&
+             isOptionalString(data, 'url', 2048) &&
+             isOptionalTimestamp(data, 'timestamp') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidXoGame(data) {
+      return data.keys().size() <= 20 &&
+             isOptionalString(data, 'playerX', 128) &&
+             isOptionalString(data, 'playerXName', 200) &&
+             isOptionalString(data, 'playerO', 128) &&
+             isOptionalString(data, 'playerOName', 200) &&
+             isOptionalList(data, 'board', 9) &&
+             isOptionalString(data, 'turn', 10) &&
+             isOptionalString(data, 'winner', 128) &&
+             isOptionalString(data, 'status', 40) &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidChessGame(data) {
+      return data.keys().size() <= 20 &&
+             isOptionalString(data, 'white', 128) &&
+             isOptionalString(data, 'whiteName', 200) &&
+             isOptionalString(data, 'black', 128) &&
+             isOptionalString(data, 'blackName', 200) &&
+             isOptionalString(data, 'fen', 200) &&
+             isOptionalString(data, 'turn', 10) &&
+             isOptionalString(data, 'status', 40) &&
+             isOptionalString(data, 'winner', 128) &&
+             (!('lastMove' in data) || data.lastMove == null ||
+              (data.lastMove is map && data.lastMove.keys().size() <= 15) ||
+              (data.lastMove is string && data.lastMove.size() <= 100)) &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidDominoGame(data) {
+      return data.keys().size() <= 25 &&
+             isOptionalString(data, 'hostId', 128) &&
+             isOptionalString(data, 'hostName', 200) &&
+             isOptionalString(data, 'guestId', 128) &&
+             isOptionalString(data, 'guestName', 200) &&
+             isOptionalString(data, 'status', 40) &&
+             isOptionalString(data, 'turn', 20) &&
+             isOptionalList(data, 'board', 40) &&
+             isOptionalList(data, 'hostHand', 40) &&
+             isOptionalList(data, 'guestHand', 40) &&
+             isOptionalList(data, 'boneyard', 40) &&
+             isOptionalMap(data, 'scores', 10) &&
+             (!('lastMove' in data) || data.lastMove == null ||
+              (data.lastMove is map && data.lastMove.keys().size() <= 15) ||
+              (data.lastMove is string && data.lastMove.size() <= 100)) &&
+             isOptionalNumber(data, 'endTime') &&
+             isOptionalString(data, 'winner', 128) &&
+             isOptionalString(data, 'reason', 60) &&
+             isOptionalString(data, 'leftBy', 40) &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // 1. USERS & BOOKMARKS
+    // ===============================================================
+    match /users/{userId} {
+      // Publicly readable so unauthenticated visitors on shared post.html?id=...
+      // links can view author avatar/name/drink badge, and user search works.
+      allow read: if true;
+
+      // Users can only create their own document and cannot self-assign admin/VIP roles.
+      allow create: if isOwner(userId) &&
+                       uidUnchanged() &&
+                       hasOnlyAllowedFields([
+                         'uid', 'fullName', 'username', 'searchKey', 'email', 'role',
+                         'profileImage', 'photoURL', 'coverImage', 'createdAt', 'updatedAt',
+                         'educationLevel', 'location', 'birthYear', 'signatureDrink',
+                         'interests', 'bio', 'friends', 'customImages', 'settings',
+                         'socialLinks', 'gender', 'phone', 'status', 'lastSeen'
+                       ]) &&
+                       (!('role' in request.resource.data) || request.resource.data.role == 'زبون') &&
+                       isValidUser(request.resource.data);
+
+      // Owner can update their profile fields (except immutable 'role', 'createdAt', 'uid');
+      // Any authenticated user can batch-update 'friends' (+/- 1 entry) for acceptFriendRequest / removeFriend.
+      allow update: if isAuthenticated() &&
+                       isValidUser(request.resource.data) &&
+                       (
+                         (isOwner(userId) &&
+                          uidNotModified() &&
+                          areImmutableFieldsUnchanged(['role', 'createdAt', 'uid']) &&
+                          onlyChangesFields([
+                            'fullName', 'username', 'searchKey', 'email', 'profileImage',
+                            'photoURL', 'coverImage', 'updatedAt', 'educationLevel',
+                            'location', 'birthYear', 'signatureDrink', 'interests', 'bio',
+                            'friends', 'customImages', 'settings', 'socialLinks',
+                            'gender', 'phone', 'status', 'lastSeen'
+                          ])) ||
+                         isValidFriendsBatchUpdate()
+                       );
+
+      allow delete: if isOwner(userId);
+
+      // User's private saved posts / bookmarks subcollection
+      match /bookmarks/{postId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidBookmark(request.resource.data);
+      }
+    }
+
+    // ===============================================================
+    // 2. PUBLIC POSTS & COMMENTS
+    // ===============================================================
+    match /posts/{postId} {
+      // Publicly readable for shared post showcase page (post.html?id=...)
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       hasOnlyAllowedFields([
+                         'authorId', 'authorName', 'authorImage', 'content', 'imageUrl',
+                         'mood', 'bgStyle', 'commentsDisabled', 'lifespan',
+                         'poll', 'pollVotes', 'timestamp', 'createdAt', 'updatedAt',
+                         'edited', 'reactions', 'likes', 'commentsCount', 'sharesCount',
+                         'viewsCount', 'tags', 'type'
+                       ]) &&
+                       isValidPost(request.resource.data);
+
+      // Post owner can edit post content/media/metadata (authorId & timestamp remain immutable);
+      // Any signed-in user can react, comment-increment, vote in polls, or increment share/view counts.
+      allow update: if isAuthenticated() &&
+                       isValidPost(request.resource.data) &&
+                       (
+                         (resource.data.authorId == request.auth.uid &&
+                          areImmutableFieldsUnchanged(['authorId', 'timestamp', 'createdAt']) &&
+                          onlyChangesFields([
+                            'authorName', 'authorImage', 'content', 'imageUrl', 'mood',
+                            'bgStyle', 'commentsDisabled', 'lifespan',
+                            'poll', 'pollVotes', 'updatedAt', 'edited', 'reactions',
+                            'likes', 'commentsCount', 'sharesCount', 'viewsCount',
+                            'tags', 'type'
+                          ])) ||
+                         onlyChangesFields([
+                           'reactions', 'likes', 'commentsCount',
+                           'pollVotes', 'sharesCount', 'viewsCount'
+                         ])
+                       );
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.authorId == request.auth.uid;
+
+      match /comments/{commentId} {
+        // Guests opening a shared post.html?id=... link can read comments too
+        allow read: if true;
+
+        // Block new comments server-side if the parent post has commentsDisabled == true
+        // (uses .get('commentsDisabled', false) so legacy posts without the field still work)
+        allow create: if isAuthenticated() &&
+                         request.resource.data.authorId == request.auth.uid &&
+                         exists(/databases/$(database)/documents/posts/$(postId)) &&
+                         get(/databases/$(database)/documents/posts/$(postId)).data.get('commentsDisabled', false) != true &&
+                         hasOnlyAllowedFields([
+                           'content', 'authorId', 'authorName', 'authorImage',
+                           'authorRole', 'parentId', 'replyTo', 'edited',
+                           'reactions', 'likes', 'timestamp', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidComment(request.resource.data);
+
+        allow update: if isAuthenticated() &&
+                         resource.data.authorId == request.auth.uid &&
+                         areImmutableFieldsUnchanged(['authorId', 'timestamp', 'createdAt']) &&
+                         onlyChangesFields([
+                           'content', 'authorName', 'authorImage',
+                           'edited', 'updatedAt', 'reactions', 'likes'
+                         ]) &&
+                         isValidComment(request.resource.data);
+
+        // Either the comment author OR the parent post owner can delete a comment
+        allow delete: if isAuthenticated() &&
+                         (
+                           resource.data.authorId == request.auth.uid ||
+                           (exists(/databases/$(database)/documents/posts/$(postId)) &&
+                            get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid)
+                         );
+      }
+    }
+
+    // ===============================================================
+    // 3. SECRETS ("بير الأسرار" / FADFADA) & COMMENTS
+    // ===============================================================
+    match /secrets/{secretId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       hasOnlyAllowedFields([
+                         'authorId', 'fakeName', 'content', 'timestamp', 'createdAt',
+                         'updatedAt', 'edited', 'reactions', 'likes', 'commentsCount',
+                         'type', 'mood'
+                       ]) &&
+                       isValidSecret(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       isValidSecret(request.resource.data) &&
+                       (
+                         (resource.data.authorId == request.auth.uid &&
+                          areImmutableFieldsUnchanged(['authorId', 'timestamp', 'createdAt']) &&
+                          onlyChangesFields([
+                            'fakeName', 'content', 'updatedAt', 'edited',
+                            'reactions', 'likes', 'commentsCount', 'mood'
+                          ])) ||
+                         onlyChangesFields(['reactions', 'likes', 'commentsCount'])
+                       );
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.authorId == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if isAuthenticated();
+
+        allow create: if isAuthenticated() &&
+                         (!('authorId' in request.resource.data) ||
+                          request.resource.data.authorId == request.auth.uid) &&
+                         hasOnlyAllowedFields([
+                           'content', 'authorId', 'authorName', 'authorImage',
+                           'edited', 'reactions', 'likes', 'timestamp',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSecretComment(request.resource.data);
+
+        allow update: if isAuthenticated() &&
+                         resource.data.authorId == request.auth.uid &&
+                         areImmutableFieldsUnchanged(['authorId', 'timestamp', 'createdAt']) &&
+                         onlyChangesFields([
+                           'content', 'authorName', 'authorImage',
+                           'edited', 'updatedAt', 'reactions', 'likes'
+                         ]) &&
+                         isValidSecretComment(request.resource.data);
+
+        allow delete: if isAuthenticated() &&
+                         (
+                           resource.data.authorId == request.auth.uid ||
+                           (exists(/databases/$(database)/documents/secrets/$(secretId)) &&
+                            get(/databases/$(database)/documents/secrets/$(secretId)).data.authorId == request.auth.uid)
+                         );
+      }
+    }
+
+    // ===============================================================
+    // 4. REPORTS (البلاغات)
+    // ===============================================================
+    match /reports/{reportId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       (!('reporterId' in request.resource.data) ||
+                        request.resource.data.reporterId == request.auth.uid) &&
+                       (!('userId' in request.resource.data) ||
+                        request.resource.data.userId == request.auth.uid) &&
+                       isValidReport(request.resource.data);
+
+      // Reports are immutable from client side
+      allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // 5. FRIEND REQUESTS (طلبات الصداقة)
+    // ===============================================================
+    match /friendRequests/{requestId} {
+      // Compatible with queries filtering where("from", "==", uid) or where("to", "==", uid)
+      allow read: if isAuthenticated() &&
+                     (resource.data.from == request.auth.uid ||
+                      resource.data.to == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.from == request.auth.uid &&
+                       hasOnlyAllowedFields([
+                         'from', 'to', 'timestamp', 'createdAt', 'updatedAt', 'status'
+                       ]) &&
+                       isValidFriendRequest(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       (resource.data.from == request.auth.uid ||
+                        resource.data.to == request.auth.uid) &&
+                       areImmutableFieldsUnchanged(['from', 'to', 'timestamp', 'createdAt']) &&
+                       onlyChangesFields(['status', 'updatedAt']) &&
+                       isValidFriendRequest(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       (resource.data.from == request.auth.uid ||
+                        resource.data.to == request.auth.uid);
+    }
+
+    // ===============================================================
+    // 6. NOTIFICATIONS (الإشعارات)
+    // ===============================================================
+    match /notifications/{notificationId} {
+      // Compatible with queries filtering where("userId", "==", uid);
+      // allows recipients to delete own notifications (5-day auto-cleanup & manual delete buttons)
+      allow read, delete: if isAuthenticated() &&
+                             resource.data.userId == request.auth.uid;
+
+      allow create: if isAuthenticated() &&
+                       (!('senderId' in request.resource.data) ||
+                        request.resource.data.senderId == request.auth.uid) &&
+                       hasOnlyAllowedFields([
+                         'userId', 'type', 'message', 'read', 'timestamp',
+                         'createdAt', 'updatedAt', 'senderId', 'senderName',
+                         'senderImage', 'friendId', 'gameId', 'gameType',
+                         'postId', 'commentId', 'secretId', 'roomId', 'link', 'url'
+                       ]) &&
+                       isValidNotification(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       resource.data.userId == request.auth.uid &&
+                       areImmutableFieldsUnchanged(['userId', 'timestamp', 'createdAt']) &&
+                       onlyChangesFields(['read', 'updatedAt']) &&
+                       isValidNotification(request.resource.data);
+    }
+
+    // ===============================================================
+    // 7. ONLINE GAMES (XO, CHESS, DOMINO)
+    // ===============================================================
+    match /games/{gameId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       (!('playerX' in request.resource.data) ||
+                        request.resource.data.playerX == request.auth.uid) &&
+                       isValidXoGame(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       (!('playerO' in resource.data) ||
+                        resource.data.playerO == null ||
+                        resource.data.status == 'waiting' ||
+                        resource.data.playerX == request.auth.uid ||
+                        resource.data.playerO == request.auth.uid) &&
+                       areImmutableFieldsUnchanged(['playerX', 'createdAt']) &&
+                       isValidXoGame(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       (!('playerX' in resource.data) ||
+                        resource.data.playerX == request.auth.uid ||
+                        resource.data.playerO == request.auth.uid);
+    }
+
+    match /chess_games/{gameId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       (!('white' in request.resource.data) ||
+                        request.resource.data.white == request.auth.uid) &&
+                       isValidChessGame(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       (!('black' in resource.data) ||
+                        resource.data.black == null ||
+                        resource.data.status == 'waiting' ||
+                        resource.data.white == request.auth.uid ||
+                        resource.data.black == request.auth.uid) &&
+                       areImmutableFieldsUnchanged(['white', 'createdAt']) &&
+                       isValidChessGame(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       (!('white' in resource.data) ||
+                        resource.data.white == request.auth.uid ||
+                        resource.data.black == request.auth.uid);
+    }
+
+    match /domino_games/{gameId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       (!('hostId' in request.resource.data) ||
+                        request.resource.data.hostId == request.auth.uid) &&
+                       isValidDominoGame(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       (!('guestId' in resource.data) ||
+                        resource.data.guestId == null ||
+                        resource.data.status == 'waiting' ||
+                        resource.data.hostId == request.auth.uid ||
+                        resource.data.guestId == request.auth.uid) &&
+                       areImmutableFieldsUnchanged(['hostId', 'createdAt']) &&
+                       isValidDominoGame(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       (!('hostId' in resource.data) ||
+                        resource.data.hostId == request.auth.uid ||
+                        resource.data.guestId == request.auth.uid);
+    }
+
+    // ===============================================================
+    // DEFAULT DENY ALL OTHER PATHS
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

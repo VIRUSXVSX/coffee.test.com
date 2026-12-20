@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>القهوة - تعديل بيانات الحساب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="settings-account.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1"><img src="images/logo1.png" class="logoimg" alt="Logo"></div>
+            القهوة
+        </div>
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header"><span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span></div>
+                    <div class="notif-list-mini" id="notifListMini"></div>
+                    <a href="notifications.html" class="notif-footer-link">عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i></a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <div class="coffee-settings-shell">
+            <!-- Modern Account Hero Card with Camera Trigger -->
+            <section class="coffee-settings-hero">
+                <div class="coffee-settings-hero-left">
+                    <div style="position:relative; flex-shrink:0;">
+                        <img id="sidebarImage" src="images/user.png" alt="Profile" style="width:76px; height:76px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.9);">
+                        <button type="button" id="triggerImageModal" title="تغيير صورتك" style="position:absolute; bottom:-2px; left:-2px; width:32px; height:32px; border-radius:50%; background:var(--hn-accent); color:#fff; border:2px solid #fff; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.25);">
+                            <i class="fa-solid fa-camera" style="font-size:0.78rem;"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h1 id="sidebarName">تعديل بياناتك</h1>
+                        <p id="sidebarEducation">حدّث صورتك، اسمك، ومشروب مزاجك في القهوة</p>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="profile.html" class="profile-cover-btn"><i class="fa-solid fa-user"></i> عرض البروفايل</a>
+                    <a href="settings.html" class="profile-cover-btn"><i class="fa-solid fa-gear"></i> الإعدادات العامة</a>
+                </div>
+            </section>
+
+            <div class="coffee-settings-grid">
+                <!-- Personal Info Card -->
+                <section class="coffee-settings-card is-full">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-id-card"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">البيانات الشخصية وهويتك في القهوة</h2>
+                            <p class="coffee-sc-sub">كل التعديلات بتتحدث في ملفك الشخصي ومشاريبك فوراً</p>
+                        </div>
+                    </div>
+
+                    <form id="personalInfoForm">
+                        <div class="coffee-two-cols" style="margin-bottom: 12px;">
+                            <div class="coffee-field">
+                                <label for="firstName">الاسم الأول</label>
+                                <input type="text" id="firstName" class="form-input" required>
+                            </div>
+                            <div class="coffee-field">
+                                <label for="lastName">اسم العيلة (اللقب)</label>
+                                <input type="text" id="lastName" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="coffee-two-cols" style="margin-bottom: 12px;">
+                            <div class="coffee-field">
+                                <label for="signatureDrink"><i class="fa-solid fa-mug-hot" style="color:var(--hn-accent);"></i> مشروب المزاج (هيظهر جنب اسمك)</label>
+                                <select id="signatureDrink" class="form-input">
+                                    <option value="">ولا حاجة (صايم)</option>
+                                    <option value="tea">شاي في الخمسينة ☕</option>
+                                    <option value="mint_tea">شاي بالنعناع 🌿</option>
+                                    <option value="coffee">قهوة تركي ☕</option>
+                                    <option value="french_coffee">قهوة فرنساوي 🥛</option>
+                                    <option value="nescafe">نسكافية / كابتشينو 🥤</option>
+                                    <option value="espresso">إسبريسو 🧉</option>
+                                    <option value="anise">يانسون دافي 🌼</option>
+                                    <option value="sahlab">سحلب بالمكسرات 🥥</option>
+                                    <option value="lemon">ليمون بالنعناع 🍋</option>
+                                    <option value="mango">عصير مانجا 🥭</option>
+                                    <option value="cane">عصير قصب 🎋</option>
+                                    <option value="shisha">شيشة تفاح 🍎</option>
+                                    <option value="cola">حاجة ساقعة 🥤</option>
+                                    <option value="water">مية ساقعة 💧</option>
+                                </select>
+                            </div>
+
+                            <div class="coffee-field">
+                                <label for="educationLevel">وظيفتك / دراستك</label>
+                                <select id="educationLevel" class="form-input" required>
+                                    <option value="طالب">طالب (لسه بدرس)</option>
+                                    <option value="طالب جامعي">طالب جامعي 🎓</option>
+                                    <option value="مهندس / مبرمج">مهندس / مبرمج 💻</option>
+                                    <option value="خريج">خريج (بشقى)</option>
+                                    <option value="صنايعي">صنايعي (أسطى)</option>
+                                    <option value="معلم كبير">معلم كبير ☕</option>
+                                    <option value="أخرى">حاجة تانية</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="userBio">نبذة عنك (البايو)</label>
+                            <textarea id="userBio" class="form-input" rows="3" placeholder="اكتب كلمتين عن نفسك..."></textarea>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="email">البريد الإلكتروني (للعرض فقط)</label>
+                            <input type="email" id="email" class="form-input" disabled dir="ltr" style="cursor:not-allowed; opacity:0.65; text-align:left;">
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="padding: 11px 26px; font-size: 0.96rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Security Card -->
+                <section class="coffee-settings-card">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div>
+                            <h2 class="coffee-sc-title">الأمان وكلمة السر</h2>
+                            <p class="coffee-sc-sub">حدّث كلمة السر بتاعتك في أي وقت</p>
+                        </div>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--hn-text-muted); line-height:1.6;">
+                        عايز تغير الباسورد عشان أمان حسابك؟ اضغط هنا وهيفتحلك نافذة التغيير الفوري.
+                    </p>
+                    <button type="button" class="btn-outline" id="triggerPasswordModal" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:11px 16px;">
+                        <span><i class="fa-solid fa-key"></i> تغيير كلمة السر</span>
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                </section>
+
+                <!-- Danger Zone Card -->
+                <section class="coffee-settings-card" style="border-color: rgba(197,34,31,0.35);">
+                    <div class="coffee-sc-header">
+                        <div class="coffee-sc-icon" style="background:rgba(197,34,31,0.12); color:#c5221f;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h2 class="coffee-sc-title" style="color:#c5221f;">منطقة الخطر</h2>
+                            <p class="coffee-sc-sub">مسح الحساب نهائياً بدون رجعة</p>
+                        </div>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--hn-text-muted); line-height:1.6;">
+                        لو مسحت حسابك مش هتعرف ترجعه تاني، وكل مشاريبك وتاريخك على القهوة هيتمسح.
+                    </p>
+                    <button type="button" class="btn-outline" id="deleteAccountBtn" style="color:#c5221f; border-color:#c5221f; width:100%; padding:11px 16px;">
+                        <i class="fa-solid fa-trash"></i> امسح الحساب نهائياً
+                    </button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Picker Modal (100% compatible with settings-account.js) -->
+    <div id="imageModal" class="modal" style="display: none;">
+        <div class="modal-content" style="text-align: right; max-width: 600px;">
+            <div class="modal-header" style="flex-direction: column; align-items: flex-start;">
+                <div style="display: flex; justify-content: space-between; width: 100%;">
+                    <h3>غير صورتك يا معلم</h3>
+                    <span onclick="window.closeImageModal()" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+                </div>
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="window.switchImageTab('default')"><i class="fa-solid fa-image"></i> الجاهز</button>
+                    <button class="tab-btn" onclick="window.switchImageTab('pinterest')"><i class="fa-brands fa-pinterest" style="color: #e60023;"></i> استكشف</button>
+                    <button class="tab-btn" onclick="window.switchImageTab('link')"><i class="fa-brands fa-google-drive"></i> درايف</button>
+                    <button class="tab-btn" onclick="window.switchImageTab('collection')"><i class="fa-solid fa-folder-open"></i> مجموعتي</button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div id="tab-default" class="tab-content active">
+                    <div id="imageGrid" class="image-grid"></div>
+                </div>
+                <div id="tab-pinterest" class="tab-content" style="display: none;">
+                    <div style="background: var(--hn-hero-gradient); padding: 20px; border-radius: var(--radius); margin-bottom: 16px; color: white; text-align: center;">
+                        <i class="fa-brands fa-pinterest fa-2x" style="margin-bottom: 10px;"></i>
+                        <h3 style="margin-bottom: 12px;">ابحث في بنترست</h3>
+                        <div style="display: flex; gap: 10px; max-width: 500px; margin: 0 auto;">
+                            <input type="text" id="pinterestSearchInput" placeholder="coffee, anime, dark..." style="flex: 1; padding: 10px 14px; border: none; border-radius: 25px; text-align: right;" onkeydown="if(event.key === 'Enter') window.openPinterestSearch()">
+                            <button onclick="window.openPinterestSearch()" style="background: white; color: var(--primary-blue); border: none; padding: 10px 20px; border-radius: 25px; font-weight: bold; cursor: pointer;">ابحث</button>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <button class="p-tag" onclick="window.quickPinterestSearch('coffee aesthetic')">☕ قهوة</button>
+                        <button class="p-tag" onclick="window.quickPinterestSearch('dark aesthetic')">🌙 دارك</button>
+                        <button class="p-tag" onclick="window.quickPinterestSearch('anime aesthetic')">🎨 أنمي</button>
+                        <button class="p-tag" onclick="window.quickPinterestSearch('vintage aesthetic')">🎞️ كلاسيك</button>
+                    </div>
+                </div>
+                <div id="tab-link" class="tab-content" style="display: none;">
+                    <div style="background: var(--bg-light); padding: 15px; border-radius: var(--radius); border: 1px solid var(--border-color);">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold; color: var(--primary-blue);">رابط الصورة أو جوجل درايف:</label>
+                        <input type="text" id="customImageUrl" class="form-input" placeholder="https://..." style="direction: ltr;">
+                        <div style="margin-top: 10px; text-align: center;">
+                            <img id="customImagePreview" src="images/user.png" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); display: none; margin: 0 auto;">
+                            <div id="imgPreviewError" style="display:none; color: red; font-size: 0.8rem; margin-top: 5px;">الصورة مش بتحمل! اتأكد إنها Public</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-collection" class="tab-content" style="display: none;">
+                    <div id="collectionGrid" class="image-grid"></div>
+                    <div id="emptyCollectionMsg" style="text-align:center; color: var(--text-grey); padding: 30px; display: none;">
+                        لسه مفيش صور في مجموعتك.. أي لينك هتضيفه هيتحفظ هنا تلقائي!
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <button class="btn-outline" onclick="window.closeImageModal()" style="flex: 1;">إلغاء</button>
+                    <button class="btn-primary" id="confirmImageSelect" style="flex: 1;"><i class="fa-solid fa-check"></i> حفظ الصورة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal" style="display: none;">
+        <div class="modal-content" style="text-align: right;">
+            <div class="modal-header">
+                <h3 style="color: var(--primary-blue);"><i class="fa-solid fa-key"></i> تغيير كلمة السر</h3>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="coffee-field">
+                        <label>الباسورد القديم</label>
+                        <input type="password" id="oldPassword" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div class="coffee-field">
+                        <label>الباسورد الجديد</label>
+                        <input type="password" id="newPassword" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div id="passwordMsg" style="text-align: center; margin-bottom: 1rem; font-size: 0.9rem;"></div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-outline" id="cancelPass" style="flex: 1;">إلغاء</button>
+                        <button type="submit" class="btn-primary" style="flex: 1;">تأكيد التغيير</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div id="deleteModal" class="modal" style="display: none;">
+        <div class="modal-content" style="text-align: right;">
+            <div class="modal-header">
+                <h2 style="color: #c5221f;">هتمسح الحساب بجد؟</h2>
+            </div>
+            <div class="modal-body">
+                <p>عشان تتأكد، اكتب كلمة "<b>امسح</b>" في المربع ده:</p>
+                <input type="text" id="deleteConfirm" class="form-input" placeholder="اكتب امسح هنا" style="margin: 1rem 0;">
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-outline" id="cancelDelete" style="flex: 1;">رجعت في كلامي</button>
+                    <button id="confirmDelete" style="flex: 1; background: #c5221f; color: white; padding: 0.5rem; border-radius: 99px; opacity: 0.5; cursor: not-allowed;" disabled>تأكيد المسح</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

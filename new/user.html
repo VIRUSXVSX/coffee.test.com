@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - ملف شخصي</title>
+    <script src="modern-shell.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <script type="module" src="notifications.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <h3>قائمة القهوة</h3>
+            <button id="closeMobileSidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="mobile-sidebar-links">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="friends.html"><i class="fa-solid fa-user-group"></i> شلة الصحاب</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+    </aside>
+
+    <div class="container">
+        <div class="profile-shell-wrap">
+            <!-- Breadcrumb / Back -->
+            <div style="font-size: 0.88rem; color: var(--hn-text-muted); display: flex; align-items: center; gap: 8px;">
+                <a href="dashboard.html" style="color: var(--hn-text-muted); display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-arrow-right"></i> رجوع للصالة
+                </a>
+                <i class="fa-solid fa-chevron-left" style="font-size: 0.65rem;"></i>
+                <span style="color: var(--hn-accent); font-weight: 700;">الصفحة الشخصية لـ <span id="headerName">...</span></span>
+            </div>
+
+            <!-- NEW MODERN PUBLIC PROFILE HERO CARD -->
+            <section class="profile-hero-card">
+                <div class="profile-cover-banner">
+                    <div class="profile-cover-pattern"></div>
+                    <div class="profile-cover-actions">
+                        <a href="dashboard.html" class="profile-cover-btn">
+                            <i class="fa-solid fa-mug-hot"></i> الصالة
+                        </a>
+                    </div>
+                </div>
+
+                <div class="profile-identity-bar">
+                    <div class="profile-top-row">
+                        <div class="profile-avatar-group">
+                            <div class="profile-avatar-ring">
+                                <img id="visitProfileImage" src="images/user.png" alt="Profile" class="profile-img-lg">
+                            </div>
+                            <div class="profile-name-block">
+                                <h2 id="visitUserName">...</h2>
+                                <div class="profile-meta-pills">
+                                    <span class="profile-meta-pill">
+                                        <i class="fa-solid fa-award"></i>
+                                        <span id="visitUserEducation">...</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-cta-group" id="friendActionContainer">
+                            <!-- Friend action buttons injected via user.js -->
+                        </div>
+                    </div>
+
+                    <p id="visitUserBio" class="profile-bio-box">...</p>
+
+                    <!-- Stats Strip -->
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                            <div>
+                                <h3 id="visitTotalPosts" class="profile-stat-value">0</h3>
+                                <p class="profile-stat-label">مشاريب</p>
+                            </div>
+                        </div>
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-icon"><i class="fa-solid fa-heart"></i></div>
+                            <div>
+                                <h3 id="visitTotalLikes" class="profile-stat-value">0</h3>
+                                <p class="profile-stat-label">واجبات أخدها</p>
+                            </div>
+                        </div>
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-icon"><i class="fa-solid fa-crown"></i></div>
+                            <div>
+                                <h3 id="visitUserRank" class="profile-stat-value">الزبون</h3>
+                                <p class="profile-stat-label">الرتبة</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INTERACTIVE TABS -->
+            <div class="profile-tabs-bar" role="tablist" aria-label="أقسام الملف الشخصي">
+                <button type="button" class="profile-tab-btn active" data-user-tab="all">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>الكل</span>
+                </button>
+                <button type="button" class="profile-tab-btn" data-user-tab="posts">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <span>المشاريب اللي نزلها</span>
+                </button>
+                <button type="button" class="profile-tab-btn" data-user-tab="friends">
+                    <i class="fa-solid fa-users"></i>
+                    <span>الشلة (الأصدقاء)</span>
+                </button>
+            </div>
+
+            <!-- 2-COLUMN CONTENT GRID -->
+            <div class="profile-content-grid">
+                <main class="profile-main-col">
+                    <section class="profile-panel-card" id="userPostsSection">
+                        <div class="profile-panel-title">
+                            <span><i class="fa-solid fa-mug-hot"></i> المشاريب اللي نزلها</span>
+                        </div>
+                        <div id="visitUserPostsList">
+                            <div class="empty-state" style="text-align: center; padding: 2rem;">
+                                <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                                <p style="margin-top: 10px;">بنجيب الملف...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="profile-panel-card" id="userFriendsSection">
+                        <div class="profile-panel-title">
+                            <span><i class="fa-solid fa-users"></i> الشلة (الأصدقاء)</span>
+                        </div>
+                        <div id="visitUserFriendsList" class="friends-grid">
+                            <p style="color: var(--text-grey); font-size: 0.9rem;">جاري تحميل الشلة...</p>
+                        </div>
+                    </section>
+                </main>
+
+                <aside class="profile-side-col">
+                    <div class="profile-panel-card">
+                        <div class="profile-panel-title" style="margin-bottom: 12px;">
+                            <span><i class="fa-solid fa-compass"></i> استكشف القهوة</span>
+                        </div>
+                        <div class="profile-quick-links">
+                            <a href="dashboard.html" class="profile-quick-link">
+                                <span class="profile-quick-link-left"><i class="fa-solid fa-mug-hot"></i> العودة للصالة</span>
+                                <i class="fa-solid fa-chevron-left" style="font-size: 0.72rem;"></i>
+                            </a>
+                            <a href="search.html" class="profile-quick-link">
+                                <span class="profile-quick-link-left"><i class="fa-solid fa-magnifying-glass"></i> البحث في الاستعلامات</span>
+                                <i class="fa-solid fa-chevron-left" style="font-size: 0.72rem;"></i>
+                            </a>
+                            <a href="friends.html" class="profile-quick-link">
+                                <span class="profile-quick-link-left"><i class="fa-solid fa-user-group"></i> شلتي</span>
+                                <i class="fa-solid fa-chevron-left" style="font-size: 0.72rem;"></i>
+                            </a>
+                            <a href="games.html" class="profile-quick-link">
+                                <span class="profile-quick-link-left"><i class="fa-solid fa-gamepad"></i> العب مع الشلة</span>
+                                <i class="fa-solid fa-chevron-left" style="font-size: 0.72rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="user.js"></script>
+    <script type="module" src="posts.js"></script>
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const tabBtns = document.querySelectorAll('[data-user-tab]');
+            const postsSec = document.getElementById('userPostsSection');
+            const friendsSec = document.getElementById('userFriendsSection');
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const tab = btn.getAttribute('data-user-tab');
+                    tabBtns.forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    if (tab === 'posts') {
+                        postsSec.classList.remove('profile-section-hidden');
+                        friendsSec.classList.add('profile-section-hidden');
+                    } else if (tab === 'friends') {
+                        postsSec.classList.add('profile-section-hidden');
+                        friendsSec.classList.remove('profile-section-hidden');
+                    } else {
+                        postsSec.classList.remove('profile-section-hidden');
+                        friendsSec.classList.remove('profile-section-hidden');
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

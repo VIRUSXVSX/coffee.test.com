@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الملف الشخصي</title>
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="profile.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="notifications.js"></script>
+    <script src="https://js.puter.com/v2/"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <script src="theme.js"></script>
+
+    <style>
+        /* =========================================
+           STABLE FULL-SCREEN DESKTOP & MOBILE UI
+           ========================================= */
+
+        .profile-master-container {
+            max-width: 1300px;
+            width: 96%;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stable-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .hero-cover {
+            height: 300px; 
+            background: linear-gradient(135deg, #1a1a1a, var(--primary-hover), var(--primary-blue));
+            width: 100%;
+        }
+
+        .hero-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0 30px;
+            margin-top: -80px; 
+        }
+
+        .hero-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 6px solid var(--bg-card); 
+            background: var(--bg-light);
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-actions {
+            margin-top: 100px; 
+            display: flex;
+            gap: 15px;
+        }
+
+        .h-btn {
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: .8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+
+        .h-btn-primary { background: var(--primary-blue); color: white; }
+        .h-btn-primary:hover { background: var(--primary-hover); }
+
+        .h-btn-outline { background: var(--bg-light); color: var(--primary-blue); border: 1px solid var(--border-color); }
+        .h-btn-outline:hover { background: var(--tag-bg); }
+
+        .hero-info {
+            padding: 10px 30px 25px;
+        }
+
+        .hero-name {
+            font-size: 2.2rem;
+            color: var(--text-dark);
+            font-weight: 900;
+            margin: 0 0 5px 0;
+        }
+
+        .hero-bio {
+            font-size: 1.05rem;
+            color: var(--text-grey);
+            max-width: 800px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-item strong {
+            font-size: 1.4rem;
+            color: var(--primary-blue);
+        }
+
+        .stat-item span {
+            font-size: 1rem;
+            color: var(--text-grey);
+        }
+
+        .tabs-header {
+            display: flex;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .t-tab {
+            flex: 1;
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text-grey);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.3s;
+            z-index: 1;
+        }
+
+        .t-tab:hover { background: rgba(0,0,0,0.02); }
+        .t-tab.active { color: var(--primary-blue); }
+
+        .tab-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0; 
+            width: 50%; 
+            height: 4px;
+            background: var(--primary-blue);
+            border-radius: 4px 4px 0 0;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-body-wrapper {
+            width: 100%;
+            overflow: hidden; 
+        }
+
+        .tab-slider {
+            display: flex;
+            width: 200%; 
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-pane {
+            width: 50%; 
+            flex-shrink: 0;
+            padding: 30px;
+            background: var(--bg-light);
+        }
+
+        /* =========================================
+           3-DOTS MENU (SUBMENU) DROP DOWN
+           ========================================= */
+        .post-menu-wrapper {
+            position: absolute;
+            top: 15px;
+            left: 15px; /* في الشمال عشان عربي */
+            z-index: 10;
+        }
+
+        .post-menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-grey);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .post-menu-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--primary-blue);
+        }
+
+        .post-submenu {
+            position: absolute;
+            top: 100%;
+            left: 0; /* بيفتح للشمال */
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+        }
+
+        .post-submenu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .submenu-item:last-child {
+            border-bottom: none;
+        }
+
+        .submenu-item:hover {
+            background: rgba(111, 78, 55, 0.05);
+        }
+
+        /* زرار المسح جوه القايمة بخلفية أحمر خفيف عند الـ hover */
+        .submenu-item.delete-btn {
+            color: #dc3545;
+        }
+
+        .submenu-item.delete-btn:hover {
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        @media (max-width: 914px) {
+            .profile-master-container {
+                margin: 0;
+                width: 100%;
+                gap: 10px;
+            }
+
+            .stable-card {
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                box-shadow: none;
+            }
+
+            .hero-cover { height: 140px; }
+
+            .hero-top-row {
+                flex-direction: column;
+                align-items: center;
+                padding: 0 20px;
+                margin-top: -55px;
+            }
+
+            .hero-avatar {
+                width: 130px;
+                height: 130px;
+                border-width: 4px;
+            }
+
+            .hero-actions {
+                margin-top: 20px;
+                width: 100%;
+                justify-content: space-between;
+                order: 3; 
+            }
+
+            .h-btn { flex: 1; justify-content: center; }
+
+            .hero-info {
+                padding: 10px 20px 20px;
+                text-align: center;
+                order: 2; 
+            }
+
+            .hero-name { font-size: 1.6rem; }
+            .hero-bio { font-size: 0.95rem; margin: 5px auto 15px; }
+
+            .hero-stats {
+                width: 100%;
+                justify-content: space-evenly;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid rgba(0,0,0,0.05);
+            }
+
+            .stat-item { flex-direction: column; gap: 2px; }
+            .stat-item strong { font-size: 1.2rem; }
+            .stat-item span { font-size: 0.85rem; }
+
+            .tab-pane { padding: 15px;
+            background: var(--bg-light);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+        
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html" class="active"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+       <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <h3>قائمة القهوة</h3>
+            <button id="closeMobileSidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="mobile-sidebar-links">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="friends.html"><i class="fa-solid fa-user-group"></i> شلة الصحاب</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html" class="active"><i class="fa-solid fa-user"></i> حسابي</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+    </aside>
+
+    <div class="profile-master-container">
+        
+        <div class="stable-card">
+            <div class="hero-cover"></div>
+            
+            <div class="hero-top-row">
+                <img id="profileImage" src="images/user.png" alt="Profile" class="hero-avatar">
+                
+                <div class="hero-actions">
+                    <button class="h-btn h-btn-primary" onclick="window.location.href='settings-account.html'">
+                        <i class="fa-solid fa-pen"></i> تعديل الدفتر
+                    </button>
+                    <button class="h-btn h-btn-outline" onclick="window.location.href='settings.html'">
+                        <i class="fa-solid fa-gear"></i> الإعدادات
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero-info">
+                <h1 id="userName" class="hero-name">جاري التحميل...</h1>
+                <p id="userBio" class="hero-bio">أنا جديد في القهوة.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <strong id="totalPosts">0</strong>
+                        <span>مشاريب</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="totalLikes">0</strong>
+                        <span>واجب</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="userRank">الزبون</strong>
+                        <span>الرتبة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stable-card">
+            
+            <div class="tabs-header">
+                <div class="t-tab active" onclick="switchTab(0)">المشاريب (Posts)</div>
+                <div class="t-tab" onclick="switchTab(1)">الشلة (Friends)</div>
+                <div class="tab-indicator" id="tabIndicator"></div>
+            </div>
+
+            <div class="tab-body-wrapper">
+                <div class="tab-slider" id="tabSlider">
+                    
+                    <div class="tab-pane" id="pane-posts">
+                        <div id="userPostsList">
+                            <div class="empty-state" style="text-align: center; padding: 3rem 1rem;">
+                                <i class="fa-solid fa-mug-hot fa-bounce" style="color: var(--primary-blue); font-size: 3rem;"></i>
+                                <p style="margin-top:20px; color:var(--text-grey); font-weight: bold;">بنجيب الأرشيف من الدفتر...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="pane-friends">
+                        <div id="myFriendsList" class="friends-grid">
+                            <p style="color:var(--text-grey); font-size:1.1rem; text-align: center; width: 100%; padding: 2rem 0;">بنجيب الشلة...</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <br>
+    <br>
+
+    <script>
+        // أنيميشن التابس
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.t-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabs[index].classList.add('active');
+
+            const indicator = document.getElementById('tabIndicator');
+            indicator.style.transform = `translateX(${index * -100}%)`;
+
+            const slider = document.getElementById('tabSlider');
+            slider.style.transform = `translateX(${index * 50}%)`;
+        }
+
+        // سكريبت للتحكم في قايمة الـ 3 نقط (Submenu)
+        document.addEventListener('click', function(e) {
+            // اقفل كل القوائم لو دوست في أي حتة بره القايمة
+            if (!e.target.closest('.post-menu-wrapper')) {
+                document.querySelectorAll('.post-submenu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+            
+            // لو دوست على أيقونة الـ 3 نقط
+            const menuBtn = e.target.closest('.post-menu-btn');
+            if (menuBtn) {
+                const dropdown = menuBtn.nextElementSibling;
+                
+                // اقفل أي قايمة تانية ممكن تكون مفتوحة في نفس الوقت
+                document.querySelectorAll('.post-submenu.show').forEach(menu => {
+                    if (menu !== dropdown) menu.classList.remove('show');
+                });
+                
+                // افتح/اقفل القايمة بتاعة البوست ده
+                dropdown.classList.toggle('show');
+            }
+        });
+    </script>
+</body>
+</html>

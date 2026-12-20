@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+</head>
+
+<body class="coffee-auth-page">
+    <nav class="navbar coffee-auth-topbar">
+        <a href="index.html" class="logo" style="text-decoration:none;">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="القهوة">
+            </div>
+            <span>القهوة</span>
+        </a>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <!-- <button type="button" class="coffee-auth-theme-btn" id="authQuickThemeBtn" title="تبديل المظهر">
+                <i class="fa-solid fa-moon"></i>
+            </button> -->
+            <a href="signup.html" class="btn-primary" style="padding:8px 18px; font-size:0.9rem;">
+                <i class="fa-solid fa-user-plus"></i> عضوية جديدة
+            </a>
+        </div>
+    </nav>
+
+    <main class="coffee-auth-stage">
+        <div class="coffee-auth-split-shell">
+            <!-- Brand Showcase Side -->
+            <section class="coffee-auth-brand-panel">
+                <div>
+                    <div class="coffee-home-badge" style="margin-bottom:16px;">
+                        <span class="dot"></span>
+                        <span>الصالة مستنياك يا معلم ☕</span>
+                    </div>
+                    <h2>أهلاً بيك في قهوتك من تاني</h2>
+                    <p>
+                        سجل دخولك وارجع لقعدتك مع الشلة.. مشاريب جديدة، دردشة، وألعاب رايقة مستنياك.
+                    </p>
+                </div>
+
+                <div class="coffee-auth-perks">
+                    <div class="coffee-auth-perk">
+                        <span class="perk-icon"><i class="fa-solid fa-mug-hot"></i></span>
+                        <div>
+                            <strong>صالة من غير دوشة</strong>
+                            <span>لا إعلانات ولا خوارزميات تتحكم فيك</span>
+                        </div>
+                    </div>
+                    <div class="coffee-auth-perk">
+                        <span class="perk-icon"><i class="fa-solid fa-gamepad"></i></span>
+                        <div>
+                            <strong>ألعاب وشلة حقيقية</strong>
+                            <span>دومينو، شطرنج، إكس أو، ودردشة فورية</span>
+                        </div>
+                    </div>
+                    <div class="coffee-auth-perk">
+                        <span class="perk-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div>
+                            <strong>خصوصيتك على مزاجك</strong>
+                            <span>تحكم كامل في حسابك ومظهر القهوة</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Login Form Side -->
+            <section class="coffee-auth-form-panel">
+                <div class="coffee-auth-form-head">
+                    <h1>تسجيل الدخول</h1>
+                    <p>اكتب إيميلك وكلمة السر عشان تحجز كرسيك</p>
+                </div>
+
+                <form id="loginForm" autocomplete="on">
+                    <div class="coffee-field">
+                        <label for="email">البريد الإلكتروني</label>
+                        <div class="coffee-input-icon-wrap">
+                            <i class="fa-regular fa-envelope field-icon"></i>
+                            <input type="email" id="email" class="form-input" placeholder="name@example.com" dir="ltr"
+                                style="text-align:left;" required>
+                        </div>
+                    </div>
+
+                    <div class="coffee-field">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label for="password" style="margin:0;">كلمة السر</label>
+                            <a href="#" id="forgotPasswordBtn"
+                                style="color:var(--hn-accent); font-size:0.83rem; font-weight:700;">نسيت كلمة السر؟</a>
+                        </div>
+                        <div class="coffee-input-icon-wrap">
+                            <i class="fa-solid fa-lock field-icon"></i>
+                            <input type="password" id="password" class="form-input" placeholder="••••••••" dir="ltr"
+                                style="text-align:left;" required>
+                            <button type="button" class="coffee-eye-btn" id="toggleLoginPass"
+                                aria-label="إظهار كلمة السر">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary coffee-auth-submit" id="loginSubmitBtn">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>ادخل القهوة</span>
+                    </button>
+
+                    <div id="loginMessage" class="coffee-auth-msg"></div>
+                </form>
+
+                <div class="coffee-auth-switch-foot">
+                    أول مرة تيجي هنا؟
+                    <a href="signup.html">اعمل عضوية جديدة في دقيقة ←</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Password Reset Modal -->
+    <div class="coffee-big-modal-backdrop" id="resetModal">
+        <div class="coffee-share-modal" style="max-width:430px;">
+            <div class="coffee-cm-header">
+                <div class="coffee-cm-header-title">
+                    <i class="fa-solid fa-key"></i>
+                    <span>استعادة كلمة السر</span>
+                </div>
+                <button type="button" class="coffee-pm-close" id="closeResetModal" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="padding:20px;">
+                <p style="font-size:0.9rem; color:var(--hn-text-muted); margin-bottom:14px; line-height:1.6;">
+                    اكتب البريد الإلكتروني بتاعك وهنبعتلك لينك فوري تعيّن منه كلمة سر جديدة.
+                </p>
+                <div class="coffee-field">
+                    <label for="resetEmail">البريد الإلكتروني</label>
+                    <div class="coffee-input-icon-wrap">
+                        <i class="fa-regular fa-envelope field-icon"></i>
+                        <input type="email" id="resetEmail" class="form-input" placeholder="name@example.com" dir="ltr"
+                            style="text-align:left;">
+                    </div>
+                </div>
+                <button type="button" id="confirmResetBtn" class="btn-primary coffee-auth-submit"
+                    style="margin-top:8px;">
+                    <i class="fa-regular fa-paper-plane"></i> ابعت رابط الاستعادة
+                </button>
+                <div id="resetMessage" class="coffee-auth-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, onAuthStateChanged, login, resetPassword } from './auth-service.js';
+
+        // Auto-redirect if already logged in (no need to log in again!)
+        let isLoggingInNow = false;
+        onAuthStateChanged(auth, (user) => {
+            if (user && !isLoggingInNow) {
+                const nextParam = new URLSearchParams(window.location.search).get('next');
+                const safeNext = (nextParam && /^[a-zA-Z0-9_.\-?=&#%]+$/.test(nextParam) && !nextParam.startsWith('http'))
+                    ? nextParam
+                    : 'dashboard.html';
+                window.location.replace(safeNext);
+            }
+        });
+
+        // Theme quick toggle (guarded in case button is commented out)
+        const themeBtn = document.getElementById('authQuickThemeBtn');
+        if (themeBtn) {
+            function refreshThemeIcon() {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                themeBtn.innerHTML = `<i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}"></i>`;
+            }
+            refreshThemeIcon();
+            themeBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (window.setTheme) window.setTheme(isDark ? 'light' : 'dark');
+                refreshThemeIcon();
+            });
+        }
+
+        // Show/hide password
+        const passInput = document.getElementById('password');
+        const eyeBtn = document.getElementById('toggleLoginPass');
+        eyeBtn.addEventListener('click', () => {
+            const show = passInput.type === 'password';
+            passInput.type = show ? 'text' : 'password';
+            eyeBtn.innerHTML = `<i class="fa-regular ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        });
+
+        function friendlyAuthError(err) {
+            const msg = String(err || '');
+            if (msg.includes('invalid-credential') || msg.includes('wrong-password') || msg.includes('user-not-found')) {
+                return 'الإيميل أو الباسورد فيهم حاجة مش راكبة يا معلم.. شكلك لسه مشربتش قهوتك 😂☕';
+            }
+            if (msg.includes('too-many-requests')) {
+                return 'إيه يا ريس داخل تكسر الباب؟ 😅 استنى دقيقة وجرب تاني أو استعيد كلمة السر';
+            }
+            if (msg.includes('network-request-failed')) {
+                return 'النت فصل زي ما بيفصل في نص دور الدومينو 😂.. شيك على الراوتر وجرب تاني';
+            }
+            return 'حصل مشكلة في الدخول: ' + msg;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = passInput.value;
+            const messageDiv = document.getElementById('loginMessage');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+
+            submitBtn.disabled = true;
+            isLoggingInNow = true;
+            messageDiv.className = 'coffee-auth-msg is-info';
+            messageDiv.innerHTML = '<i class="fa-solid fa-mug-hot fa-spin"></i> ثواني يا بيه.. بنصب القهوة وبنمسحلك الترابيزة 😂☕';
+
+            const result = await login(email, password);
+
+            if (result.success) {
+                messageDiv.className = 'coffee-auth-msg is-ok';
+                messageDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> وسّع يا جدع المعلم وصل! جاري الدخول... 🔥';
+                const nextParam = new URLSearchParams(window.location.search).get('next');
+                const safeNext = (nextParam && /^[a-zA-Z0-9_.\-?=&#%]+$/.test(nextParam) && !nextParam.startsWith('http'))
+                    ? nextParam
+                    : 'dashboard.html';
+                setTimeout(() => { window.location.href = safeNext; }, 750);
+            } else {
+                isLoggingInNow = false;
+                submitBtn.disabled = false;
+                messageDiv.className = 'coffee-auth-msg is-err';
+                messageDiv.textContent = friendlyAuthError(result.error);
+            }
+        });
+
+        // Password Reset Modal
+        const modal = document.getElementById('resetModal');
+        const forgotBtn = document.getElementById('forgotPasswordBtn');
+        const closeBtn = document.getElementById('closeResetModal');
+        const confirmBtn = document.getElementById('confirmResetBtn');
+        const resetMsg = document.getElementById('resetMessage');
+
+        forgotBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const loginEmail = document.getElementById('email').value.trim();
+            if (loginEmail) document.getElementById('resetEmail').value = loginEmail;
+            resetMsg.textContent = '';
+            resetMsg.className = 'coffee-auth-msg';
+            modal.classList.add('open');
+        });
+
+        closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+
+        confirmBtn.addEventListener('click', async () => {
+            const email = document.getElementById('resetEmail').value.trim();
+            if (!email) {
+                resetMsg.className = 'coffee-auth-msg is-err';
+                resetMsg.textContent = 'اكتب البريد الإلكتروني الأول يا كبير';
+                return;
+            }
+            confirmBtn.disabled = true;
+            resetMsg.className = 'coffee-auth-msg is-info';
+            resetMsg.textContent = 'جاري إرسال الرابط...';
+
+            const result = await resetPassword(email);
+            confirmBtn.disabled = false;
+
+            if (result.success) {
+                resetMsg.className = 'coffee-auth-msg is-ok';
+                resetMsg.textContent = 'تم الإرسال! شيك على بريدك الإلكتروني (أو مجلد الرسائل غير المرغوبة Spam)';
+                setTimeout(() => modal.classList.remove('open'), 2600);
+            } else {
+                resetMsg.className = 'coffee-auth-msg is-err';
+                resetMsg.textContent = friendlyAuthError(result.error);
+            }
+        });
+    </script>
+</body>
+
+</html>

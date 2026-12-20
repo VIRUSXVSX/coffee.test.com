@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الإعدادات</title>
+    
+    <script src="https://js.puter.com/v2/"></script>
+    <script type="module" src="notifications.js"></script>
+    
+    <script src="theme.js"></script>
+    <!-- DISABLED MISSING LEGACY SCRIPT (NOT DELETED): <script src="layout.js"></script> -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <link rel="stylesheet" href="custom.css">
+    
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+</head>
+<body>
+
+    <!-- DISABLED DUPLICATE OLD SIDEBAR (REPLACED BY UNIFIED modern-shell.js, NOT DELETED)
+    <nav class="app-sidebar desktop-only">
+        <div class="app-sidebar-header">
+            <div class="logo logo-text" style="font-size: 1.2rem;">
+                <img src="images/logo1.png" style="width: 30px; margin-left: 10px;" alt="Logo">
+                القهوة
+            </div>
+            <button class="sidebar-toggle-btn" id="appSidebarToggle">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+        <div class="app-sidebar-nav">
+            <a href="index.html" class="app-sidebar-link"><i class="fa-solid fa-house"></i> <span>الرئيسية</span></a>
+            <a href="dashboard.html" class="app-sidebar-link"><i class="fa-solid fa-mug-hot"></i> <span>الصالة</span></a>
+            <a href="search.html" class="app-sidebar-link"><i class="fa-solid fa-magnifying-glass"></i> <span>الاستعلامات</span></a>
+            <a href="games.html" class="app-sidebar-link"><i class="fa-solid fa-gamepad"></i> <span>الألعاب</span></a>
+            <a href="profile.html" class="app-sidebar-link"><i class="fa-solid fa-user"></i> <span>حسابي</span></a>
+            <a href="settings.html" class="app-sidebar-link active"><i class="fa-solid fa-gear"></i> <span>الإعدادات</span></a>
+        </div>
+        <div class="app-sidebar-footer" id="sidebarAuth"></div>
+    </nav>
+    -->
+
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+        
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html" ><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+       <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html" ><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <h3>قائمة القهوة</h3>
+            <button id="closeMobileSidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="mobile-sidebar-links">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="friends.html"><i class="fa-solid fa-user-group"></i> شلة الصحاب</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+    </aside>
+
+    <div class="container">
+        <div class="profile-layout">
+            
+            <aside class="profile-sidebar">
+                <div class="profile-image-container">
+                    <img id="profileImage" src="images/user.png" alt="Profile" class="profile-img-lg">
+                </div>
+                
+                <h2 id="userName" style="color: var(--primary-blue);">جاري التحميل...</h2>
+                <p id="userEducation" style="font-weight: bold;">زبون جديد</p>
+                <p id="userEmail" style="font-size:0.9rem; color:var(--text-grey); margin-bottom: 1rem;">...</p>
+                
+                <ul class="profile-menu">
+                    <li onclick="window.location.href='profile.html'">
+                        <i class="fa-solid fa-mug-hot"></i> مشاريب نزلتها
+                    </li>
+                    <li class="active" onclick="window.location.href='settings.html'">
+                        <i class="fa-solid fa-cog"></i> الإعدادات
+                    </li>
+                    <li id="logoutBtn" style="color: #c5221f; border-top: 1px solid var(--border-color);">
+                        <i class="fa-solid fa-person-walking-arrow-right"></i> أقوم أمشي
+                    </li>
+                </ul>
+            </aside>
+
+            <main>
+                <div style="margin-bottom:1rem; color:var(--text-grey);">
+                    <span style="cursor:pointer" onclick="window.location.href='profile.html'">الملف الشخصي</span> / 
+                    <span style="color: var(--primary-blue);">الإعدادات</span>
+                </div>
+                
+                <h1 style="margin-bottom:1.5rem; color: var(--primary-blue);">إعدادات القهوة</h1>
+
+                <div class="settings-section">
+                    <h2><i class="fa-solid fa-paint-brush"></i> المظهر والديكور (الألوان)</h2>
+                    <p style="color: var(--text-grey); margin-bottom: 1rem;">اختار الإضاءة اللي تريح عينك وانت قاعد.</p>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-outline" onclick="setTheme('light')" id="btn-light" style="flex:1;">
+                            <i class="fa-solid fa-sun"></i> نهار (فاتح)
+                        </button>
+                        <button class="btn-outline" onclick="setTheme('dark')" id="btn-dark" style="flex:1;">
+                            <i class="fa-solid fa-moon"></i> سهرة (غامق)
+                        </button>
+                        <button class="btn-outline" onclick="setTheme('system')" id="btn-system" style="flex:1;">
+                            <i class="fa-solid fa-desktop"></i> تلقائي (النظام)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-section desktop-only">
+                    <h2><i class="fa-solid fa-border-all"></i> شكل الواجهة (للديسكتوب)</h2>
+                    <p style="color: var(--text-grey); margin-bottom: 1rem;">غير شكل القوائم حسب مزاجك، تحب البار فوق ولا في الجنب؟</p>
+                    
+                    <div class="layout-btn-group" style="display: flex; gap: 10px;">
+                        <button id="btn-layout-nav-only" class="btn-outline" onclick="setLayoutMode('nav-only')" style="flex:1; padding: 15px; font-size: 1rem;">
+                            <i class="fa-solid fa-minus" style="margin-bottom: 5px; font-size: 1.5rem;"></i><br> علوي
+                        </button>
+                        <button id="btn-layout-sidebar-only" class="btn-outline" onclick="setLayoutMode('sidebar-only')" style="flex:1; padding: 15px; font-size: 1rem;">
+                            <i class="fa-solid fa-grip-lines-vertical" style="margin-bottom: 5px; font-size: 1.5rem;"></i><br> جانبي
+                        </button>
+                        <!-- <button id="btn-layout-both" class="btn-outline" onclick="setLayoutMode('both')" style="flex:1; padding: 15px; font-size: 1rem;">
+                            <i class="fa-solid fa-table-columns" style="margin-bottom: 5px; font-size: 1.5rem;"></i><br> الاتنين
+                        </button> -->
+                        
+                    </div>
+                    
+                </div>
+
+                <div class="settings-section">
+                    <h2><i class="fa-solid fa-circle-info"></i> عن القهوة</h2>
+                    
+                    <div  style="text-align: center; margin-top: 1rem;">
+                        <div style="width: 200px; height: 200px; margin: 0 auto 1rem; border-radius: 50%; overflow: hidden;">
+                             <img src="images/logo1.png" style="width: 100%; height: 100%; object-fit: cover;" alt="">
+                        </div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary-blue);">
+                            القهوة <span style="font-size: 0.8rem; background: var(--tag-bg); padding: 2px 8px; border-radius: 10px;">v1.0</span>
+                        </h3>
+                        <p style="color: var(--text-grey); max-width: 400px; margin: 0 auto;">
+                            أول قهوة إلكترونية في مصر.. مكانك عشان تفك عن نفسك وتشارك همومك وأفراحك مع ناس رايقة زيك.
+                        </p>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="settings.js"></script> 
+    <script  src="badge.js"></script> 
+    <script src="script.js"></script>
+    
+</body>
+</html>

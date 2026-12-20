@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الاستعلامات الشاملة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <script type="module" src="notifications.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <script src="script.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html" class="active"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html" class="active"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="container">
+        <!-- Universal Search Hero -->
+        <section class="coffee-page-hero" style="margin-bottom: 18px;">
+            <div class="coffee-page-hero-text">
+                <h1><i class="fa-solid fa-magnifying-glass"></i> استعلامات القهوة الشاملة</h1>
+                <p>دوّر على أي عضو، مشروب، هاشتاج، لعبة، أو خدمة في القهوة كلها من مكان واحد</p>
+            </div>
+            <div class="coffee-big-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="mainSearchInput" placeholder="اكتب اسم صاحبك، كلمة في بوست، #هاشتاج، أو لعبة..." autocomplete="off">
+                <button type="button" id="clearMainSearch" style="display:none;" aria-label="مسح البحث">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Dynamic Category Tabs (auto-hides disabled categories from SEARCH_CONFIG) -->
+        <div class="coffee-feed-tabs" id="universalSearchTabs" style="margin-bottom: 18px;"></div>
+
+        <!-- Quick Suggestions when empty -->
+        <div id="searchQuickHints" class="coffee-widget-card" style="margin-bottom: 18px;">
+            <div class="coffee-widget-head">
+                <span><i class="fa-solid fa-bolt"></i> جرّب تبحث بسرعة عن:</span>
+            </div>
+            <div class="coffee-topics-wrap">
+                <button type="button" class="coffee-topic-chip" data-quick-q="#قهوة">☕ #قهوة</button>
+                <button type="button" class="coffee-topic-chip" data-quick-q="#فضفضة">💭 #فضفضة</button>
+                <button type="button" class="coffee-topic-chip" data-quick-q="#كورة">⚽ #كورة</button>
+                <button type="button" class="coffee-topic-chip" data-quick-q="دومينو">🎲 دومينو</button>
+                <button type="button" class="coffee-topic-chip" data-quick-q="شطرنج">♟️ شطرنج</button>
+                <button type="button" class="coffee-topic-chip" data-quick-q="طالب">🎓 طالب</button>
+            </div>
+        </div>
+
+        <!-- Unified Results Container -->
+        <div id="universalResultsArea">
+            <div class="coffee-widget-card" style="text-align:center; padding: 3rem 1.5rem; color: var(--hn-text-muted);">
+                <i class="fa-solid fa-mug-hot fa-2x" style="color:var(--hn-accent); margin-bottom:12px;"></i>
+                <h3>ابدأ اكتب وهنجيبلك كل حاجة في لحظة ☕</h3>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db, collection, getDocs, getPosts, onAuthStateChanged } from './auth-service.js';
+
+        /* ======================================================================
+           SEARCH_CONFIG — تحكم بسهولة في تفعيل أو إخفاء أي قسم من البحث!
+           خلي أي قسم false عشان يتعطل ويختفي من البحث فوراً
+           ====================================================================== */
+        const SEARCH_CONFIG = {
+            users: true,     // البحث في الأعضاء والشلة
+            posts: true,     // البحث في المشاريب والهاشتاجات
+            games: true,     // البحث في ألعاب القهوة
+            pages: true,     // البحث في أقسام وخدمات القهوة
+            secrets: false   // بير الأسرار (معطّل للخصوصية — خليه true لو حابب)
+        };
+
+        const GAMES_CATALOG = [
+            { title: 'دومينو القهوة', desc: 'العب دومينو كلاسيك أونلاين مع أصحابك', href: 'games-domino.html', icon: 'fa-solid fa-dice', keywords: 'domino دومينو لعب' },
+            { title: 'شطرنج القهوة', desc: 'تحدى ذكاء صحابك في جولة شطرنج', href: 'games-chess.html', icon: 'fa-solid fa-chess-knight', keywords: 'chess شطرنج لعب' },
+            { title: 'إكس أو (XO)', desc: 'جولة سريعة وممتعة مع أي حد في الشلة', href: 'games-xo.html', icon: 'fa-solid fa-xmark', keywords: 'xo اكس او لعب' },
+            { title: 'صالة الألعاب', desc: 'كل ألعاب القهوة في مكان واحد', href: 'games.html', icon: 'fa-solid fa-gamepad', keywords: 'games العاب' }
+        ];
+
+        const PAGES_CATALOG = [
+            { title: 'الصالة (المشاريب)', desc: 'آخر المشاريب والتريند وتفاعل الشلة', href: 'dashboard.html', icon: 'fa-solid fa-mug-hot', keywords: 'صالة بوستات feed' },
+            { title: 'شلة الصحاب', desc: 'أصحابك وطلبات الصداقة واقتراحات الشلة', href: 'friends.html', icon: 'fa-solid fa-user-group', keywords: 'اصدقاء شلة friends' },
+            { title: 'المحادثات', desc: 'دردشة فورية وخاصة مع الشلة', href: 'chat.html', icon: 'fa-solid fa-comments', keywords: 'دردشة شات رسائل chat' },
+            { title: 'الإشعارات', desc: 'كل التنبيهات والواجبات وطلبات الصداقة', href: 'notifications.html', icon: 'fa-solid fa-bell', keywords: 'اشعارات تنبيهات' },
+            { title: 'بير الأسرار', desc: 'فضفض براحتك بهوية سرية تماماً', href: 'fadfada.html', icon: 'fa-solid fa-user-secret', keywords: 'فضفضة اسرار سري' },
+            { title: 'السينما والتلفزيون', desc: 'اتفرج واسهر مع صحابك لايف', href: 'tv.html', icon: 'fa-solid fa-tv', keywords: 'سينما تلفزيون افلام tv' },
+            { title: 'الإعدادات والخصوصية', desc: 'تحكم في المظهر والخصوصية والإشعارات', href: 'settings.html', icon: 'fa-solid fa-gear', keywords: 'اعدادات خصوصية ثيم' },
+            { title: 'تعديل بيانات الحساب', desc: 'غيّر صورتك واسمك ومشروب المزاج', href: 'settings-account.html', icon: 'fa-solid fa-user-pen', keywords: 'تعديل حساب صورة بايو' },
+            { title: 'المظهر والألوان', desc: 'تخصيص وضع السهرة والوضع النهاري', href: 'appearance.html', icon: 'fa-solid fa-palette', keywords: 'مظهر الوان دارك' },
+            { title: 'سجل التحديثات', desc: 'شوف آخر مميزات وتحديثات القهوة', href: 'updates.html', icon: 'fa-solid fa-bullhorn', keywords: 'تحديثات جديد' },
+            { title: 'عن القهوة', desc: 'حكايتنا، أصل الفكرة، وألقاب القهوة', href: 'about.html', icon: 'fa-solid fa-circle-info', keywords: 'عن القهوة من نحن' }
+        ];
+
+        let currentUser = null;
+        let cachedUsers = [];
+        let cachedPosts = [];
+        let dataLoaded = false;
+        let activeTab = 'all';
+
+        const inputEl = document.getElementById('mainSearchInput');
+        const clearBtn = document.getElementById('clearMainSearch');
+        const tabsEl = document.getElementById('universalSearchTabs');
+        const resultsEl = document.getElementById('universalResultsArea');
+        const hintsEl = document.getElementById('searchQuickHints');
+
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function highlight(text, q) {
+            const safe = esc(text);
+            if (!q) return safe;
+            const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safe.replace(new RegExp(`(${safeQ})`, 'gi'), '<mark class="coffee-search-hl">$1</mark>');
+        }
+
+        function buildTabs() {
+            const tabs = [{ id: 'all', icon: 'fa-solid fa-layer-group', label: 'الكل' }];
+            if (SEARCH_CONFIG.users) tabs.push({ id: 'users', icon: 'fa-solid fa-users', label: 'الأعضاء' });
+            if (SEARCH_CONFIG.posts) tabs.push({ id: 'posts', icon: 'fa-solid fa-mug-hot', label: 'المشاريب' });
+            if (SEARCH_CONFIG.games) tabs.push({ id: 'games', icon: 'fa-solid fa-gamepad', label: 'الألعاب' });
+            if (SEARCH_CONFIG.pages) tabs.push({ id: 'pages', icon: 'fa-solid fa-compass', label: 'الخدمات' });
+
+            tabsEl.innerHTML = tabs.map(t => `
+                <button type="button" class="coffee-feed-tab ${t.id === activeTab ? 'active' : ''}" data-s-tab="${t.id}">
+                    <i class="${t.icon}"></i> ${t.label}
+                </button>
+            `).join('');
+
+            tabsEl.querySelectorAll('[data-s-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeTab = btn.getAttribute('data-s-tab');
+                    tabsEl.querySelectorAll('[data-s-tab]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    runUniversalSearch(inputEl.value);
+                });
+            });
+        }
+
+        async function preloadSearchIndex() {
+            if (dataLoaded) return;
+            dataLoaded = true;
+            try {
+                if (SEARCH_CONFIG.users) {
+                    const uSnap = await getDocs(collection(db, 'users'));
+                    cachedUsers = [];
+                    uSnap.forEach(d => cachedUsers.push({ id: d.id, ...d.data() }));
+                }
+                if (SEARCH_CONFIG.posts) {
+                    const pRes = await getPosts();
+                    if (pRes && pRes.success) cachedPosts = pRes.data || [];
+                }
+            } catch (e) {
+                console.warn('Search index load warning:', e);
+            }
+        }
+
+        function runUniversalSearch(raw) {
+            const q = (raw || '').trim();
+            const ql = q.toLowerCase();
+            clearBtn.style.display = q ? 'inline-flex' : 'none';
+            if (hintsEl) hintsEl.style.display = q ? 'none' : 'block';
+
+            if (!q) {
+                resultsEl.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding: 3rem 1.5rem; color: var(--hn-text-muted);">
+                        <i class="fa-solid fa-mug-hot fa-2x" style="color:var(--hn-accent); margin-bottom:12px;"></i>
+                        <h3>ابدأ اكتب وهنجيبلك كل حاجة في لحظة ☕</h3>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            let totalMatches = 0;
+
+            // 1. Users
+            if (SEARCH_CONFIG.users && (activeTab === 'all' || activeTab === 'users')) {
+                const matchedUsers = cachedUsers.filter(u => {
+                    if (currentUser && u.id === currentUser.uid) return false;
+                    const blob = `${u.fullName || ''} ${u.username || ''} ${u.bio || ''} ${u.educationLevel || ''} ${u.role || ''} ${u.location || ''}`.toLowerCase();
+                    return blob.includes(ql);
+                }).slice(0, 12);
+
+                if (matchedUsers.length > 0) {
+                    totalMatches += matchedUsers.length;
+                    html += `
+                        <section class="coffee-search-group">
+                            <h3 class="coffee-search-group-title"><i class="fa-solid fa-users"></i> الأعضاء والشلة (${matchedUsers.length})</h3>
+                            <div class="coffee-search-users-grid">
+                                ${matchedUsers.map(u => `
+                                    <a href="user.html?uid=${u.id}" class="coffee-search-user-card">
+                                        <img src="${esc(u.profileImage || u.photoURL || 'images/user.png')}" alt="" onerror="this.src='images/user.png'">
+                                        <strong>${highlight(u.fullName || 'زبون القهوة', q)}</strong>
+                                        <span class="profile-meta-pill" style="font-size:0.74rem;">${highlight(u.educationLevel || u.role || 'زبون', q)}</span>
+                                        ${u.location ? `<small style="color:var(--hn-text-muted);">📍 ${highlight(u.location, q)}</small>` : ''}
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </section>`;
+                }
+            }
+
+            // 2. Posts
+            if (SEARCH_CONFIG.posts && (activeTab === 'all' || activeTab === 'posts')) {
+                const matchedPosts = cachedPosts.filter(p => {
+                    const pollQ = (p.poll && p.poll.question) ? p.poll.question : '';
+                    const blob = `${p.content || ''} ${p.authorName || ''} ${pollQ}`.toLowerCase();
+                    return blob.includes(ql);
+                }).slice(0, 10);
+
+                if (matchedPosts.length > 0) {
+                    totalMatches += matchedPosts.length;
+                    html += `
+                        <section class="coffee-search-group">
+                            <h3 class="coffee-search-group-title"><i class="fa-solid fa-mug-hot"></i> المشاريب (${matchedPosts.length})</h3>
+                            <div class="coffee-search-posts-list">
+                                ${matchedPosts.map(p => `
+                                    <a href="post.html?id=${encodeURIComponent(p.id)}" class="coffee-search-post-row">
+                                        <img src="${esc(p.authorImage || 'images/user.png')}" alt="" onerror="this.src='images/user.png'">
+                                        <div style="min-width:0; flex:1;">
+                                            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                                                <strong>${highlight(p.authorName || 'معلم القهوة', q)}</strong>
+                                                <span style="font-size:0.75rem; color:var(--hn-text-muted);">${p.commentsCount || 0} تلقيح</span>
+                                            </div>
+                                            <p>${highlight((p.content || '').slice(0, 180), q)}</p>
+                                        </div>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </section>`;
+                }
+            }
+
+            // 3. Games
+            if (SEARCH_CONFIG.games && (activeTab === 'all' || activeTab === 'games')) {
+                const matchedGames = GAMES_CATALOG.filter(g => `${g.title} ${g.desc} ${g.keywords}`.toLowerCase().includes(ql));
+                if (matchedGames.length > 0) {
+                    totalMatches += matchedGames.length;
+                    html += `
+                        <section class="coffee-search-group">
+                            <h3 class="coffee-search-group-title"><i class="fa-solid fa-gamepad"></i> الألعاب (${matchedGames.length})</h3>
+                            <div class="coffee-search-links-grid">
+                                ${matchedGames.map(g => `
+                                    <a href="${g.href}" class="coffee-search-link-card">
+                                        <span class="coffee-mg-icon"><i class="${g.icon}"></i></span>
+                                        <div><strong>${highlight(g.title, q)}</strong><span>${highlight(g.desc, q)}</span></div>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </section>`;
+                }
+            }
+
+            // 4. Pages & Services
+            if (SEARCH_CONFIG.pages && (activeTab === 'all' || activeTab === 'pages')) {
+                const matchedPages = PAGES_CATALOG.filter(p => `${p.title} ${p.desc} ${p.keywords}`.toLowerCase().includes(ql));
+                if (matchedPages.length > 0) {
+                    totalMatches += matchedPages.length;
+                    html += `
+                        <section class="coffee-search-group">
+                            <h3 class="coffee-search-group-title"><i class="fa-solid fa-compass"></i> أقسام وخدمات القهوة (${matchedPages.length})</h3>
+                            <div class="coffee-search-links-grid">
+                                ${matchedPages.map(p => `
+                                    <a href="${p.href}" class="coffee-search-link-card">
+                                        <span class="coffee-mg-icon"><i class="${p.icon}"></i></span>
+                                        <div><strong>${highlight(p.title, q)}</strong><span>${highlight(p.desc, q)}</span></div>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </section>`;
+                }
+            }
+
+            if (totalMatches === 0) {
+                resultsEl.innerHTML = `
+                    <div class="coffee-widget-card" style="text-align:center; padding: 3rem 1.5rem; color: var(--hn-text-muted);">
+                        <i class="fa-regular fa-face-frown-open fa-2x" style="color:var(--hn-accent); margin-bottom:10px;"></i>
+                        <h3>مفيش نتائج لـ "${esc(q)}"</h3>
+                        <p style="margin-top:6px;">جرّب كلمة تانية أو بدّل تبويب البحث</p>
+                    </div>`;
+                return;
+            }
+
+            resultsEl.innerHTML = html;
+        }
+
+        buildTabs();
+
+        let timer = null;
+        inputEl.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => runUniversalSearch(inputEl.value), 160);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            inputEl.value = '';
+            runUniversalSearch('');
+            inputEl.focus();
+        });
+
+        document.querySelectorAll('[data-quick-q]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                inputEl.value = btn.getAttribute('data-quick-q');
+                runUniversalSearch(inputEl.value);
+            });
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user || null;
+            if (!user) return;
+            await preloadSearchIndex();
+            const qParam = new URLSearchParams(window.location.search).get('q');
+            if (qParam) {
+                inputEl.value = qParam;
+                runUniversalSearch(qParam);
+            }
+        });
+    </script>
+    <script type="module" src="profile-load.js"></script>
+</body>
+</html>

@@ -1,0 +1,3139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hashnode — Where developer blogs live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- ZERO-FLASH STATE INITIALIZATION SCRIPT (Runs synchronously before first paint) -->
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        // 1. Restore sidebar collapsed state without transition flash
+        root.classList.add('no-transitions');
+        if (localStorage.getItem('hn_sidebar_collapsed') === 'true') {
+          root.classList.add('sidebar-collapsed');
+        }
+        // 2. Restore theme mode ('light' | 'dark' | 'system')
+        var savedTheme = localStorage.getItem('hn_theme_mode') || 'dark';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolvedTheme = savedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : savedTheme;
+        root.setAttribute('data-theme', resolvedTheme);
+        root.setAttribute('data-theme-mode', savedTheme);
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (PURE CSS — ZERO FRAMEWORKS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-card-active: #eff6ff;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --brand-blue: #2962ff;
+      --brand-blue-hover: #1e4ed8;
+      --brand-blue-soft: rgba(41, 98, 255, 0.1);
+      --brand-gradient: linear-gradient(135deg, #2962ff 0%, #6366f1 100%);
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px -4px rgba(15, 23, 42, 0.1);
+      --shadow-modal: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --sidebar-expanded-width: 264px;
+      --sidebar-collapsed-width: 72px;
+      --sidebar-current-width: var(--sidebar-expanded-width);
+      --mobile-header-height: 60px;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-speed: 0.28s;
+    }
+
+    html.sidebar-collapsed {
+      --sidebar-current-width: var(--sidebar-collapsed-width);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #09090b;
+      --bg-surface: #111113;
+      --bg-subtle: #18181b;
+      --bg-hover: #27272a;
+      --bg-card-active: rgba(59, 130, 246, 0.14);
+      --bg-glass: rgba(17, 17, 19, 0.94);
+
+      --text-primary: #fafafa;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+
+      --border-color: #27272a;
+      --border-strong: #3f3f46;
+
+      --brand-blue: #3b82f6;
+      --brand-blue-hover: #60a5fa;
+      --brand-blue-soft: rgba(59, 130, 246, 0.15);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 14px 32px -4px rgba(0, 0, 0, 0.72);
+      --shadow-modal: 0 28px 70px -12px rgba(0, 0, 0, 0.88);
+    }
+
+    /* Suppress transitions during initial page boot to eliminate any flashing */
+    html.no-transitions *,
+    html.no-transitions *::before,
+    html.no-transitions *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* ==========================================================================
+       KEYFRAME ANIMATIONS
+       ========================================================================== */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(41, 98, 255, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(41, 98, 255, 0);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(1.5deg);
+      }
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      max-width: 100%;
+      transition: background-color 0.25s var(--ease-smooth), color 0.25s var(--ease-smooth);
+    }
+
+    body {
+      min-height: 100vh;
+      max-width: 100%;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: var(--radius-full);
+    }
+
+    /* ==========================================================================
+       BUTTON SYSTEM
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      transition: transform 0.18s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(41, 98, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 18px rgba(41, 98, 255, 0.4);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      transform: scale(1.06);
+    }
+
+    /* ==========================================================================
+       MOBILE TOP HEADER (Shown only on screens <= 900px)
+       ========================================================================== */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: var(--mobile-header-height);
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       FIXED COLLAPSIBLE LEFT SIDEBAR NAVBAR
+       ========================================================================== */
+    .primary-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-current-width);
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 14px;
+      z-index: 950;
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: width var(--transition-speed) var(--ease-spring), padding var(--transition-speed) var(--ease-spring), background-color 0.25s ease;
+    }
+
+    .sidebar-top-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Brand Header Row & Hover-to-Expand Logo Area */
+    .sidebar-brand-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 2px 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.32rem;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
+      flex-shrink: 0;
+    }
+
+    .brand-logo svg {
+      flex-shrink: 0;
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .brand-logo:hover svg {
+      transform: rotate(-6deg) scale(1.05);
+    }
+
+    .brand-wordmark {
+      transition: opacity 0.18s ease, width 0.22s ease;
+      white-space: nowrap;
+    }
+
+    /* Sidebar collapse/expand icon button — ALWAYS visible when expanded */
+    .sidebar-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       COLLAPSED RAIL STATE (SMOOTH MORPH & HOVER-TO-EXPAND ON LOGO)
+       ========================================================================== */
+    html.sidebar-collapsed .primary-sidebar {
+      width: var(--sidebar-collapsed-width);
+      padding: 16px 10px;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    html.sidebar-collapsed .sidebar-top-group,
+    html.sidebar-collapsed .sidebar-footer-group {
+      width: 100%;
+      align-items: center;
+    }
+
+    html.sidebar-collapsed .sidebar-brand-row {
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    /* In collapsed mode: logo centers, and hovering over logo morphs it into expand icon */
+    html.sidebar-collapsed .brand-logo {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+
+    html.sidebar-collapsed .sidebar-brand-row .sidebar-toggle-btn {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    html.sidebar-collapsed .sidebar-brand-row:hover .brand-logo,
+    html.sidebar-collapsed .sidebar-brand-row:focus-within .brand-logo {
+      opacity: 0;
+      transform: scale(0.82);
+      pointer-events: none;
+    }
+
+    html.sidebar-collapsed .sidebar-brand-row:hover .sidebar-toggle-btn,
+    html.sidebar-collapsed .sidebar-brand-row:focus-within .sidebar-toggle-btn {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* Hide text labels smoothly in collapsed rail mode */
+    html.sidebar-collapsed .brand-wordmark,
+    html.sidebar-collapsed .search-placeholder-text,
+    html.sidebar-collapsed .search-kbd,
+    html.sidebar-collapsed .nav-label,
+    html.sidebar-collapsed .sidebar-section-label,
+    html.sidebar-collapsed .tag-badge,
+    html.sidebar-collapsed .sidebar-tags-block,
+    html.sidebar-collapsed .btn-label {
+      display: none;
+    }
+
+    /* Rail icon styling when collapsed */
+    html.sidebar-collapsed .sidebar-search-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-full);
+    }
+
+    html.sidebar-collapsed .sidebar-write-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: var(--radius-full);
+    }
+
+    html.sidebar-collapsed .nav-link {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-full);
+    }
+
+    html.sidebar-collapsed .sidebar-footer-group {
+      padding-top: 12px;
+      gap: 10px;
+    }
+
+    html.sidebar-collapsed .theme-trigger-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-full);
+    }
+
+    html.sidebar-collapsed .sidebar-auth-buttons {
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    html.sidebar-collapsed .sidebar-auth-buttons .btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: var(--radius-full);
+    }
+
+    /* Sidebar Search Trigger */
+    .sidebar-search-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 9px 12px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-search-btn:hover {
+      border-color: var(--brand-blue);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .sidebar-search-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-kbd {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    /* Primary Write CTA in Sidebar */
+    .sidebar-write-btn {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    /* Navigation Menu inside Sidebar */
+    .sidebar-nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 8px 12px 4px;
+    }
+
+    .nav-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s var(--ease-spring);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      transform: translateX(2px);
+    }
+
+    html.sidebar-collapsed .nav-link:hover {
+      transform: scale(1.06);
+    }
+
+    .nav-link.active {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 0;
+      width: 100%;
+    }
+
+    .tag-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .tag-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .tag-badge {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Sidebar Footer & Theme Switcher Trigger */
+    .sidebar-footer-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 16px;
+      position: relative;
+    }
+
+    .theme-trigger-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .theme-trigger-btn:hover,
+    .theme-trigger-btn.active {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .theme-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-auth-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       VISUAL THEME POPOVER CARD (LIGHT / DARK / SYSTEM)
+       ========================================================================== */
+    .theme-popover {
+      position: fixed;
+      bottom: 84px;
+      left: 16px;
+      z-index: 1100;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px) scale(0.95);
+      transform-origin: bottom left;
+      transition: opacity 0.22s var(--ease-spring), transform 0.22s var(--ease-spring), visibility 0.22s ease;
+    }
+
+    .theme-popover.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .theme-option-card {
+      width: 96px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .theme-option-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .theme-option-card.active {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    /* Mini Window Preview Graphic inside Theme Cards */
+    .theme-preview-box {
+      width: 100%;
+      height: 52px;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .theme-preview-light {
+      background: #f1f5f9;
+    }
+
+    .theme-preview-light .preview-bar {
+      width: 55%;
+      height: 6px;
+      border-radius: 4px;
+      background: #cbd5e1;
+    }
+
+    .theme-preview-light .preview-body {
+      flex: 1;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .theme-preview-dark {
+      background: #09090b;
+    }
+
+    .theme-preview-dark .preview-bar {
+      width: 55%;
+      height: 6px;
+      border-radius: 4px;
+      background: #3f3f46;
+    }
+
+    .theme-preview-dark .preview-body {
+      flex: 1;
+      border-radius: 5px;
+      background: #18181b;
+      border: 1px solid #27272a;
+    }
+
+    /* Split Light/Dark System Preview */
+    .theme-preview-system {
+      padding: 0;
+      flex-direction: row;
+    }
+
+    .system-half-light {
+      width: 50%;
+      height: 100%;
+      background: #f1f5f9;
+      padding: 6px 0 6px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .system-half-light .preview-bar {
+      width: 80%;
+      height: 6px;
+      border-radius: 4px 0 0 4px;
+      background: #cbd5e1;
+    }
+
+    .system-half-light .preview-body {
+      flex: 1;
+      border-radius: 5px 0 0 5px;
+      background: #ffffff;
+    }
+
+    .system-half-dark {
+      width: 50%;
+      height: 100%;
+      background: #09090b;
+      padding: 6px 6px 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .system-half-dark .preview-bar {
+      width: 40%;
+      height: 6px;
+      border-radius: 0 4px 4px 0;
+      background: #3f3f46;
+    }
+
+    .system-half-dark .preview-body {
+      flex: 1;
+      border-radius: 0 5px 5px 0;
+      background: #18181b;
+    }
+
+    .theme-option-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT SHELL (Dynamically shifts with Sidebar Width)
+       ========================================================================== */
+    .main-shell {
+      margin-left: var(--sidebar-current-width);
+      width: calc(100% - var(--sidebar-current-width));
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left var(--transition-speed) var(--ease-spring), width var(--transition-speed) var(--ease-spring);
+    }
+
+    .content-wrapper {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 332px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .content-wrapper > section {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* ==========================================================================
+       HERO BANNER
+       ========================================================================== */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      background:
+        radial-gradient(circle at top right, rgba(41, 98, 255, 0.14), transparent 52%),
+        var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlideUp 0.5s var(--ease-spring) both;
+      transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hero-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(41, 98, 255, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: var(--radius-full);
+      margin-bottom: 16px;
+    }
+
+    .hero-pill span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      animation: pulseGlow 2s infinite;
+    }
+
+    .hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .hero-title span {
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.03rem;
+      max-width: 580px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .hero-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-feature-item svg {
+      color: #10b981;
+    }
+
+    /* ==========================================================================
+       FEED TABS & ARTICLE CARDS
+       ========================================================================== */
+    .feed-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      animation: fadeSlideUp 0.55s var(--ease-spring) 0.06s both;
+    }
+
+    .feed-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .feed-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .feed-tab.active {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .active-filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(41, 98, 255, 0.25);
+      color: var(--brand-blue);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      animation: fadeSlideUp 0.3s var(--ease-spring) both;
+    }
+
+    .active-filter-banner.visible {
+      display: flex;
+    }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .article-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease;
+      animation: fadeSlideUp 0.5s var(--ease-spring) both;
+    }
+
+    .article-card:nth-child(1) { animation-delay: 0.08s; }
+    .article-card:nth-child(2) { animation-delay: 0.14s; }
+    .article-card:nth-child(3) { animation-delay: 0.20s; }
+    .article-card:nth-child(4) { animation-delay: 0.26s; }
+    .article-card:nth-child(5) { animation-delay: 0.32s; }
+
+    .article-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .article-author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .author-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .author-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .article-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 164px;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .article-body > div:first-child {
+      min-width: 0;
+    }
+
+    .article-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      cursor: pointer;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      transition: color 0.18s ease;
+    }
+
+    .article-title:hover {
+      color: var(--brand-blue);
+    }
+
+    .article-excerpt {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .article-cover {
+      width: 164px;
+      height: 104px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .article-card:hover .article-cover {
+      transform: scale(1.03);
+    }
+
+    .article-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .article-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .pill-tag:hover {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .article-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: var(--radius-full);
+      transition: all 0.18s ease;
+    }
+
+    .action-stat:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .action-stat.liked {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .action-stat.bookmarked {
+      color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    /* ==========================================================================
+       RIGHT DISCOVERY SIDEBAR (STICKY, INDEPENDENT SCROLL & HIDDEN SCROLLBAR)
+       ========================================================================== */
+    .right-sidebar {
+      position: sticky;
+      top: 24px;
+      height: calc(100vh - 48px);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeSlideUp 0.55s var(--ease-spring) 0.12s both;
+    }
+
+    .right-sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .widget-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+      flex-shrink: 0;
+    }
+
+    /* Sponsored / Image Ad Cards in Right Sidebar */
+    .ad-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+      flex-shrink: 0;
+      margin: 2px 0;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ad-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ad-banner-media {
+      position: relative;
+      height: 142px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .ad-banner-media::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      bottom: -24px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    .ad-badge {
+      align-self: flex-start;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(9, 9, 11, 0.55);
+      backdrop-filter: blur(6px);
+      color: #fafafa;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .ad-banner-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.28;
+      max-width: 92%;
+    }
+
+    .ad-card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ad-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .ad-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .ad-sponsor-name {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .widget-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .trending-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .trending-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .trending-rank {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-muted);
+      min-width: 22px;
+    }
+
+    .trending-info h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.38;
+      margin-bottom: 4px;
+      transition: color 0.16s ease;
+    }
+
+    .trending-item:hover .trending-info h4 {
+      color: var(--brand-blue);
+    }
+
+    .trending-info span {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .writer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+    }
+
+    .writer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .writer-details {
+      min-width: 0;
+    }
+
+    .writer-details strong {
+      display: block;
+      font-size: 0.87rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .writer-details span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .follow-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--brand-blue);
+      color: var(--brand-blue);
+      transition: all 0.18s ease;
+    }
+
+    .follow-btn:hover,
+    .follow-btn.following {
+      background: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       COMMAND-PALETTE SEARCH MODAL (⌘K)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1200;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .search-modal {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transform: translateY(-14px) scale(0.97);
+      transition: transform 0.24s var(--ease-spring);
+    }
+
+    .modal-backdrop.open .search-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .search-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-modal-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .search-modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .search-modal-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .search-filter-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .search-filter-chip.active {
+      background: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    .search-results-body {
+      max-height: min(380px, 58dvh);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px;
+    }
+
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.16s var(--ease-spring);
+    }
+
+    .search-result-item > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .search-result-item:hover {
+      background: var(--bg-subtle);
+      transform: translateX(3px);
+    }
+
+    .search-result-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .search-result-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      overflow-wrap: break-word;
+    }
+
+    .search-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ARTICLE READER MODAL
+       ========================================================================== */
+    .reader-modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .modal-backdrop.open .reader-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .reader-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .reader-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .reader-content {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       MOBILE DRAWER OVERLAY
+       ========================================================================== */
+    body.scroll-locked {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    .mobile-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 1050;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      touch-action: none;
+    }
+
+    .mobile-drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-drawer-close-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-full);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mobile-drawer-close-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 12px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 1400;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (MULTI-UI: DESKTOP, TABLET, MOBILE)
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .content-wrapper {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px 22px 56px;
+      }
+
+      .right-sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .mobile-drawer-close-btn {
+        display: inline-flex;
+      }
+
+      .primary-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        transform: translateX(-100%);
+        width: min(84vw, 310px) !important;
+        padding: 16px 16px 24px !important;
+        align-items: stretch !important;
+        z-index: 1100;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: var(--shadow-modal);
+        transition: transform 0.3s var(--ease-spring);
+      }
+
+      .primary-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      /* Always show full labels inside mobile slide-out drawer even if desktop was collapsed */
+      html.sidebar-collapsed .primary-sidebar .brand-wordmark,
+      html.sidebar-collapsed .primary-sidebar .search-placeholder-text,
+      html.sidebar-collapsed .primary-sidebar .search-kbd,
+      html.sidebar-collapsed .primary-sidebar .nav-label,
+      html.sidebar-collapsed .primary-sidebar .sidebar-section-label,
+      html.sidebar-collapsed .primary-sidebar .tag-badge,
+      html.sidebar-collapsed .primary-sidebar .btn-label {
+        display: inline-block;
+      }
+
+      html.sidebar-collapsed .primary-sidebar .sidebar-tags-block {
+        display: block;
+      }
+
+      html.sidebar-collapsed .primary-sidebar .brand-logo {
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+      }
+
+      html.sidebar-collapsed .primary-sidebar .sidebar-search-btn,
+      html.sidebar-collapsed .primary-sidebar .nav-link,
+      html.sidebar-collapsed .primary-sidebar .theme-trigger-btn {
+        width: 100%;
+        height: auto;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        justify-content: space-between;
+      }
+
+      html.sidebar-collapsed .primary-sidebar .nav-link {
+        justify-content: flex-start;
+      }
+
+      html.sidebar-collapsed .primary-sidebar .sidebar-write-btn,
+      html.sidebar-collapsed .primary-sidebar .sidebar-auth-buttons .btn {
+        width: 100%;
+        height: auto;
+        padding: 11px 16px;
+        justify-content: center;
+        border-radius: var(--radius-full);
+      }
+
+      html.sidebar-collapsed .primary-sidebar .sidebar-brand-row {
+        width: 100%;
+        height: auto;
+        justify-content: space-between;
+      }
+
+      .sidebar-toggle-btn {
+        display: none !important;
+      }
+
+      .main-shell {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+
+      .content-wrapper {
+        padding: 16px 14px 52px;
+      }
+
+      .theme-popover {
+        z-index: 1250;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mobile-topbar {
+        padding: 0 12px;
+        gap: 8px;
+      }
+
+      .mobile-topbar .brand-logo {
+        font-size: 1.18rem;
+        gap: 8px;
+      }
+
+      .hero-card {
+        padding: 20px 16px;
+        border-radius: var(--radius-md);
+      }
+
+      .hero-pill {
+        font-size: 0.74rem;
+        padding: 4px 10px;
+      }
+
+      .hero-title {
+        font-size: 1.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 0.92rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .hero-features {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .feed-tabs {
+        padding: 6px 8px;
+        gap: 6px;
+        border-radius: var(--radius-md);
+        scrollbar-width: none;
+      }
+
+      .feed-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .article-card {
+        padding: 16px 14px;
+        border-radius: var(--radius-md);
+      }
+
+      .article-author-row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .article-body {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .article-title {
+        font-size: 1.08rem;
+      }
+
+      .article-cover {
+        width: 100%;
+        height: 120px;
+      }
+
+      .article-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .article-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border-color);
+      }
+
+      .modal-backdrop {
+        padding: 12px 10px;
+        align-items: flex-start;
+      }
+
+      .reader-modal {
+        padding: 18px 16px;
+        max-height: 88dvh;
+      }
+
+      .reader-title {
+        font-size: 1.24rem;
+      }
+
+      .theme-popover {
+        left: 16px;
+        right: auto;
+        bottom: 76px;
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .theme-option-card {
+        width: 82px;
+        padding: 6px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MOBILE TOP BAR (Visible <= 900px)
+       ======================================================================== -->
+  <header class="mobile-topbar">
+    <div class="mobile-topbar-left">
+      <button class="icon-btn" id="mobileMenuOpenBtn" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#" class="brand-logo" aria-label="Hashnode Home">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M2.21 12.69a4.68 4.68 0 0 1 0-6.62l3.86-3.86a4.68 4.68 0 0 1 6.62 0l17.1 17.1a4.68 4.68 0 0 1 0 6.62l-3.86 3.86a4.68 4.68 0 0 1-6.62 0L2.21 12.69Z" fill="#2962FF"/>
+          <circle cx="16" cy="16" r="5" fill="#FFFFFF"/>
+        </svg>
+        <span>hashnode</span>
+      </a>
+    </div>
+    <div class="mobile-topbar-right">
+      <button class="icon-btn" id="mobileSearchBtn" aria-label="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+      <button class="btn btn-primary" style="padding: 7px 14px; font-size: 0.83rem;" onclick="showToast('Sign up to publish on your custom domain!')">
+        Sign up
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+
+  <!-- ========================================================================
+       FIXED COLLAPSIBLE LEFT SIDEBAR NAVBAR
+       ======================================================================== -->
+  <aside class="primary-sidebar" id="primarySidebar" aria-label="Primary Navigation">
+    <div class="sidebar-top-group">
+      <!-- Brand Logo + Always-Visible Collapse Button (when expanded) / Hover-to-Expand (when collapsed) -->
+      <div class="sidebar-brand-row">
+        <a href="#" class="brand-logo" aria-label="Hashnode Home">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M2.21 12.69a4.68 4.68 0 0 1 0-6.62l3.86-3.86a4.68 4.68 0 0 1 6.62 0l17.1 17.1a4.68 4.68 0 0 1 0 6.62l-3.86 3.86a4.68 4.68 0 0 1-6.62 0L2.21 12.69Z" fill="#2962FF"/>
+            <circle cx="16" cy="16" r="5" fill="#FFFFFF"/>
+          </svg>
+          <span class="brand-wordmark">hashnode</span>
+        </a>
+
+        <button
+          class="sidebar-toggle-btn"
+          id="sidebarToggleBtn"
+          type="button"
+          title="Toggle sidebar (⌘B)"
+          aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+
+        <button
+          class="mobile-drawer-close-btn"
+          id="mobileMenuCloseBtn"
+          type="button"
+          aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search Trigger -->
+      <button class="sidebar-search-btn" id="openSearchBtn" type="button">
+        <span class="sidebar-search-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="search-placeholder-text">Search Hashnode...</span>
+        </span>
+        <span class="search-kbd">⌘K</span>
+      </button>
+
+      <!-- Write Article CTA -->
+      <button class="btn btn-primary sidebar-write-btn" type="button" onclick="showToast('Opening Hashnode Markdown Editor...')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span class="btn-label">Write an article</span>
+      </button>
+
+      <!-- Main Navigation Links -->
+      <nav class="sidebar-nav-group" aria-label="Main Menu">
+        <a href="#" class="nav-link active" data-nav="feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="nav-label">My Feed</span>
+        </a>
+        <a href="#" class="nav-link" data-nav="explore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span class="nav-label">Explore</span>
+        </a>
+        <a href="#" class="nav-link" data-nav="discussions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span class="nav-label">Discussions</span>
+        </a>
+        <a href="#" class="nav-link" data-nav="bookmarks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="nav-label">Bookmarks</span>
+        </a>
+        <a href="#" class="nav-link" data-nav="hackathons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="nav-label">Hackathons</span>
+        </a>
+      </nav>
+
+      <!-- Trending Tags Block -->
+      <div class="sidebar-tags-block">
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label">Trending Tags</div>
+        <div id="sidebarTagList">
+          <button class="tag-link" style="width:100%;" data-tag="JavaScript">
+            <span># JavaScript</span>
+            <span class="tag-badge">42k</span>
+          </button>
+          <button class="tag-link" style="width:100%;" data-tag="React">
+            <span># React</span>
+            <span class="tag-badge">36k</span>
+          </button>
+          <button class="tag-link" style="width:100%;" data-tag="AI & LLMs">
+            <span># AI & LLMs</span>
+            <span class="tag-badge">29k</span>
+          </button>
+          <button class="tag-link" style="width:100%;" data-tag="System Design">
+            <span># System Design</span>
+            <span class="tag-badge">19k</span>
+          </button>
+          <button class="tag-link" style="width:100%;" data-tag="Web Development">
+            <span># Web Dev</span>
+            <span class="tag-badge">54k</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer: Visual Theme Switcher + Auth Actions -->
+    <div class="sidebar-footer-group">
+      <button class="theme-trigger-btn" id="themePopoverTrigger" type="button" title="Appearance">
+        <span class="theme-trigger-left">
+          <span id="activeThemeIcon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="nav-label" id="activeThemeLabel">Dark theme</span>
+        </span>
+        <svg class="nav-label" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      </button>
+
+      <div class="sidebar-auth-buttons">
+        <button class="btn btn-primary btn-full" type="button" onclick="showToast('Welcome to Hashnode! Create your developer blog.')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+          <span class="btn-label">Sign up</span>
+        </button>
+        <button class="btn btn-outline btn-full" type="button" onclick="showToast('Sign-in modal ready!')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+          <span class="btn-label">Log in</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Visual Theme Popover Card (Light / Dark / System) -->
+  <div class="theme-popover" id="themePopover" role="dialog" aria-label="Choose appearance">
+    <button class="theme-option-card" data-theme-choice="light" type="button">
+      <div class="theme-preview-box theme-preview-light">
+        <div class="preview-bar"></div>
+        <div class="preview-body"></div>
+      </div>
+      <span class="theme-option-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        </svg>
+        Light
+      </span>
+    </button>
+
+    <button class="theme-option-card active" data-theme-choice="dark" type="button">
+      <div class="theme-preview-box theme-preview-dark">
+        <div class="preview-bar"></div>
+        <div class="preview-body"></div>
+      </div>
+      <span class="theme-option-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        Dark
+      </span>
+    </button>
+
+    <button class="theme-option-card" data-theme-choice="system" type="button">
+      <div class="theme-preview-box theme-preview-system">
+        <div class="system-half-light">
+          <div class="preview-bar"></div>
+          <div class="preview-body"></div>
+        </div>
+        <div class="system-half-dark">
+          <div class="preview-bar"></div>
+          <div class="preview-body"></div>
+        </div>
+      </div>
+      <span class="theme-option-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        System
+      </span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT SHELL
+       ======================================================================== -->
+  <main class="main-shell">
+    <div class="content-wrapper">
+      <!-- Center Feed Column -->
+      <section>
+        <!-- Hero Banner -->
+        <div class="hero-card">
+          <div class="hero-pill">
+            <span class="hero-pill-dot"></span>
+            <span>Hashnode 2.0 · Built for Developer Blogs &amp; Docs</span>
+          </div>
+          <h1 class="hero-title">
+            Where <span>developer blogs</span> live and grow.
+          </h1>
+          <p class="hero-subtitle">
+            Publish technical articles on your own custom domain, connect with a global developer community, and ship headless documentation in minutes.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" onclick="showToast('Let’s set up your free developer blog!')">
+              Start your free blog
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+            <button class="btn btn-outline" id="heroExploreSearchBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Explore articles (⌘K)
+            </button>
+          </div>
+          <div class="hero-features">
+            <div class="hero-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Free custom domain mapping</span>
+            </div>
+            <div class="hero-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Automatic GitHub backup</span>
+            </div>
+            <div class="hero-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Zero ads, full content ownership</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feed Filter Tabs -->
+        <div class="feed-tabs" role="tablist">
+          <button class="feed-tab active" data-tab="personalized" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            Personalized
+          </button>
+          <button class="feed-tab" data-tab="following" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+            Following
+          </button>
+          <button class="feed-tab" data-tab="featured" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+            Featured
+          </button>
+          <button class="feed-tab" data-tab="bookmarks" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Bookmarks (<span id="bookmarkCount">1</span>)
+          </button>
+        </div>
+
+        <!-- Active Tag Filter Banner -->
+        <div class="active-filter-banner" id="activeFilterBanner">
+          <span id="activeFilterText">Filtered by tag</span>
+          <button class="btn btn-ghost" id="clearFilterBtn" type="button" style="padding: 4px 10px; font-size: 0.8rem;">
+            Clear filter ×
+          </button>
+        </div>
+
+        <!-- Article Feed List -->
+        <div class="article-list" id="articleFeed"></div>
+      </section>
+
+      <!-- Right Discovery Sidebar -->
+      <aside class="right-sidebar" aria-label="Discovery and Sponsored">
+        <!-- Trending Articles Card -->
+        <div class="widget-card">
+          <div class="widget-title">
+            <span>Trending on Hashnode</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2.2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </div>
+          <div id="trendingList"></div>
+        </div>
+
+        <!-- Sponsored Developer Image Ad Card 1 -->
+        <div class="ad-card">
+          <div class="ad-banner-media" style="background: linear-gradient(135deg, #18181b 0%, #1d4ed8 55%, #06b6d4 100%);">
+            <span class="ad-badge">Sponsored · Cloud</span>
+            <div class="ad-banner-headline">Deploy Serverless Postgres &amp; Edge Workers in 12s</div>
+          </div>
+          <div class="ad-card-body">
+            <p class="ad-card-desc">
+              Instant database branching, zero cold starts, and built-in vector search for full-stack TypeScript apps.
+            </p>
+            <div class="ad-card-footer">
+              <span class="ad-sponsor-name">NeonEdge Cloud</span>
+              <button class="btn btn-primary" style="padding: 6px 13px; font-size: 0.78rem;" type="button" onclick="showToast('Opening NeonEdge $200 free developer credit...')">
+                Claim $200 Credit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Writers to Follow Card -->
+        <div class="widget-card">
+          <div class="widget-title">
+            <span>Top Writers to Follow</span>
+          </div>
+          <div id="topWritersList"></div>
+        </div>
+
+        <!-- Hashnode Pro / Docs Promo Card -->
+        <div class="widget-card" style="background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);">
+          <div class="widget-title" style="margin-bottom: 8px;">
+            <span>Hashnode Docs &amp; AI</span>
+            <span class="tag-badge" style="color: var(--brand-blue); background: var(--brand-blue-soft);">PRO</span>
+          </div>
+          <p class="ad-card-desc" style="margin-bottom: 14px;">
+            Ship beautiful API references, MDX guides, and AI-powered search directly from your GitHub repo.
+          </p>
+          <button class="btn btn-outline btn-full" style="font-size: 0.82rem; padding: 8px 14px;" type="button" onclick="showToast('Exploring Hashnode Docs & API Playground...')">
+            Try Hashnode Docs Free →
+          </button>
+        </div>
+
+        <!-- Sponsored AI DevTool Image Ad Card 2 -->
+        <div class="ad-card">
+          <div class="ad-banner-media" style="background: linear-gradient(135deg, #09090b 0%, #4c1d95 60%, #db2777 100%);">
+            <span class="ad-badge">Sponsored · AI DevTools</span>
+            <div class="ad-banner-headline">Automated PR Reviews &amp; Architecture Diagrams</div>
+          </div>
+          <div class="ad-card-body">
+            <p class="ad-card-desc">
+              Catch subtle concurrency bugs and security regressions before merge with codebase-aware AI agents.
+            </p>
+            <div class="ad-card-footer">
+              <span class="ad-sponsor-name">CodePulse AI</span>
+              <button class="btn btn-outline" style="padding: 6px 13px; font-size: 0.78rem;" type="button" onclick="showToast('Installing CodePulse GitHub App...')">
+                Install App
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       COMMAND-PALETTE SEARCH MODAL (⌘K)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="searchModalBackdrop" aria-hidden="true">
+    <div class="search-modal" role="dialog" aria-modal="true" aria-label="Search Hashnode">
+      <div class="search-modal-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          class="search-modal-input"
+          id="searchModalInput"
+          placeholder="Search articles, tags, or developers..."
+          autocomplete="off" />
+        <button class="icon-btn" id="closeSearchModalBtn" type="button" aria-label="Close search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="search-modal-tabs">
+        <button class="search-filter-chip active" data-search-scope="all" type="button">All</button>
+        <button class="search-filter-chip" data-search-scope="articles" type="button">Articles</button>
+        <button class="search-filter-chip" data-search-scope="tags" type="button">Tags</button>
+        <button class="search-filter-chip" data-search-scope="developers" type="button">Developers</button>
+      </div>
+      <div class="search-results-body" id="searchResultsContainer"></div>
+      <div class="search-modal-footer">
+        <span>Type to filter instantly</span>
+        <span>Press <strong>ESC</strong> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       QUICK ARTICLE READER MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="readerModalBackdrop" aria-hidden="true">
+    <div class="reader-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="reader-header">
+        <div>
+          <div class="author-sub" id="readerMeta" style="margin-bottom: 6px;"></div>
+          <h2 class="reader-title" id="readerTitle"></h2>
+        </div>
+        <button class="icon-btn" id="closeReaderBtn" type="button" aria-label="Close reader">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="reader-content" id="readerBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      // Remove no-transitions guard right after initial paint so subsequent interactions animate smoothly
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('no-transitions');
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         MOCK DATASET
+         ---------------------------------------------------------------------- */
+      const ARTICLES = [
+        {
+          id: 1,
+          title: "Building Zero-Latency Distributed Edge Caches with Rust & WebAssembly",
+          excerpt: "Learn how we cut global p99 read latency from 140ms down to 9ms by deploying stateless Wasm isolates across 300+ edge PoPs.",
+          author: "Elena Rostova",
+          handle: "@elena_systems",
+          blog: "elena.hashnode.dev",
+          avatarBg: "linear-gradient(135deg, #2962ff, #06b6d4)",
+          initials: "ER",
+          date: "2h ago",
+          readTime: "7 min read",
+          tags: ["System Design", "Rust", "WebAssembly"],
+          category: "featured",
+          following: true,
+          likes: 342,
+          liked: false,
+          comments: 48,
+          bookmarked: true,
+          coverBg: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
+          coverLabel: "EDGE ARCHITECTURE",
+          fullText: [
+            "Modern web applications demand sub-20ms response times regardless of where users connect from. Traditional centralized Redis clusters suffer from speed-of-light round trips when serving traffic across continents.",
+            "By compiling our cache invalidation engine to WebAssembly and running it inside lightweight isolates at the network edge, we achieved deterministic cold starts under 400 microseconds.",
+            "In this deep dive, we walk through consistent hashing rings, stale-while-revalidate headers, and CRDT-based state reconciliation."
+          ]
+        },
+        {
+          id: 2,
+          title: "React 19 Compiler Internals: How Automatic Memoization Actually Works",
+          excerpt: "Say goodbye to manual useMemo and useCallback boilerplate. Let's inspect the AST transformations behind React's optimizing compiler.",
+          author: "Marcus Vance",
+          handle: "@mvance_dev",
+          blog: "reactcraft.dev",
+          avatarBg: "linear-gradient(135deg, #8b5cf6, #ec4899)",
+          initials: "MV",
+          date: "5h ago",
+          readTime: "9 min read",
+          tags: ["React", "JavaScript", "Web Development"],
+          category: "personalized",
+          following: true,
+          likes: 518,
+          liked: true,
+          comments: 64,
+          bookmarked: false,
+          coverBg: "linear-gradient(135deg, #311042 0%, #7c3aed 100%)",
+          coverLabel: "REACT COMPILER",
+          fullText: [
+            "For years, React developers had to manually reason about referential equality to prevent cascading re-renders across deep component trees.",
+            "The new React Compiler analyzes data flow at build time, breaking components into fine-grained reactive scopes cached automatically via compiler-injected slots.",
+            "We benchmarked a 40,000-line dashboard before and after enabling the compiler and observed a 38% reduction in interaction-to-next-paint (INP)."
+          ]
+        },
+        {
+          id: 3,
+          title: "Designing Production RAG Pipelines That Don't Hallucinate on Codebases",
+          excerpt: "Why naive chunking fails on TypeScript monorepos—and how AST-aware symbol indexing plus hybrid BM25 reranking fixes retrieval accuracy.",
+          author: "Priya Nair",
+          handle: "@priya_ai",
+          blog: "aiengineering.hashnode.dev",
+          avatarBg: "linear-gradient(135deg, #10b981, #059669)",
+          initials: "PN",
+          date: "8h ago",
+          readTime: "11 min read",
+          tags: ["AI & LLMs", "TypeScript", "System Design"],
+          category: "featured",
+          following: false,
+          likes: 429,
+          liked: false,
+          comments: 37,
+          bookmarked: false,
+          coverBg: "linear-gradient(135deg, #064e3b 0%, #0d9488 100%)",
+          coverLabel: "PRODUCTION RAG",
+          fullText: [
+            "Splitting source code every 512 tokens destroys function signatures, import graphs, and type definitions—causing LLMs to invent non-existent helper methods.",
+            "Instead, we parse files with Tree-sitter to extract complete semantic nodes (classes, interfaces, exported functions) and attach repository graph metadata.",
+            "Combining dense vector embeddings with lexical BM25 keyword search boosted recall@5 from 61% to 94% on our internal benchmark."
+          ]
+        },
+        {
+          id: 4,
+          title: "CSS Anchor Positioning & View Transitions: Native App UX Without Heavy JS",
+          excerpt: "Explore how modern CSS primitives let you build fluid popovers, tooltips, and shared-element page transitions with zero layout thrashing.",
+          author: "Liam O'Connor",
+          handle: "@liam_ui",
+          blog: "cssmodern.dev",
+          avatarBg: "linear-gradient(135deg, #f59e0b, #ea580c)",
+          initials: "LO",
+          date: "1d ago",
+          readTime: "6 min read",
+          tags: ["Web Development", "CSS", "JavaScript"],
+          category: "personalized",
+          following: false,
+          likes: 276,
+          liked: false,
+          comments: 29,
+          bookmarked: false,
+          coverBg: "linear-gradient(135deg, #7c2d12 0%, #ea580c 100%)",
+          coverLabel: "MODERN CSS",
+          fullText: [
+            "Positioning floating menus used to require third-party JavaScript positioning engines listening to scroll and resize events.",
+            "With CSS Anchor Positioning and the View Transitions API, the browser compositor handles geometry collision flipping and cross-document animations natively at 120fps."
+          ]
+        }
+      ];
+
+      const WRITERS = [
+        { name: "Elena Rostova", role: "Principal Systems Eng", initials: "ER", bg: "linear-gradient(135deg, #2962ff, #06b6d4)", following: true },
+        { name: "Marcus Vance", role: "React Core Contributor", initials: "MV", bg: "linear-gradient(135deg, #8b5cf6, #ec4899)", following: false },
+        { name: "Priya Nair", role: "Staff AI Architect", initials: "PN", bg: "linear-gradient(135deg, #10b981, #059669)", following: false }
+      ];
+
+      const ALL_TAGS = [
+        { name: "JavaScript", count: "42,180 articles" },
+        { name: "React", count: "36,410 articles" },
+        { name: "AI & LLMs", count: "29,850 articles" },
+        { name: "System Design", count: "19,320 articles" },
+        { name: "Web Development", count: "54,900 articles" },
+        { name: "Rust", count: "12,640 articles" },
+        { name: "TypeScript", count: "31,200 articles" }
+      ];
+
+      /* ----------------------------------------------------------------------
+         APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      let activeTab = "personalized";
+      let activeTagFilter = null;
+      let searchScope = "all";
+
+      /* ----------------------------------------------------------------------
+         DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      const rootEl = document.documentElement;
+      const primarySidebar = document.getElementById("primarySidebar");
+      const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+      const mobileMenuOpenBtn = document.getElementById("mobileMenuOpenBtn");
+      const mobileMenuCloseBtn = document.getElementById("mobileMenuCloseBtn");
+      const mobileDrawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+
+      const themePopoverTrigger = document.getElementById("themePopoverTrigger");
+      const themePopover = document.getElementById("themePopover");
+      const themeOptionCards = document.querySelectorAll(".theme-option-card");
+
+      const searchModalBackdrop = document.getElementById("searchModalBackdrop");
+      const searchModalInput = document.getElementById("searchModalInput");
+      const searchResultsContainer = document.getElementById("searchResultsContainer");
+
+      const readerModalBackdrop = document.getElementById("readerModalBackdrop");
+      const articleFeed = document.getElementById("articleFeed");
+      const trendingList = document.getElementById("trendingList");
+      const topWritersList = document.getElementById("topWritersList");
+
+      /* ----------------------------------------------------------------------
+         1. SMART PERSISTENT COLLAPSIBLE SIDEBAR (⌘B)
+         ---------------------------------------------------------------------- */
+      function toggleSidebarCollapse() {
+        const isCollapsed = rootEl.classList.toggle("sidebar-collapsed");
+        try {
+          localStorage.setItem("hn_sidebar_collapsed", String(isCollapsed));
+        } catch (e) {}
+      }
+
+      sidebarToggleBtn.addEventListener("click", toggleSidebarCollapse);
+
+      // Mobile drawer open/close with background body scroll lock
+      function syncScrollLock() {
+        const drawerOpen = primarySidebar.classList.contains("mobile-open");
+        const searchOpen = searchModalBackdrop.classList.contains("open");
+        const readerOpen = readerModalBackdrop.classList.contains("open");
+        document.body.classList.toggle("scroll-locked", drawerOpen || searchOpen || readerOpen);
+      }
+
+      function openMobileDrawer() {
+        primarySidebar.classList.add("mobile-open");
+        mobileDrawerBackdrop.classList.add("open");
+        syncScrollLock();
+      }
+
+      function closeMobileDrawer() {
+        primarySidebar.classList.remove("mobile-open");
+        mobileDrawerBackdrop.classList.remove("open");
+        syncScrollLock();
+      }
+
+      mobileMenuOpenBtn.addEventListener("click", openMobileDrawer);
+      mobileMenuCloseBtn.addEventListener("click", closeMobileDrawer);
+      mobileDrawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+      /* ----------------------------------------------------------------------
+         2. VISUAL THEME POPOVER (LIGHT / DARK / SYSTEM)
+         ---------------------------------------------------------------------- */
+      const THEME_ICONS = {
+        light: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>',
+        dark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        system: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>'
+      };
+
+      const THEME_LABELS = {
+        light: "Light theme",
+        dark: "Dark theme",
+        system: "System theme"
+      };
+
+      function applyThemeMode(mode) {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const resolved = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+        rootEl.setAttribute("data-theme", resolved);
+        rootEl.setAttribute("data-theme-mode", mode);
+
+        try {
+          localStorage.setItem("hn_theme_mode", mode);
+        } catch (e) {}
+
+        document.getElementById("activeThemeIcon").innerHTML = THEME_ICONS[mode] || THEME_ICONS.dark;
+        document.getElementById("activeThemeLabel").textContent = THEME_LABELS[mode] || "Dark theme";
+
+        themeOptionCards.forEach((card) => {
+          card.classList.toggle("active", card.dataset.themeChoice === mode);
+        });
+      }
+
+      // Initialize theme indicator on load
+      applyThemeMode(rootEl.getAttribute("data-theme-mode") || "dark");
+
+      // Listen for OS color-scheme changes when in "system" mode
+      if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+          if (rootEl.getAttribute("data-theme-mode") === "system") {
+            applyThemeMode("system");
+          }
+        });
+      }
+
+      themePopoverTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = themePopover.classList.toggle("open");
+        themePopoverTrigger.classList.toggle("active", isOpen);
+      });
+
+      themeOptionCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          applyThemeMode(card.dataset.themeChoice);
+          themePopover.classList.remove("open");
+          themePopoverTrigger.classList.remove("active");
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!themePopover.contains(e.target) && !themePopoverTrigger.contains(e.target)) {
+          themePopover.classList.remove("open");
+          themePopoverTrigger.classList.remove("active");
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         3. TOAST NOTIFICATION HELPER
+         ---------------------------------------------------------------------- */
+      let toastTimer = null;
+      window.showToast = function (message) {
+        const toastEl = document.getElementById("toast");
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2600);
+      };
+
+      /* ----------------------------------------------------------------------
+         4. ARTICLE FEED RENDERING, LIKES, BOOKMARKS & TAG FILTERING
+         ---------------------------------------------------------------------- */
+      function updateBookmarkBadge() {
+        const count = ARTICLES.filter((a) => a.bookmarked).length;
+        document.getElementById("bookmarkCount").textContent = count;
+      }
+
+      function renderFeed() {
+        updateBookmarkBadge();
+
+        let filtered = ARTICLES.slice();
+        if (activeTab === "following") {
+          filtered = filtered.filter((a) => a.following);
+        } else if (activeTab === "featured") {
+          filtered = filtered.filter((a) => a.category === "featured");
+        } else if (activeTab === "bookmarks") {
+          filtered = filtered.filter((a) => a.bookmarked);
+        }
+
+        if (activeTagFilter) {
+          filtered = filtered.filter((a) =>
+            a.tags.some((t) => t.toLowerCase() === activeTagFilter.toLowerCase())
+          );
+        }
+
+        const filterBanner = document.getElementById("activeFilterBanner");
+        if (activeTagFilter) {
+          filterBanner.classList.add("visible");
+          document.getElementById("activeFilterText").textContent = `Showing articles tagged #${activeTagFilter}`;
+        } else {
+          filterBanner.classList.remove("visible");
+        }
+
+        if (filtered.length === 0) {
+          articleFeed.innerHTML = `
+            <div class="widget-card" style="text-align: center; padding: 40px 20px;">
+              <h3 style="margin-bottom: 8px;">No articles found</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+                Try switching feed tabs or clearing your active tag filter.
+              </p>
+              <button class="btn btn-primary" type="button" onclick="resetFeedFilters()">Reset filters</button>
+            </div>
+          `;
+          return;
+        }
+
+        articleFeed.innerHTML = filtered
+          .map(
+            (article) => `
+          <article class="article-card">
+            <div class="article-author-row">
+              <div class="author-meta">
+                <div class="avatar" style="background: ${article.avatarBg};">${article.initials}</div>
+                <div>
+                  <div class="author-name">${article.author}</div>
+                  <div class="author-sub">${article.blog} · ${article.date}</div>
+                </div>
+              </div>
+              <span class="author-sub">${article.readTime}</span>
+            </div>
+
+            <div class="article-body">
+              <div>
+                <h2 class="article-title" onclick="openReaderModal(${article.id})">${article.title}</h2>
+                <p class="article-excerpt">${article.excerpt}</p>
+              </div>
+              <div class="article-cover" style="background: ${article.coverBg};" onclick="openReaderModal(${article.id})">
+                <span style="opacity: 0.85; font-size: 0.68rem; letter-spacing: 0.06em;">${article.coverLabel}</span>
+                <span style="font-size: 0.82rem; line-height: 1.25;">Read Guide →</span>
+              </div>
+            </div>
+
+            <div class="article-footer">
+              <div class="article-tags">
+                ${article.tags
+                  .map(
+                    (tag) =>
+                      `<button class="pill-tag" type="button" onclick="filterByTag('${tag}')"># ${tag}</button>`
+                  )
+                  .join("")}
+              </div>
+
+              <div class="article-actions">
+                <button class="action-stat ${article.liked ? "liked" : ""}" type="button" onclick="toggleLike(${article.id})" aria-label="Like article">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${article.liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  <span>${article.likes}</span>
+                </button>
+
+                <button class="action-stat" type="button" onclick="openReaderModal(${article.id})" aria-label="Comments">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>${article.comments}</span>
+                </button>
+
+                <button class="action-stat ${article.bookmarked ? "bookmarked" : ""}" type="button" onclick="toggleBookmark(${article.id})" aria-label="Bookmark article">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${article.bookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      window.toggleLike = function (id) {
+        const item = ARTICLES.find((a) => a.id === id);
+        if (!item) return;
+        item.liked = !item.liked;
+        item.likes += item.liked ? 1 : -1;
+        renderFeed();
+      };
+
+      window.toggleBookmark = function (id) {
+        const item = ARTICLES.find((a) => a.id === id);
+        if (!item) return;
+        item.bookmarked = !item.bookmarked;
+        showToast(item.bookmarked ? "Saved to your Bookmarks" : "Removed from Bookmarks");
+        renderFeed();
+      };
+
+      window.filterByTag = function (tag) {
+        activeTagFilter = tag;
+        closeMobileDrawer();
+        renderFeed();
+      };
+
+      window.resetFeedFilters = function () {
+        activeTab = "personalized";
+        activeTagFilter = null;
+        document.querySelectorAll(".feed-tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === "personalized");
+        });
+        renderFeed();
+      };
+
+      document.getElementById("clearFilterBtn").addEventListener("click", () => {
+        activeTagFilter = null;
+        renderFeed();
+      });
+
+      // Feed Tabs
+      document.querySelectorAll(".feed-tab").forEach((tabBtn) => {
+        tabBtn.addEventListener("click", () => {
+          activeTab = tabBtn.dataset.tab;
+          document.querySelectorAll(".feed-tab").forEach((t) => t.classList.remove("active"));
+          tabBtn.classList.add("active");
+          renderFeed();
+        });
+      });
+
+      // Sidebar Nav Links
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("active"));
+          link.classList.add("active");
+
+          const navTarget = link.dataset.nav;
+          if (navTarget === "bookmarks") {
+            activeTab = "bookmarks";
+          } else if (navTarget === "explore") {
+            activeTab = "featured";
+          } else {
+            activeTab = "personalized";
+          }
+
+          document.querySelectorAll(".feed-tab").forEach((t) => {
+            t.classList.toggle("active", t.dataset.tab === activeTab);
+          });
+
+          renderFeed();
+          closeMobileDrawer();
+        });
+      });
+
+      // Sidebar Trending Tags
+      document.querySelectorAll("#sidebarTagList .tag-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterByTag(btn.dataset.tag);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         5. RIGHT DISCOVERY WIDGETS
+         ---------------------------------------------------------------------- */
+      function renderRightWidgets() {
+        trendingList.innerHTML = ARTICLES.slice(0, 3)
+          .map(
+            (art, idx) => `
+          <div class="trending-item" onclick="openReaderModal(${art.id})">
+            <span class="trending-rank">0${idx + 1}</span>
+            <div class="trending-info">
+              <h4>${art.title}</h4>
+              <span>${art.author} · ${art.likes} likes</span>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        topWritersList.innerHTML = WRITERS.map(
+          (writer, idx) => `
+          <div class="writer-row">
+            <div class="writer-info">
+              <div class="avatar" style="width: 34px; height: 34px; font-size: 0.8rem; background: ${writer.bg};">
+                ${writer.initials}
+              </div>
+              <div class="writer-details">
+                <strong>${writer.name}</strong>
+                <span>${writer.role}</span>
+              </div>
+            </div>
+            <button class="follow-btn ${writer.following ? "following" : ""}" type="button" onclick="toggleFollowWriter(${idx})">
+              ${writer.following ? "Following" : "Follow"}
+            </button>
+          </div>
+        `
+        ).join("");
+      }
+
+      window.toggleFollowWriter = function (index) {
+        WRITERS[index].following = !WRITERS[index].following;
+        showToast(
+          WRITERS[index].following
+            ? `Following ${WRITERS[index].name}`
+            : `Unfollowed ${WRITERS[index].name}`
+        );
+        renderRightWidgets();
+      };
+
+      /* ----------------------------------------------------------------------
+         6. COMMAND-PALETTE SEARCH MODAL (⌘K)
+         ---------------------------------------------------------------------- */
+      function openSearchModal() {
+        closeMobileDrawer();
+        searchModalBackdrop.classList.add("open");
+        searchModalBackdrop.setAttribute("aria-hidden", "false");
+        syncScrollLock();
+        renderSearchResults("");
+        setTimeout(() => searchModalInput.focus(), 60);
+      }
+
+      function closeSearchModal() {
+        searchModalBackdrop.classList.remove("open");
+        searchModalBackdrop.setAttribute("aria-hidden", "true");
+        searchModalInput.value = "";
+        syncScrollLock();
+      }
+
+      function renderSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        let html = "";
+
+        if (searchScope === "all" || searchScope === "articles") {
+          const matchedArticles = ARTICLES.filter(
+            (a) =>
+              !q ||
+              a.title.toLowerCase().includes(q) ||
+              a.author.toLowerCase().includes(q) ||
+              a.tags.some((t) => t.toLowerCase().includes(q))
+          );
+          matchedArticles.forEach((a) => {
+            html += `
+              <div class="search-result-item" onclick="closeSearchModal(); openReaderModal(${a.id});">
+                <div>
+                  <div class="search-result-title">${a.title}</div>
+                  <div class="search-result-sub">Article by ${a.author} · ${a.readTime}</div>
+                </div>
+                <span class="tag-badge">Read</span>
+              </div>
+            `;
+          });
+        }
+
+        if (searchScope === "all" || searchScope === "tags") {
+          const matchedTags = ALL_TAGS.filter((t) => !q || t.name.toLowerCase().includes(q));
+          matchedTags.forEach((t) => {
+            html += `
+              <div class="search-result-item" onclick="closeSearchModal(); filterByTag('${t.name}');">
+                <div>
+                  <div class="search-result-title"># ${t.name}</div>
+                  <div class="search-result-sub">${t.count}</div>
+                </div>
+                <span class="tag-badge">Tag</span>
+              </div>
+            `;
+          });
+        }
+
+        if (searchScope === "all" || searchScope === "developers") {
+          const matchedDevs = WRITERS.filter(
+            (w) => !q || w.name.toLowerCase().includes(q) || w.role.toLowerCase().includes(q)
+          );
+          matchedDevs.forEach((w) => {
+            html += `
+              <div class="search-result-item" onclick="closeSearchModal(); showToast('Viewing ${w.name}\\'s developer profile');">
+                <div>
+                  <div class="search-result-title">${w.name}</div>
+                  <div class="search-result-sub">${w.role}</div>
+                </div>
+                <span class="tag-badge">Author</span>
+              </div>
+            `;
+          });
+        }
+
+        searchResultsContainer.innerHTML =
+          html ||
+          `<div style="padding: 28px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">No matching results for "<strong>${query}</strong>"</div>`;
+      }
+
+      document.getElementById("openSearchBtn").addEventListener("click", openSearchModal);
+      document.getElementById("mobileSearchBtn").addEventListener("click", openSearchModal);
+      document.getElementById("heroExploreSearchBtn").addEventListener("click", openSearchModal);
+      document.getElementById("closeSearchModalBtn").addEventListener("click", closeSearchModal);
+
+      searchModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === searchModalBackdrop) closeSearchModal();
+      });
+
+      searchModalInput.addEventListener("input", (e) => {
+        renderSearchResults(e.target.value);
+      });
+
+      document.querySelectorAll(".search-filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          searchScope = chip.dataset.searchScope;
+          document.querySelectorAll(".search-filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          renderSearchResults(searchModalInput.value);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. ARTICLE READER MODAL
+         ---------------------------------------------------------------------- */
+      window.openReaderModal = function (id) {
+        const article = ARTICLES.find((a) => a.id === id);
+        if (!article) return;
+
+        document.getElementById("readerMeta").textContent = `${article.author} (${article.blog}) · ${article.date} · ${article.readTime}`;
+        document.getElementById("readerTitle").textContent = article.title;
+        document.getElementById("readerBody").innerHTML = article.fullText
+          .map((p) => `<p>${p}</p>`)
+          .join("");
+
+        readerModalBackdrop.classList.add("open");
+        readerModalBackdrop.setAttribute("aria-hidden", "false");
+        syncScrollLock();
+      };
+
+      function closeReaderModal() {
+        readerModalBackdrop.classList.remove("open");
+        readerModalBackdrop.setAttribute("aria-hidden", "true");
+        syncScrollLock();
+      }
+
+      document.getElementById("closeReaderBtn").addEventListener("click", closeReaderModal);
+      readerModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === readerModalBackdrop) closeReaderModal();
+      });
+
+      /* ----------------------------------------------------------------------
+         8. GLOBAL KEYBOARD SHORTCUTS (⌘K, ⌘B, ESC)
+         ---------------------------------------------------------------------- */
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (searchModalBackdrop.classList.contains("open")) {
+            closeSearchModal();
+          } else {
+            openSearchModal();
+          }
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+          e.preventDefault();
+          toggleSidebarCollapse();
+        } else if (e.key === "Escape") {
+          closeSearchModal();
+          closeReaderModal();
+          closeMobileDrawer();
+          themePopover.classList.remove("open");
+          themePopoverTrigger.classList.remove("active");
+        }
+      });
+
+      // Initial render
+      renderFeed();
+      renderRightWidgets();
+    })();
+  </script>
+</body>
+</html>

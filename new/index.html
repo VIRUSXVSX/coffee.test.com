@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الرئيسية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <!-- <script src="modern-shell.js"></script> -->
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script src="script.js"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="notifications.js"></script>
+</head>
+
+<body>
+    <div id="global-loader" class="global-loader">
+        <div class="coffee-loader">
+            <i class="fa-solid fa-mug-hot"></i>
+            <div class="loading-text">القهوة بتجهز...</div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <main class="coffee-home-wrap">
+        <!-- Modern Hero Section -->
+        <section class="coffee-home-hero">
+            <div class="coffee-home-badge">
+                <span class="dot"></span>
+                <span>أروق مجتمع عربي على الإنترنت ☕</span>
+            </div>
+            <h1>أهلاً بيك في القهوة يا معلم</h1>
+            <p>
+                سيب همومك وزحمة التريندات برة.. هنا هتلاقي شلة رايقة، لعب ودردشة، ومساحة دافية على مزاجك من غير إعلانات
+                ولا خوارزميات.
+            </p>
+            <!-- Hero Buttons (dynamically updated by profile-load.js) -->
+            <div id="hero-buttons" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <a href="login.html" class="btn-primary" style="padding: 0.95rem 2.2rem; font-size: 1.08rem;">
+                    <i class="fa-solid fa-right-to-bracket"></i> دخول القهوة
+                </a>
+                <a href="signup.html" class="btn-outline"
+                    style="padding: 0.95rem 2.2rem; font-size: 1.08rem; background: rgba(255,255,255,0.14); color: #FFFFFF; border-color: rgba(255,255,255,0.65);">
+                    <i class="fa-solid fa-user-plus"></i> لسه جديد؟
+                </a>
+            </div>
+            <div class="coffee-home-stats">
+                <div class="coffee-home-stat"><strong>0</strong><span>إعلانات مزعجة</span></div>
+                <div class="coffee-home-stat"><strong>24/7</strong><span>الصالة مفتوحة</span></div>
+                <div class="coffee-home-stat"><strong>+3</strong><span>ألعاب مع الشلة</span></div>
+                <div class="coffee-home-stat"><strong>100%</strong><span>مزاج عالي</span></div>
+            </div>
+        </section>
+
+        <!-- Story Split Section -->
+        <section class="coffee-home-section">
+            <div class="coffee-story-split">
+                <div>
+                    <h2
+                        style="font-size: clamp(1.45rem, 2.8vw, 2rem); color: var(--hn-accent); margin-bottom: 14px; font-weight: 800;">
+                        القهوة.. ركنك الهادي على النت
+                    </h2>
+                    <p
+                        style="font-size: 1.02rem; color: var(--hn-text-secondary); line-height: 1.85; margin-bottom: 18px;">
+                        زهقت من دوشة الإشعارات والتريندات اللي مابتخلصش؟ <strong>القهوة</strong> اتعملت مخصوص عشان تفصلك
+                        من كل ده. هنا مفيش خوارزميات بتتحكم فيك ولا إعلانات تقطع حبل أفكارك.
+                        <br><br>
+                        ده مكانك اللي بترتاح فيه بعد يوم طويل، بتطلب مشروبك المفضل، وتدخل تدردش وتلعب مع ناس رايقة. هات
+                        كرسيك وقرب، الشلة مستنياك!
+                    </p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="dashboard.html" class="btn-primary"
+                            style="display: inline-flex; align-items: center; gap: 8px; padding: 0.8rem 1.7rem;">
+                            <i class="fa-solid fa-mug-hot"></i> ادخل الصالة
+                        </a>
+                        <a href="about.html" class="btn-outline"
+                            style="display: inline-flex; align-items: center; gap: 8px; padding: 0.8rem 1.7rem;">
+                            اكتشف أصل الحكاية <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <img src="images/cof.jfif" alt="عن القهوة"
+                        style="width: 100%; max-width: 430px; border-radius: 18px; border: 4px solid var(--hn-border-soft); box-shadow: var(--hn-shadow-md); transition: transform 0.3s var(--hn-ease-spring);"
+                        onmouseover="this.style.transform='scale(1.02) rotate(-1deg)'"
+                        onmouseout="this.style.transform='scale(1) rotate(0deg)'">
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Bento Grid -->
+        <section class="coffee-home-section">
+            <div class="coffee-home-section-head">
+                <h2>ليه تقعد معانا على القهوة؟</h2>
+                <p>كل اللي تحتاجه في قعدة واحدة رايقة وسريعة</p>
+            </div>
+            <div class="coffee-bento-grid">
+                <a href="dashboard.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                    <h3>الصالة والمشاريب</h3>
+                    <p>انشر أفكارك ومزاجك في الصالة وتفاعل مع الشلة بنظام واجب حقيقي.</p>
+                </a>
+                <a href="fadfada.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-user-secret"></i></div>
+                    <h3>فضفض براحتك</h3>
+                    <p>مساحة حرة تكتب فيها اللي في بالك من غير ما حد يحكم عليك.. اعتبره بيتك.</p>
+                </a>
+                <a href="friends.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-user-group"></i></div>
+                    <h3>شلة صحاب</h3>
+                    <p>هتلاقي ناس شبهك ورايقة، تتكلموا في الكورة، الشغل، أو حتى عن طعم القهوة.</p>
+                </a>
+                <a href="games.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-gamepad"></i></div>
+                    <h3>ألعاب القهوة</h3>
+                    <p>العب دومينو، شطرنج، وإكس أو أونلاين مع أصحابك مباشرة من المتصفح.</p>
+                </a>
+                <a href="chat.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-comments"></i></div>
+                    <h3>دردشة فورية</h3>
+                    <p>ابعت رسايل مباشرة وسريعة مع صحابك ومتفوتش أي قعدة.</p>
+                </a>
+                <a href="settings.html" class="coffee-bento-card">
+                    <div class="coffee-bento-icon"><i class="fa-solid fa-moon"></i></div>
+                    <h3>سهرة القهوة &amp; الخصوصية</h3>
+                    <p>تحكم كامل في المظهر (فاتح / داكن) وخصوصيتك وإشعاراتك محفوظة في حسابك.</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Quick Explore Spaces -->
+        <section class="coffee-home-section">
+            <div class="coffee-home-section-head">
+                <h2>استكشف أقسام القهوة بسرعة</h2>
+                <p>نط على أي ركن يعجبك دلوقتي</p>
+            </div>
+            <div class="coffee-spaces-row">
+                <a href="games-domino.html" class="coffee-space-pill"><i
+                        class="fa-solid fa-dice"></i><span>دومينو</span></a>
+                <a href="games-chess.html" class="coffee-space-pill"><i
+                        class="fa-solid fa-chess-knight"></i><span>شطرنج</span></a>
+                <a href="games-xo.html" class="coffee-space-pill"><i class="fa-solid fa-xmark"></i><span>إكس
+                        أو</span></a>
+                <a href="search.html" class="coffee-space-pill"><i
+                        class="fa-solid fa-magnifying-glass"></i><span>الاستعلامات</span></a>
+                <a href="tv.html" class="coffee-space-pill"><i class="fa-solid fa-tv"></i><span>السينما</span></a>
+                <a href="updates.html" class="coffee-space-pill"><i class="fa-solid fa-bullhorn"></i><span>آخر
+                        التحديثات</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="coffee-home-footer">
+        <div class="coffee-footer-links">
+            <a href="index.html">الرئيسية</a>
+            <a href="dashboard.html">الصالة</a>
+            <a href="games.html">الألعاب</a>
+            <a href="about.html">عن القهوة</a>
+            <a href="updates.html">التحديثات</a>
+            <a href="settings.html">الإعدادات</a>
+        </div>
+        <p style="font-weight: 700; color: var(--hn-text-primary);">جميع الحقوق محفوظة &copy; 2026 القهوة</p>
+        <p style="font-size: 0.88rem; margin-top: 4px;">معمول بحب ☕ ومزاج عالي</p>
+    </footer>
+
+    <script src="theme.js"></script>
+</body>
+
+</html>

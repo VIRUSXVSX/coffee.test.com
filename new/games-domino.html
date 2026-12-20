@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>القهوة - دومينو المعلمين</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+            <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+          <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <script type="module" src="notifications.js"></script>
+    
+    <style>
+        body { overscroll-behavior: none; }
+        
+        /* Game Layout */
+        .game-wrapper { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; margin-top: 20px; height: calc(100vh - 140px); }
+        .board-section { width: 100%; height: 100%; background: #1e3b26; background-image: radial-gradient(#24452e 15%, transparent 16%), radial-gradient(#24452e 15%, transparent 16%); background-size: 20px 20px; border: 8px solid #5D4037; border-radius: 12px; box-shadow: inset 0 0 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+        .hand-area { height: 90px; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 5px; background: rgba(0,0,0,0.3); overflow-x: auto; }
+        #dominoBoard { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; position: relative; padding: 20px; }
+        #boardTiles { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; transition: transform 0.3s; }
+
+        /* Domino Tiles */
+        .domino { width: 34px; height: 68px; background: #fff; border-radius: 4px; box-shadow: 2px 3px 5px rgba(0,0,0,0.4); display: flex; flex-direction: column; cursor: pointer; position: relative; transition: transform 0.2s; user-select: none; border: 1px solid #999; }
+        .domino:hover { transform: translateY(-5px); z-index: 10; }
+        .domino.horizontal { width: 68px; height: 34px; flex-direction: row; }
+        .domino-half { flex: 1; position: relative; }
+        .domino:not(.horizontal) .domino-half:first-child { border-bottom: 1px solid #ccc; }
+        .domino.horizontal .domino-half:first-child { border-right: 1px solid #ccc; }
+        .dot { width: 6px; height: 6px; background: #000; border-radius: 50%; position: absolute; transform: translate(-50%, -50%); }
+        .domino.hidden { background: #3E2723; background-image: repeating-linear-gradient(45deg, #4E342E 0, #4E342E 5px, #3E2723 5px, #3E2723 10px); }
+        .domino.hidden .domino-half { display: none; }
+        .playable { border: 2px solid #ffcc00; box-shadow: 0 0 10px #ffcc00; }
+        
+        /* Game Controls */
+        .controls-area { position: absolute; bottom: 110px; right: 20px; display: flex; gap: 10px; z-index: 50; }
+        .action-btn { background: var(--accent-yellow); color: #000; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; display: none; }
+        .choice-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.9); padding: 20px; border-radius: 12px; display: none; flex-direction: column; gap: 10px; color: white; z-index: 100; }
+
+        /* Sidebar & Timer */
+        .game-sidebar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; height: 100%; display: flex; flex-direction: column; }
+        .match-timer { font-size: 2rem; font-weight: 900; text-align: center; background: rgba(211, 47, 47, 0.1); color: #d32f2f; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-family: monospace; letter-spacing: 2px; border: 2px solid rgba(211, 47, 47, 0.3); transition: color 0.3s; }
+        .score-board { display: flex; justify-content: space-between; background: rgba(0,0,0,0.05); padding: 10px; border-radius: 8px; text-align: center; }
+        .score-val { font-size: 1.5rem; font-weight: bold; color: var(--primary-blue); }
+        
+        @media (max-width: 900px) { .game-wrapper { grid-template-columns: 1fr; height: auto; } .board-section { height: 60vh; } .game-sidebar { height: auto; min-height: 200px; } }
+
+        /* Receipt Modal Styles */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center; animation: fadeIn 0.3s ease; }
+        .receipt-card { background: #fffdf5; width: 90%; max-width: 380px; padding: 20px; border-radius: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; text-align: center; font-family: 'Courier New', Courier, monospace; border-top: 10px solid var(--primary-blue); border-bottom: 10px solid var(--primary-blue); }
+        .receipt-header h3 { color: #333; margin: 0; font-weight: 900; font-size: 1.5rem; }
+        .receipt-header p { color: #666; margin: 5px 0 20px 0; border-bottom: 2px dashed #ccc; padding-bottom: 15px; }
+        .status-pulse { display: flex; justify-content: center; align-items: center; gap: 10px; color: #e65100; font-weight: bold; margin-bottom: 20px; }
+        .dot-pulse { width: 10px; height: 10px; background: #e65100; border-radius: 50%; animation: pulse 1.5s infinite; }
+        .code-box { background: #eee; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .code-box label { display: block; font-size: 0.8rem; color: #555; margin-bottom: 5px; }
+        #displayGameCode { font-size: 2rem; letter-spacing: 5px; font-weight: 900; color: #333; }
+        .link-box { display: flex; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        #shareLinkInput { border: none; padding: 10px; flex: 1; font-size: 0.9rem; background: #fff; color: #555; outline: none; direction: ltr; text-align: left; }
+        .btn-copy { background: #eee; border: none; padding: 0 15px; cursor: pointer; color: #333; transition: 0.2s; }
+        .btn-copy:hover { background: #ddd; }
+        .receipt-actions { display: flex; flex-direction: column; gap: 10px; }
+        
+        .btn-inapp { background: var(--primary-blue); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: sans-serif; transition: background 0.3s; }
+        .btn-inapp:hover { background: var(--primary-hover); }
+        .btn-whatsapp { background: #25D366; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: sans-serif; }
+        .btn-whatsapp:hover { background: #128C7E; }
+        .btn-cancel { background: transparent; border: 1px solid #ccc; padding: 10px; border-radius: 8px; cursor: pointer; color: #777; font-weight: bold; }
+        
+        /* Friends List in Modal */
+        #friendsListContainer { display: none; max-height: 150px; overflow-y: auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 10px; padding: 10px; text-align: right; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+        .friend-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .friend-row:last-child { border-bottom: none; }
+        .friend-info { display: flex; align-items: center; gap: 10px; }
+        .friend-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+        .btn-invite-small { background: var(--primary-blue); color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.8rem; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-invite-small:hover { background: var(--primary-hover); }
+        .btn-invite-small:disabled { background: #999; cursor: not-allowed; }
+        
+        .receipt-footer { margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px; color: #aaa; }
+        .receipt-footer i { font-size: 2rem; margin-bottom: 5px; display: block;}
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">القهوة 🁐</div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="window.exitGame()"><i class="fa-solid fa-arrow-right"></i> خروج من الطاولة</a></li>
+        </ul>
+        <div class="nav-right" id="navAuth"></div>
+    </nav>
+
+    <div class="container">
+        
+        <div id="setupScreen" style="text-align:center; padding: 3rem;">
+            <h2 style="color:var(--primary-blue); margin-bottom:2rem;">اختار طريقة اللعب 🎲</h2>
+            <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+                <button onclick="startDomino('ai')" class="btn-primary" style="padding:20px 40px; font-size:1.2rem;">
+                    <i class="fa-solid fa-robot"></i> ضد الكمبيوتر
+                </button>
+                <button onclick="startDomino('local')" class="btn-outline" style="padding:20px 40px; font-size:1.2rem;">
+                    <i class="fa-solid fa-user-group"></i> وجه لوجه
+                </button>
+                <button onclick="startDomino('online')" class="btn-primary" style="padding:20px 40px; font-size:1.2rem; background:var(--danger-text);">
+                    <i class="fa-solid fa-globe"></i> أونلاين
+                </button>
+            </div>
+        </div>
+
+        <div id="gameArea" style="display:none;">
+            <div class="game-wrapper">
+                
+                <div class="board-section">
+                    <div class="hand-area" id="opponentHand"></div>
+                    <div id="dominoBoard"><div id="boardTiles"></div></div>
+                    <div class="controls-area">
+                        <button id="btnDraw" class="action-btn" onclick="window.drawTile()"><i class="fa-solid fa-plus"></i> اسحب</button>
+                        <button id="btnPass" class="action-btn" style="background:#d32f2f; color:white;" onclick="window.passTurnManual()"><i class="fa-solid fa-ban"></i> باص</button>
+                    </div>
+                    <div class="hand-area" id="playerHand" style="border-top:2px solid rgba(255,255,255,0.1);"></div>
+                    <div id="moveChoice" class="choice-overlay">
+                        <h3>العب فين؟</h3>
+                        <div style="display:flex; gap:20px;">
+                            <button class="btn-primary" onclick="window.confirmSide('left')">◀️ شمال</button>
+                            <button class="btn-primary" onclick="window.confirmSide('right')">يمين ▶️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-sidebar">
+                    <div id="status" style="text-align:center; font-weight:bold; color:var(--primary-blue); margin-bottom:10px;">جاري التحميل...</div>
+                    <div id="gameTimer" class="match-timer">--:--</div>
+                    <div class="score-board">
+                        <div><div class="score-val" id="scoreMe">0</div><span id="nameMe">أنا</span></div>
+                        <div style="font-size:0.8rem; color:#888;">الهدف<br><b>101</b></div>
+                        <div><div class="score-val" id="scoreOpp">0</div><span id="nameOpp">الخصم</span></div>
+                    </div>
+                    <div id="gameLog" class="history-container" style="flex:1; overflow-y:auto; background:var(--bg-light); margin:10px 0; padding:10px; font-size:0.8rem; border-radius:8px;"></div>
+                    <div style="margin-top:auto; display:flex; flex-direction:column; gap:10px;">
+                        <button class="btn-primary" id="shareBtn" style="display:none;" onclick="window.openInviteModal()">
+                            <i class="fa-solid fa-share-nodes"></i> إعدادات الطاولة
+                        </button>
+                        <button class="btn-outline" onclick="window.exitGame()">
+                            <i class="fa-solid fa-rotate-right"></i> خروج
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="inviteModal" class="modal-overlay">
+        <div class="receipt-card">
+            <div class="receipt-header"><h3>☕ فاتورة حجز طاولة</h3><p>قهوة المعلمين</p></div>
+            <div class="receipt-body">
+                <div class="status-pulse"><span class="dot-pulse"></span><span>جاري انتظار الخصم...</span></div>
+                <div class="code-box"><label>كود الطاولة</label><div id="displayGameCode">-----</div></div>
+                <div class="link-box">
+                    <input type="text" id="shareLinkInput" readonly>
+                    <button onclick="copyGameLink()" class="btn-copy"><i class="fa-solid fa-copy"></i></button>
+                </div>
+            </div>
+            
+            <div class="receipt-actions">
+                <button onclick="window.toggleFriendsList()" class="btn-inapp">
+                    <i class="fa-solid fa-users"></i> دعوة صديق من القهوة
+                </button>
+                
+                <div id="friendsListContainer"></div>
+
+                <button onclick="shareToWhatsApp()" class="btn-whatsapp"><i class="fa-brands fa-whatsapp"></i> ابعت واتساب</button>
+                <button onclick="window.exitGame()" class="btn-cancel" style="color:#d32f2f; border-color:#d32f2f;"><i class="fa-solid fa-xmark"></i> إلغاء وحذف الطاولة</button>
+            </div>
+            <div class="receipt-footer"><i class="fa-solid fa-barcode"></i><p>نتمنى لكم سهرة ممتعة</p></div>
+        </div>
+    </div>
+
+    <audio id="sndMove" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+    <audio id="sndWin" src="https://images.chesscomfiles.com/chess-themes/sounds/_common/default/game-end.mp3"></audio>
+
+    <script type="module" src="game-domino.js"></script>
+</body>
+</html>

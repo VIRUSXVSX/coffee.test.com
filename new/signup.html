@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - عضوية جديدة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+</head>
+
+<body class="coffee-auth-page">
+    <nav class="navbar coffee-auth-topbar">
+        <a href="index.html" class="logo" style="text-decoration:none;">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="القهوة">
+            </div>
+            <span>القهوة</span>
+        </a>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <!-- <button type="button" class="coffee-auth-theme-btn" id="signupQuickThemeBtn" title="تبديل المظهر">
+                <i class="fa-solid fa-moon"></i>
+            </button> -->
+            <a href="login.html" class="btn-outline" style="padding:8px 18px; font-size:0.9rem;">
+                <i class="fa-solid fa-right-to-bracket"></i> دخول
+            </a>
+        </div>
+    </nav>
+
+    <main class="coffee-auth-stage">
+        <div class="coffee-auth-split-shell is-signup">
+            <!-- Brand & Live Profile Card Preview Side -->
+            <section class="coffee-auth-brand-panel">
+                <div>
+                    <div class="coffee-home-badge" style="margin-bottom:14px;">
+                        <span class="dot"></span>
+                        <span>احجز كرسيك في 3 خطوات سريعة ✨</span>
+                    </div>
+                    <h2>انضم لأروق شلة على الإنترنت</h2>
+                    <p style="margin-bottom:22px;">
+                        صمم بطاقتك الشخصية، اختار مشروب مزاجك، وابدأ القعدة مع ناس شبهك.
+                    </p>
+                </div>
+
+                <!-- Live Interactive Profile Preview Card -->
+                <div class="coffee-live-preview-card">
+                    <div class="lp-badge">معاينة بطاقتك في القهوة</div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                        <img id="previewAvatarImg" src="images/user.png" alt="Avatar"
+                            onerror="this.src='images/user.png'">
+                        <div style="min-width:0;">
+                            <strong id="previewFullName">المعلم الجديد</strong>
+                            <span id="previewUsername" dir="ltr">@new_ma3lem</span>
+                        </div>
+                    </div>
+                    <div class="lp-pills">
+                        <span id="previewRolePill"><i class="fa-solid fa-briefcase"></i> زبون جديد</span>
+                        <span id="previewDrinkPill">☕ قهوة تركي</span>
+                        <span id="previewLocPill" style="display:none;"></span>
+                    </div>
+                    <p id="previewBioText">أنا جديد في القهوة ☕</p>
+                </div>
+            </section>
+
+            <!-- Multi-Step Onboarding Wizard Side -->
+            <section class="coffee-auth-form-panel">
+                <div class="coffee-auth-form-head" style="margin-bottom:16px;">
+                    <h1>إنشاء عضوية جديدة</h1>
+                    <p id="stepSubtitleText">الخطوة 1 من 3 — بيانات حسابك الأساسية</p>
+                </div>
+
+                <!-- 3-Step Progress Indicator -->
+                <div class="coffee-stepper" aria-label="خطوات التسجيل">
+                    <div class="coffee-step-node active" data-step-indicator="1">
+                        <span class="s-num">1</span>
+                        <span class="s-lbl">الحساب</span>
+                    </div>
+                    <div class="coffee-step-line" data-step-line="1"></div>
+                    <div class="coffee-step-node" data-step-indicator="2">
+                        <span class="s-num">2</span>
+                        <span class="s-lbl">بطاقتك</span>
+                    </div>
+                    <div class="coffee-step-line" data-step-line="2"></div>
+                    <div class="coffee-step-node" data-step-indicator="3">
+                        <span class="s-num">3</span>
+                        <span class="s-lbl">مزاجك</span>
+                    </div>
+                </div>
+
+                <form id="signupForm" novalidate>
+                    <!-- ================= STEP 1: ACCOUNT CREDENTIALS ================= -->
+                    <div class="coffee-wizard-step active" data-wizard-step="1">
+                        <div class="coffee-field">
+                            <label for="fullName">الاسم بالكامل (اسم الشهرة في القهوة) *</label>
+                            <div class="coffee-input-icon-wrap">
+                                <i class="fa-regular fa-user field-icon"></i>
+                                <input type="text" id="fullName" class="form-input" placeholder="مثال: المعلم رضا"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="username">اسم المستخدم (@username)</label>
+                            <div class="coffee-input-icon-wrap">
+                                <i class="fa-solid fa-at field-icon"></i>
+                                <input type="text" id="username" class="form-input" placeholder="ma3lem_reda" dir="ltr"
+                                    style="text-align:left;">
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="email">البريد الإلكتروني *</label>
+                            <div class="coffee-input-icon-wrap">
+                                <i class="fa-regular fa-envelope field-icon"></i>
+                                <input type="email" id="email" class="form-input" placeholder="name@example.com"
+                                    dir="ltr" style="text-align:left;" required>
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="password">كلمة السر (6 حروف أو أكتر) *</label>
+                            <div class="coffee-input-icon-wrap">
+                                <i class="fa-solid fa-lock field-icon"></i>
+                                <input type="password" id="password" class="form-input" placeholder="اكتب كلمة سر قوية"
+                                    dir="ltr" style="text-align:left;" required minlength="6">
+                                <button type="button" class="coffee-eye-btn" id="toggleSignupPass"
+                                    aria-label="إظهار كلمة السر">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            <!-- Live Password Strength Bar -->
+                            <div class="coffee-pass-meter" id="passStrengthBar">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <small id="passStrengthLabel" style="font-size:0.75rem; color:var(--hn-text-muted);">اختار
+                                حروف وأرقام عشان تبقى أقوى</small>
+                        </div>
+
+                        <div class="coffee-wizard-nav">
+                            <span></span>
+                            <button type="button" class="btn-primary coffee-step-next-btn" data-next-step="2">
+                                التالي: بطاقتك الشخصية <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ================= STEP 2: PERSONAL PROFILE DETAILS ================= -->
+                    <div class="coffee-wizard-step" data-wizard-step="2">
+                        <div class="coffee-two-cols">
+                            <div class="coffee-field">
+                                <label for="educationLevel">مجالك / دراستك</label>
+                                <select id="educationLevel" class="form-input">
+                                    <option value="طالب جامعي">طالب جامعي 🎓</option>
+                                    <option value="مهندس / مبرمج">مهندس / مبرمج 💻</option>
+                                    <option value="دكتور / صيدلي">دكتور / صيدلي 🩺</option>
+                                    <option value="مصمم / فنان">مصمم / فنان 🎨</option>
+                                    <option value="أعمال حرة">أعمال حرة 🚀</option>
+                                    <option value="موظف رايق">موظف رايق 💼</option>
+                                    <option value="معلم كبير">معلم كبير ☕</option>
+                                </select>
+                            </div>
+
+                            <div class="coffee-field">
+                                <label for="birthYear">سنة الميلاد</label>
+                                <input type="number" id="birthYear" class="form-input" placeholder="2002" min="1950"
+                                    max="2015" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="location">البلد / المحافظة</label>
+                            <div class="coffee-input-icon-wrap">
+                                <i class="fa-solid fa-location-dot field-icon"></i>
+                                <input type="text" id="location" class="form-input"
+                                    placeholder="مثال: القاهرة، الإسكندرية، المنصورة...">
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="bio">نبذة قصيرة عنك (البايو)</label>
+                            <textarea id="bio" class="form-input" rows="3" maxlength="180"
+                                placeholder="بحب القهوة المظبوطة وقعدة الصحاب الرايقة ☕"></textarea>
+                        </div>
+
+                        <div class="coffee-wizard-nav">
+                            <button type="button" class="btn-outline coffee-step-prev-btn" data-prev-step="1">
+                                <i class="fa-solid fa-arrow-right"></i> السابق
+                            </button>
+                            <button type="button" class="btn-primary coffee-step-next-btn" data-next-step="3">
+                                التالي: مشروبك ومزاجك <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ================= STEP 3: DRINK, INTERESTS & AVATAR ================= -->
+                    <div class="coffee-wizard-step" data-wizard-step="3">
+                        <div class="coffee-field">
+                            <label>مشروب المزاج (هيظهر جنب اسمك في البروفايل)</label>
+                            <div class="coffee-drink-grid" id="signupDrinkChoices">
+                                <button type="button" class="coffee-choice-pill active" data-drink="coffee"
+                                    data-drink-label="☕ قهوة تركي">☕ قهوة تركي</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="tea"
+                                    data-drink-label="☕ شاي في الخمسينة">☕ شاي في الخمسينة</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="mint_tea"
+                                    data-drink-label="🌿 شاي بالنعناع">🌿 شاي بالنعناع</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="espresso"
+                                    data-drink-label="🧉 إسبريسو">🧉 إسبريسو</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="nescafe"
+                                    data-drink-label="🥤 نسكافيه">🥤 نسكافيه</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="sahlab"
+                                    data-drink-label="🥥 سحلب">🥥 سحلب</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="mango"
+                                    data-drink-label="🥭 مانجا">🥭 مانجا</button>
+                                <button type="button" class="coffee-choice-pill" data-drink="lemon"
+                                    data-drink-label="🍋 ليمون نعناع">🍋 ليمون نعناع</button>
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label>اهتماماتك في القعدة (اختار اللي يعجبك)</label>
+                            <div class="coffee-drink-grid" id="signupInterestsGrid">
+                                <button type="button" class="coffee-choice-pill active" data-interest="قهوة">قهوة
+                                    ☕</button>
+                                <button type="button" class="coffee-choice-pill" data-interest="كورة">كورة ⚽</button>
+                                <button type="button" class="coffee-choice-pill" data-interest="برمجة">تكنولوجيا
+                                    💻</button>
+                                <button type="button" class="coffee-choice-pill" data-interest="فضفضة">فضفضة 💭</button>
+                                <button type="button" class="coffee-choice-pill" data-interest="ألعاب">دومينو وشطرنج
+                                    🎲</button>
+                                <button type="button" class="coffee-choice-pill" data-interest="ضحك">ضحك وهزار
+                                    😂</button>
+                            </div>
+                        </div>
+
+                        <div class="coffee-field">
+                            <label for="customAvatarUrl">رابط صورتك الشخصية (اختياري)</label>
+                            <input type="url" id="customAvatarUrl" class="form-input"
+                                placeholder="https://... (أو سيبها وهنحط صورة القهوة الافتراضية)" dir="ltr"
+                                style="text-align:left;">
+                        </div>
+
+                        <div style="font-size:0.8rem; color:var(--hn-text-muted); margin-bottom:12px;">
+                            بتسجيلك أنت موافق على <strong>أصول القعدة</strong> والاحترام المتبادل بين كل الشلة ☕
+                        </div>
+
+                        <div class="coffee-wizard-nav">
+                            <button type="button" class="btn-outline coffee-step-prev-btn" data-prev-step="2">
+                                <i class="fa-solid fa-arrow-right"></i> السابق
+                            </button>
+                            <button type="submit" class="btn-primary" id="signupSubmitBtn" style="padding:11px 24px;">
+                                <i class="fa-solid fa-mug-hot"></i> احجز كرسيك وادخل القهوة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="signupMessage" class="coffee-auth-msg"></div>
+                </form>
+
+                <div class="coffee-auth-switch-foot">
+                    معاك عضوية أصلاً؟
+                    <a href="login.html">ادخل علطول ←</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module">
+        import { auth, onAuthStateChanged, signUp } from './auth-service.js';
+
+        // Auto-redirect if already logged in
+        let isSigningUpNow = false;
+        onAuthStateChanged(auth, (user) => {
+            if (user && !isSigningUpNow) {
+                window.location.replace('dashboard.html');
+            }
+        });
+
+        // Theme toggle (guarded in case button is commented out)
+        const themeBtn = document.getElementById('signupQuickThemeBtn');
+        if (themeBtn) {
+            function syncThemeIcon() {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                themeBtn.innerHTML = `<i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}"></i>`;
+            }
+            syncThemeIcon();
+            themeBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (window.setTheme) window.setTheme(isDark ? 'light' : 'dark');
+                syncThemeIcon();
+            });
+        }
+
+        // Password visibility & strength meter
+        const passInput = document.getElementById('password');
+        const eyeBtn = document.getElementById('toggleSignupPass');
+        const meterBars = document.querySelectorAll('#passStrengthBar span');
+        const meterLbl = document.getElementById('passStrengthLabel');
+
+        eyeBtn.addEventListener('click', () => {
+            const show = passInput.type === 'password';
+            passInput.type = show ? 'text' : 'password';
+            eyeBtn.innerHTML = `<i class="fa-regular ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        });
+
+        passInput.addEventListener('input', () => {
+            const v = passInput.value;
+            let score = 0;
+            if (v.length >= 6) score++;
+            if (v.length >= 9) score++;
+            if (/[A-Z]/.test(v) || /[0-9]/.test(v)) score++;
+            if (/[^A-Za-z0-9]/.test(v)) score++;
+
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#059669'];
+            const labels = [
+                'دي أضعف من شاي من غير سكر 😂',
+                'معقولة.. بس مش هتصد هاكر جعان 😅',
+                'قوية يا معلم 👍',
+                'متأمنة زي خزنة المعلم الكبير 🔒🔥'
+            ];
+
+            meterBars.forEach((b, idx) => {
+                b.style.background = idx < score ? colors[Math.max(0, score - 1)] : 'var(--hn-border-soft)';
+            });
+            meterLbl.textContent = v.length === 0 ? 'ماتعملهاش 123456 الله يكرمك 😂' : (labels[Math.max(0, score - 1)] || 'قصيرة أوي يا ريس');
+        });
+
+        // Live Preview Sync
+        const fullNameEl = document.getElementById('fullName');
+        const usernameEl = document.getElementById('username');
+        const eduEl = document.getElementById('educationLevel');
+        const locEl = document.getElementById('location');
+        const bioEl = document.getElementById('bio');
+        const avatarUrlEl = document.getElementById('customAvatarUrl');
+
+        let selectedDrink = 'coffee';
+        let userTouchedUsername = false;
+
+        usernameEl.addEventListener('input', () => {
+            userTouchedUsername = true;
+            document.getElementById('previewUsername').textContent = '@' + (usernameEl.value.trim() || 'ma3lem');
+        });
+
+        fullNameEl.addEventListener('input', () => {
+            const val = fullNameEl.value.trim();
+            document.getElementById('previewFullName').textContent = val || 'المعلم الجديد';
+            if (!userTouchedUsername) {
+                const auto = val.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_\u0600-\u06FF]/g, '');
+                usernameEl.value = auto;
+                document.getElementById('previewUsername').textContent = '@' + (auto || 'new_ma3lem');
+            }
+        });
+
+        eduEl.addEventListener('change', () => {
+            document.getElementById('previewRolePill').innerHTML = `<i class="fa-solid fa-briefcase"></i> ${eduEl.value}`;
+        });
+
+        locEl.addEventListener('input', () => {
+            const pill = document.getElementById('previewLocPill');
+            const v = locEl.value.trim();
+            if (v) {
+                pill.style.display = 'inline-flex';
+                pill.textContent = '📍 ' + v;
+            } else {
+                pill.style.display = 'none';
+            }
+        });
+
+        bioEl.addEventListener('input', () => {
+            document.getElementById('previewBioText').textContent = bioEl.value.trim() || 'أنا جديد في القهوة ☕';
+        });
+
+        avatarUrlEl.addEventListener('input', () => {
+            const u = avatarUrlEl.value.trim();
+            document.getElementById('previewAvatarImg').src = /^https?:\/\/.+/i.test(u) ? u : 'images/user.png';
+        });
+
+        // Drink choice pills
+        document.querySelectorAll('#signupDrinkChoices .coffee-choice-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#signupDrinkChoices .coffee-choice-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedDrink = btn.getAttribute('data-drink');
+                document.getElementById('previewDrinkPill').textContent = btn.getAttribute('data-drink-label');
+            });
+        });
+
+        // Interests multi-select
+        document.querySelectorAll('#signupInterestsGrid .coffee-choice-pill').forEach(btn => {
+            btn.addEventListener('click', () => btn.classList.toggle('active'));
+        });
+
+        // Stepper Navigation & Validation
+        const subtitles = {
+            1: 'الخطوة 1 من 3 — بيانات حسابك الأساسية',
+            2: 'الخطوة 2 من 3 — بطاقتك الشخصية في القهوة',
+            3: 'الخطوة 3 من 3 — اختار مشروبك واهتماماتك'
+        };
+        const msgDiv = document.getElementById('signupMessage');
+
+        function goToStep(stepNum) {
+            msgDiv.textContent = '';
+            msgDiv.className = 'coffee-auth-msg';
+
+            document.querySelectorAll('.coffee-wizard-step').forEach(s => {
+                s.classList.toggle('active', Number(s.getAttribute('data-wizard-step')) === stepNum);
+            });
+            document.querySelectorAll('[data-step-indicator]').forEach(ind => {
+                const n = Number(ind.getAttribute('data-step-indicator'));
+                ind.classList.toggle('active', n === stepNum);
+                ind.classList.toggle('done', n < stepNum);
+            });
+            document.querySelectorAll('[data-step-line]').forEach(line => {
+                const n = Number(line.getAttribute('data-step-line'));
+                line.classList.toggle('done', n < stepNum);
+            });
+            document.getElementById('stepSubtitleText').textContent = subtitles[stepNum];
+        }
+
+        function validateStep1() {
+            const name = fullNameEl.value.trim();
+            const email = document.getElementById('email').value.trim();
+            const pass = passInput.value;
+
+            if (name.length < 2) {
+                msgDiv.className = 'coffee-auth-msg is-err';
+                msgDiv.textContent = 'اكتب اسمك أو اسم الشهرة الأول يا معلم';
+                fullNameEl.focus();
+                return false;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                msgDiv.className = 'coffee-auth-msg is-err';
+                msgDiv.textContent = 'اكتب بريد إلكتروني مظبوط (مثال: name@example.com)';
+                document.getElementById('email').focus();
+                return false;
+            }
+            if (pass.length < 6) {
+                msgDiv.className = 'coffee-auth-msg is-err';
+                msgDiv.textContent = 'كلمة السر لازم تكون 6 حروف أو أرقام على الأقل';
+                passInput.focus();
+                return false;
+            }
+            return true;
+        }
+
+        document.querySelectorAll('.coffee-step-next-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const next = Number(btn.getAttribute('data-next-step'));
+                if (next === 2 && !validateStep1()) return;
+                goToStep(next);
+            });
+        });
+
+        document.querySelectorAll('.coffee-step-prev-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                goToStep(Number(btn.getAttribute('data-prev-step')));
+            });
+        });
+
+        // Final Submit
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateStep1()) {
+                goToStep(1);
+                return;
+            }
+
+            const submitBtn = document.getElementById('signupSubmitBtn');
+            const interests = Array.from(document.querySelectorAll('#signupInterestsGrid .coffee-choice-pill.active'))
+                .map(b => b.getAttribute('data-interest'));
+            const customImg = avatarUrlEl.value.trim();
+
+            const extraData = {
+                username: usernameEl.value.trim(),
+                educationLevel: eduEl.value,
+                birthYear: document.getElementById('birthYear').value.trim(),
+                location: locEl.value.trim(),
+                bio: bioEl.value.trim() || 'بحب القهوة وقعدة الصحاب الرايقة ☕',
+                signatureDrink: selectedDrink,
+                interests,
+                profileImage: /^https?:\/\/.+/i.test(customImg) ? customImg : 'images/user.png'
+            };
+
+            submitBtn.disabled = true;
+            isSigningUpNow = true;
+            msgDiv.className = 'coffee-auth-msg is-info';
+            msgDiv.innerHTML = '<i class="fa-solid fa-mug-hot fa-spin"></i> بنكتب اسمك في دفتر القهوة وبنسخنلك الشاي... 🫖😂';
+
+            const result = await signUp(
+                document.getElementById('email').value.trim(),
+                passInput.value,
+                fullNameEl.value.trim(),
+                extraData
+            );
+
+            if (result.success) {
+                msgDiv.className = 'coffee-auth-msg is-ok';
+                msgDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> مبروك الكرسي الجديد يا معلم! الحساب علينا النهارده 🎉☕';
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+            } else {
+                isSigningUpNow = false;
+                submitBtn.disabled = false;
+                let errorMsg = String(result.error || '');
+                if (errorMsg.includes('email-already-in-use')) errorMsg = 'الإيميل ده قاعد على القهوة أصلاً يا معلم 😂.. ادخل من تسجيل الدخول!';
+                else if (errorMsg.includes('weak-password')) errorMsg = 'الباسورد ضعيف أوي.. كبّره شوية يا كبير';
+                else if (errorMsg.includes('invalid-email')) errorMsg = 'الإيميل ده شكله مضروب.. راجعه تاني يا ريس';
+                msgDiv.className = 'coffee-auth-msg is-err';
+                msgDiv.textContent = errorMsg;
+            }
+        });
+    </script>
+</body>
+
+</html>

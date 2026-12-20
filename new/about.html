@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - حكايتنا ومين احنا؟</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <!-- <script src="modern-shell.js"></script> -->
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="profile-load.js"></script>
+    <script src="script.js"></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1"><img src="images/logo1.png" class="logoimg" alt="Logo"></div>
+            القهوة
+        </div>
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="about.html" class="active"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+        <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header"><span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span></div>
+                    <div class="notif-list-mini" id="notifListMini"></div>
+                    <a href="notifications.html" class="notif-footer-link">عرض كل الإشعارات <i
+                            class="fa-solid fa-arrow-left"></i></a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <!-- <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav> -->
+
+    <div class="container">
+        <div class="coffee-about-stack">
+            <!-- Hero Banner -->
+            <section class="coffee-home-hero" style="padding: clamp(2rem, 4vw, 3.4rem) 1.5rem;">
+                <div class="coffee-home-badge"><span class="dot"></span><span>حكاية أروق قهوة على الإنترنت ☕</span>
+                </div>
+                <h1>مين احنا.. وإيه أصل الحكاية؟</h1>
+                <p>
+                    في زمن بقت فيه السوشيال ميديا كلها زحمة وإعلانات وسباق تريندات، قررنا نبني مكان دافي يشبه قعدة
+                    العصاري مع أعز صحابك — من غير تكليف ولا دوشة.
+                </p>
+                <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                    <a href="dashboard.html" class="btn-primary" style="padding:10px 24px;"><i
+                            class="fa-solid fa-mug-hot"></i> ادخل الصالة</a>
+                    <a href="updates.html" class="btn-outline"
+                        style="padding:10px 24px; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.5);"><i
+                            class="fa-solid fa-bullhorn"></i> دفتر التحديثات</a>
+                </div>
+            </section>
+
+            <!-- Story Split Card -->
+            <section class="coffee-home-section">
+                <div class="coffee-story-split">
+                    <div>
+                        <h2 style="font-size:1.75rem; color:var(--hn-accent); margin-bottom:12px; font-weight:900;">
+                            فلسفة القهوة</h2>
+                        <p
+                            style="font-size:1.02rem; color:var(--hn-text-secondary); line-height:1.85; margin-bottom:14px;">
+                            "القهوة" مش مجرد سطور كود وألوان؛ دي فكرة اتولدت عشان تجمعنا تاني زي زمان. هنا الكلمة الطيبة
+                            ليها قيمة، الواجب بيترد بجد، والضحكة بتطلع من القلب.
+                        </p>
+                        <p style="font-size:1rem; color:var(--hn-text-muted); line-height:1.8;">
+                            سواء جاي تشارك فكرة، تلعب جولة دومينو أو شطرنج، تفضفض في بير الأسرار، أو تدردش مع شلتك —
+                            كرسيك محجوز ومشروبك على النار!
+                        </p>
+                    </div>
+                    <div style="text-align:center;">
+                        <img src="images/cof.jfif" alt="أصل القهوة"
+                            style="width:100%; max-width:410px; border-radius:20px; border:4px solid var(--hn-border-soft); box-shadow:var(--hn-shadow-md);">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Makers / صنايعية القهوة Section (Super Modern Cards) -->
+            <section class="coffee-home-section">
+                <div class="coffee-home-section-head">
+                    <h2>صنايعية القهوة (اللي بنوا المكان) ☕🛠️</h2>
+                    <p>الناس اللي سهرت على الفنجان وكتبت كل سطر كود عشان تطلعلك القعدة بالشكل ده</p>
+                </div>
+
+                <div class="coffee-makers-grid">
+                    <!-- 1. MMS -->
+                    <article class="coffee-maker-card">
+                        <!-- <article class="coffee-maker-card is-featured"> -->
+                        <div class="maker-cover-glow"></div>
+                        <span class="maker-role-badge"><i class="fa-solid fa-crown"></i> Founder &amp; Developer</span>
+                        <div class="maker-avatar-wrap">
+                            <img src="images/mms.jpg" alt="MMS" onerror="this.src='images/mms.jpg'">
+                            <span class="maker-verified" title="صنايعي معتمد"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h3>MMS</h3>
+                        <p class="maker-quote">المايسترو اللي كتب الكود وبنى الأساس القهوة بمزاج عالي.</p>
+                        <div class="maker-tags">
+                            <span>💻 Founder</span>
+                            <span>⚡ Full-Stack</span>
+                            <span>☕ مزاج عالي</span>
+                        </div>
+                    </article>
+
+                    <!-- 2. MO -->
+                    <article class="coffee-maker-card">
+                        <div class="maker-cover-glow"></div>
+                        <span class="maker-role-badge"><i class="fa-solid fa-palette"></i> Designer &amp;
+                            Co-Founder</span>
+                        <div class="maker-avatar-wrap">
+                            <img src="images/mo.jpg" alt="MO" onerror="this.src='images/user.png'">
+                            <span class="maker-verified" title="صنايعي معتمد"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h3>MO</h3>
+                        <p class="maker-quote">الفنان اللي ظبط الألوان والديكور، وصاحب الأفكار المجنونة.</p>
+                        <div class="maker-tags">
+                            <span>🎨 Designer</span>
+                            <span>✨ Co-Founder</span>
+                        </div>
+                    </article>
+                    <!-- 3. khaos -->
+                    <article class="coffee-maker-card">
+                        <div class="maker-cover-glow"></div>
+                        <span class="maker-role-badge"><i class="fa-solid fa-gears"></i> Chief Operating Officer</span>
+                        <div class="maker-avatar-wrap">
+                            <img src="images/khaos.jpg" alt="khaos" onerror="this.src='images/user.png'">
+                            <span class="maker-verified" title="صنايعي معتمد"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h3>khaos</h3>
+                        <p class="maker-quote">الراجل اللي بيشغل الدنيا وبيخلي كل حاجة تمشي زي الساعة.</p>
+                        <div class="maker-tags">
+                            <span>⚙️ Operations</span>
+                            <span>⏱️ زي الساعة</span>
+                        </div>
+                    </article>
+                    <!-- 4. Azrael -->
+                    <article class="coffee-maker-card">
+                        <div class="maker-cover-glow"></div>
+                        <span class="maker-role-badge"><i class="fa-solid fa-code"></i> Tester &amp; Programmer</span>
+                        <div class="maker-avatar-wrap">
+                            <img src="images/Azrael-.jpg" alt="Azrael" onerror="this.src='images/user.png'">
+                            <span class="maker-verified" title="صنايعي معتمد"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h3>Azrael</h3>
+                        <p class="maker-quote">المعلم اللي بيجرب القهوة، و يزبطها.</p>
+                        <div class="maker-tags">
+                            <span>🧪 Tester</span>
+                            <span>💻 Programmer</span>
+                        </div>
+                    </article>
+
+
+
+                    <!-- 5. Rabie -->
+                    <article class="coffee-maker-card">
+                        <div class="maker-cover-glow"></div>
+                        <span class="maker-role-badge"><i class="fa-solid fa-code"></i> Tester &amp; Programmer</span>
+                        <div class="maker-avatar-wrap">
+                            <img src="images/rabie.png" alt="Rabie" onerror="this.src='images/user.png'">
+                            <span class="maker-verified" title="صنايعي معتمد"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h3>Rabie</h3>
+                        <p class="maker-quote">المعلم اللي بيجرب القهوة، و يزبطها.</p>
+                        <div class="maker-tags">
+                            <span>🧪 Tester</span>
+                            <span>💻 Programmer</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ================= EXTRA DISABLED COOL SECTIONS (UNCOMMENT ANYTIME TO ENABLE!) =================
+            <section class="coffee-home-section">
+                <div class="coffee-home-section-head">
+                    <h2>أرقام القهوة الحية 📊</h2>
+                    <p>إحصائيات سريعة عن مجتمع القهوة</p>
+                </div>
+                <div class="coffee-bento-grid">
+                    <div class="coffee-bento-card" style="text-align:center; align-items:center;">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                        <h3>+1,000 فنجان</h3>
+                        <p>مشاريب وكلام حلو بيتشارك يومياً في الصالة</p>
+                    </div>
+                    <div class="coffee-bento-card" style="text-align:center; align-items:center;">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-gamepad"></i></div>
+                        <h3>3 ألعاب لايف</h3>
+                        <p>دومينو، شطرنج، وإكس أو مع شلتك أونلاين</p>
+                    </div>
+                    <div class="coffee-bento-card" style="text-align:center; align-items:center;">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-heart"></i></div>
+                        <h3>0 إعلانات</h3>
+                        <p>تجربة رايقة ونظيفة 100% من غير إزعاج</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="coffee-home-section" style="text-align:center;">
+                <h2 style="color:var(--hn-accent); margin-bottom:10px;">عندك فكرة تطور بيها القهوة؟ 💡</h2>
+                <p style="color:var(--hn-text-muted); max-width:560px; margin:0 auto 18px;">
+                    إحنا بنبني القهوة سوا! ابعتلنا اقتراحك في الصالة أو في المحادثات وهنسمعلك علطول.
+                </p>
+                <a href="dashboard.html" class="btn-primary" style="padding:10px 26px;">شارك فكرتك في الصالة ☕</a>
+            </section>
+            -->
+
+            <!-- Coffee Ranks Ladder -->
+            <section class="coffee-home-section">
+                <div class="coffee-home-section-head">
+                    <h2>ألقاب ورتب المعلمين في القهوة 🏆</h2>
+                    <p>كل ما تشارك وتعمل واجب مع الشلة، مكانتك في القهوة بتعلى</p>
+                </div>
+                <div class="coffee-bento-grid">
+                    <div class="coffee-bento-card">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-mug-saucer"></i></div>
+                        <h3>1. زبون جديد</h3>
+                        <p>لسه داخل القهوة جديد، اختر مشروب مزاجك وعرّف الشلة عليك.</p>
+                    </div>
+                    <div class="coffee-bento-card">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                        <h3>2. زبون دايم</h3>
+                        <p>كرسيك معروف ومشروبك بينزل من غير ما تطلب.. بتشارك وتتفاعل باستمرار.</p>
+                    </div>
+                    <div class="coffee-bento-card">
+                        <div class="coffee-bento-icon"><i class="fa-solid fa-crown"></i></div>
+                        <h3>3. معلم القهوة</h3>
+                        <p>من أعمدة المكان! مشاريبك تريند في الصالة وكل الشلة بتعملك واجب.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive FAQ Accordion -->
+            <section class="coffee-home-section">
+                <div class="coffee-home-section-head">
+                    <h2>أسئلة الزباين الشائعة ❓</h2>
+                    <p>إجابات سريعة على أكتر حاجات ممكن تخطر في بالك</p>
+                </div>
+                <div class="coffee-faq-list" id="coffeeFaqList">
+                    <div class="coffee-faq-item open">
+                        <button type="button" class="coffee-faq-q">
+                            <span>هل القهوة مجانية بالكامل ومن غير إعلانات؟</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="coffee-faq-a">أيوه طبعاً! القهوة مجانية 100% ومفيش أي إعلانات مزعجة تقطع قعدتك.
+                        </div>
+                    </div>
+                    <div class="coffee-faq-item">
+                        <button type="button" class="coffee-faq-q">
+                            <span>إزاي أشارك مشروب مع صحابي بره الموقع؟</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="coffee-faq-a">اضغط على الثلاث نقاط (⋯) فوق أي مشروب واختار "مشاركة المشروب"،
+                            وهيتنسخلك رابط مباشر لصفحة المشروب (post.html) يقدر أي حد يفتحه ويشوفه حتى لو مش مسجّل!
+                        </div>
+                    </div>
+                    <div class="coffee-faq-item">
+                        <button type="button" class="coffee-faq-q">
+                            <span>هل بياناتي وإعدادات الخصوصية محفوظة في حسابي؟</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="coffee-faq-a">أكيد! تقدر تتحكم في المظهر والخصوصية والإشعارات من صفحة الإعدادات، وكل
+                            تعديل بيتحفظ لحظياً في قاعدة البيانات.</div>
+                    </div>
+                    <div class="coffee-faq-item">
+                        <button type="button" class="coffee-faq-q">
+                            <span>إيه الألعاب الموجودة في القهوة؟</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="coffee-faq-a">تقدر تلعب دومينو القهوة، شطرنج، وإكس أو (XO) أونلاين مع أصحابك مباشرة
+                            من صالة الألعاب!</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('#coffeeFaqList .coffee-faq-q').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                btn.parentElement.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - الصالة</title>
+    <script src="https://js.puter.com/v2/"></script>
+    
+    <script type="module" src="profile-load.js"></script>
+    <script type="module" src="dashboard.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="notifications.js"></script>
+    <script type="module" src="greetings.js"></script>
+    
+    <script src="theme.js"></script>
+    <script src="layout.js"></script> 
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="custom.css"> <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+</head>
+<body>
+
+    <nav class="app-sidebar desktop-only">
+        <div class="app-sidebar-header">
+            <div class="logo logo-text" style="font-size: 1.2rem;">
+                <img src="images/logo1.png" style="width: 60px;" alt="Logo">
+                القهوة
+            </div>
+            <button class="sidebar-toggle-btn" id="appSidebarToggle">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+        
+        <div class="app-sidebar-nav">
+            <a href="index.html" class="app-sidebar-link"><i class="fa-solid fa-house"></i> <span>الرئيسية</span></a>
+            <a href="dashboard.html" class="app-sidebar-link active"><i class="fa-solid fa-mug-hot"></i> <span>الصالة</span></a>
+            <a href="search.html" class="app-sidebar-link"><i class="fa-solid fa-magnifying-glass"></i> <span>الاستعلامات</span></a>
+            <a href="games.html" class="app-sidebar-link"><i class="fa-solid fa-gamepad"></i> <span>الألعاب</span></a>
+            <a href="profile.html" class="app-sidebar-link"><i class="fa-solid fa-user"></i> <span>حسابي</span></a>
+            <a href="settings.html" class="app-sidebar-link"><i class="fa-solid fa-gear"></i> <span>الإعدادات</span></a>
+        </div>
+        <div class="app-sidebar-footer" id="sidebarAuth"></div>
+    </nav>
+
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+        
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html" ><i class="fa-solid fa-user"></i> حسابي</a></li>
+        </ul>
+
+       <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+        <a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+    </nav>
+
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <h3>قائمة القهوة</h3>
+            <button id="closeMobileSidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="mobile-sidebar-links">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="friends.html"><i class="fa-solid fa-user-group"></i> شلة الصحاب</a></li>
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html" ><i class="fa-solid fa-user"></i> حسابي</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+    </aside>
+
+    <div class="container">
+        
+        <div style="background: var(--banner); padding: 2rem; border-radius: var(--radius); margin-bottom: 2rem; text-align: center; border: 1px solid var(--border-color);">
+            <h2 id="welcomeText" style="color: var(--primary-text); font-size: 1.8rem; margin-bottom: 0.5rem;">يا هلا بيك يا معلم</h2>
+            <p style="color: var(--text-dark);">المكان مكانك.. اطلب واتمنى</p>
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <aside class="filters-sidebar">
+
+                <!-- <div class="layout-settings-card desktop-only">
+                    <h3 style="font-size: 1rem; color: var(--primary-blue); margin-bottom: 5px;"><i class="fa-solid fa-border-all"></i> شكل الواجهة</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-grey);">غير شكل القوائم حسب مزاجك</p>
+                    
+                    <div class="layout-btn-group">
+                        <button id="btn-layout-nav-only" class="btn-outline" onclick="setLayoutMode('nav-only')">
+                            <i class="fa-solid fa-minus"></i> علوي
+                        </button>
+                        <button id="btn-layout-sidebar-only" class="btn-outline" onclick="setLayoutMode('sidebar-only')">
+                            <i class="fa-solid fa-grip-lines-vertical"></i> جانبي
+                        </button>
+                        <button id="btn-layout-both" class="btn-outline" onclick="setLayoutMode('both')">
+                            <i class="fa-solid fa-table-columns"></i> الاتنين
+                        </button>
+                    </div>
+                </div> -->
+                <div class="modern-search-wrapper">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="userSearchInput" placeholder="بتدور على مين يا زميلي؟" autocomplete="off">
+                        <div class="search-loader" id="searchLoader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+                    </div>
+                    <div id="searchResultsDropdown" class="search-results-list"></div>
+                </div>
+
+                <hr style="border-color: var(--border-color); opacity: 0.3; margin: 15px 0;">
+
+                <div class="filter-group">
+                    <h3><i class="fa-solid fa-bars"></i> قائمة المشاريب</h3>
+                    <br>
+                    <ul style="list-style: none;">
+                        <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--primary-blue); background: rgba(111, 78, 55, 0.1); font-weight: bold; margin-bottom: 5px;" onclick="window.location.href='dashboard.html'">
+                            <i class="fa-solid fa-fire"></i> الكل (التريند)
+                        </li>
+                        <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='friends.html'">
+                            <i class="fa-solid fa-user-group"></i> شلة الصحاب
+                        </li>
+                        <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='chat.html'">
+                            <i class="fa-solid fa-comment"></i> المحادثات
+                        </li>
+                        <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='notifications.html'">
+                       <i class="fa-solid fa-bell"></i> الإشعارات
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="results-area">
+                
+                <div class="search-input-header">
+                    <img id="userAvatarSmall" src="images/user.png" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color);">
+                     <textarea style="" id="postInput" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
+                    <button id="publishBtn" class="btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i> انشر
+                    </button>
+                </div>
+
+                <div id="postsFeed">
+                    <div style="text-align: center; padding: 4rem; color: var(--text-grey);">
+                        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                        <p style="margin-top: 15px;">بنسخن الرملة...</p>
+                    </div>
+                </div>
+
+            </main> 
+            <br>
+        </div>
+    </div>
+
+    <div class="ai-chat-widget" id="aiChatWidget">
+        <div class="ai-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="ai-avatar">
+                    <i class="fa-solid fa-mug-hot"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0; color: white;">القهوجي الذكي</h4>
+                    <span style="font-size: 0.7rem; color: #eee; opacity: 0.8;">مدعوم من Puter.js</span>
+                </div>
+            </div>
+            <button id="closeAiBtn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="ai-messages" id="aiMessagesArea">
+            <div class="ai-msg-row received">
+                <div class="ai-msg-bubble">
+                    أحلى مسا عليك يا كبير! ☕<br>
+                    أنا القهوجي بتاع القهوة اطلب واتمنى يا باشا.
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-input-area">
+            <input type="text" id="aiInput" placeholder="اكتب للقهوجي..." autocomplete="off">
+            <button id="sendAiBtn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <button id="scrollToTopBtn" title="Go to top"><i class="fa-solid fa-up-long"></i></button>
+
+    <script>
+        // Scroll to Top Logic
+        let mybutton = document.getElementById("scrollToTopBtn");
+        window.onscroll = function() {scrollFunction()};
+        function scrollFunction() {
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                mybutton.style.display = "block";
+            } else {
+                mybutton.style.display = "none";
+            }
+        }
+        mybutton.onclick = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+    </script>
+</body>
+</html>

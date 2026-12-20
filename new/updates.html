@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القهوة - سجل التحديثات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
+    <script src="modern-shell.js"></script>
+    <script src="theme.js"></script>
+    <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+        <script type="module" src="profile-load.js"></script>
+    <!-- DISABLED UNNEEDED SCRIPT ON CHANGELOG PAGE: <script type="module" src="settings-account.js"></script> -->
+    <script src="script.js"></script>
+                <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
+          <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
+    <script type="module" src="notifications.js"></script>
+    
+    <style>
+        /* --- تخصيص صفحة التحديثات --- */
+        .update-header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .update-header h1 {
+            color: var(--primary-blue);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .version-badge-main {
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Timeline Container */
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        /* الخط الطولي للجدول الزمني */
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: var(--border-color);
+            top: 0;
+            bottom: 0;
+            right: 30px; /* محاذاة لليمين عشان RTL */
+            margin-left: -2px;
+            border-radius: 10px;
+        }
+
+        .update-item {
+            padding: 10px 40px;
+            position: relative;
+            background: inherit;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        /* النقطة الموجودة على الخط */
+        .update-item::after {
+            content: '\f0f4'; /* أيقونة فنجان قهوة */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            left: auto;
+            right: 12px;
+            background: var(--bg-card);
+            border: 3px solid var(--primary-blue);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+        }
+
+        .update-content {
+            padding: 20px;
+            background: var(--bg-card);
+            position: relative;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-right: 20px;
+            transition: 0.3s;
+        }
+
+        .update-content:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-blue);
+        }
+
+        .update-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .version-tag {
+            display: inline-block;
+            background: var(--primary-blue);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .update-date {
+            font-size: 0.85rem;
+            color: var(--text-grey);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .feature-list {
+            margin-top: 15px;
+            padding-right: 20px;
+        }
+
+        .feature-list li {
+            margin-bottom: 8px;
+            position: relative;
+            list-style: none;
+            color: var(--text-dark);
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            right: -20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        /* الموبايل */
+        @media (max-width: 600px) {
+            .timeline::after { right: 15px; }
+            .update-item { padding: 10px 20px; }
+            .update-item::after { right: -5px; width: 35px; height: 35px; }
+            .update-content { margin-right: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+        <div class="menu-toggle"><i class="fa-solid fa-bars"></i></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="update.html" class="active"><i class="fa-solid fa-rocket"></i> التحديثات</a></li>
+        </ul>
+        <div class="nav-right" id="navAuth"></div>
+    </nav> -->
+         <nav class="navbar">
+        <div class="logo">
+            <div class="logo1">
+                <img src="images/logo1.png" class="logoimg" alt="Logo">
+            </div>
+            القهوة
+        </div>
+        
+        <ul class="nav-links desktop-only">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html" ><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <!-- <li><a href="fadfada.html"><i class="fa-solid fa-user-secret"></i> بير الأسرار</a></li> -->
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+            <!-- <li><a href="tv.html"><i class="ri-tv-line"></i> السينما</a></li> -->
+        </ul>
+
+       <div class="nav-actions-formal">
+            <div class="notification-wrapper">
+                <button class="action-icon-btn" id="notifToggleBtn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
+                    </div>
+                    <div class="notif-list-mini" id="notifListMini">
+                        <div style="padding: 20px; text-align: center; color: var(--text-grey);">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <a href="notifications.html" class="notif-footer-link">
+                        عرض كل الإشعارات <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-bar">
+                <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+        <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
+        <!-- <a href="fadfada.html"><i class="fa-solid fa-user-secret"></i><span>فضفضة</span></a> -->
+        <a href="search.html" ><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
+
+                <a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+
+    </nav>
+
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <h3>قائمة القهوة</h3>
+            <button id="closeMobileSidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul class="mobile-sidebar-links">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="dashboard.html" ><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
+            <li><a href="search.html"><i class="fa-solid fa-magnifying-glass"></i> الاستعلامات</a></li>
+            <li><a href="friends.html"><i class="fa-solid fa-user-group"></i> شلة الصحاب</a></li>
+            <!-- <li><a href="fadfada.html"><i class="fa-solid fa-user-secret"></i> بير الأسرار</a></li> -->
+            <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
+            <!-- <li><a href="tv.html"><i class="ri-tv-line"></i> السينما</a></li> -->
+            <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> عن القهوة</a></li>
+        </ul>
+    </aside>
+    <div class="container">
+        <div class="update-header">
+            <span class="version-badge-main">الإصدار الحالي v3.0.0</span>
+            <h1>دفتر التحديثات 📝</h1>
+            <p>بنطور في القهوة عشان راحتك.. شوف إيه الجديد اللي نزلناه.</p>
+        </div>
+
+        <div class="timeline">
+
+            <div class="update-item">
+                <div class="update-content">
+                    <span class="version-tag">v3.0.0 - الواجهة العصرية ومنظومة المشاريب المتكاملة</span>
+                    <span class="update-date">نُشر في: ديسمبر 2026</span>
+                    <h2>تطوير شامل لكل ركن في القهوة ☕✨</h2>
+                    <p>واجهة جديدة بالكامل سريعة ومتجاوبة للديسكتوب والموبايل مع الحفاظ على روح وألوان القهوة الأصيلة.</p>
+                    <ul class="feature-list">
+                        <li>شريط جانبي ذكي قابل للطي (⌘B) وبحث فوري بلوحة الأوامر (⌘K).</li>
+                        <li>نظام مشاريب جديد: نافذة كتابة كاملة، استطلاعات رأي حية (Polls)، إرفاق صور، وقائمة الخيارات (⋯) لكل مشروب.</li>
+                        <li>نافذة تعليقات (تلقيح) كبيرة ومتجاوبة مع صفحة مستقلة لمعاينة ومشاركة أي مشروب (post.html).</li>
+                        <li>تجربة تسجيل عضوية جديدة من 3 خطوات تفاعلية مع معاينة حية لبطاقتك الشخصية.</li>
+                        <li>صفحة إعدادات وخصوصية جديدة كلياً متزامنة تلقائياً مع قاعدة البيانات ومراقب لحظي لاتصال الإنترنت.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="update-item">
+                <div class="update-content">
+                    <span class="version-tag">v1.2.0 - تحديث القهوجي الذكي</span>
+                    <span class="update-date">نُشر في: 12 مارس 2026</span>
+                    <img src="images/ai-update.jpg" alt="AI Update" class="update-img">
+                    <h2>الذكاء الاصطناعي وصل القهوة! 🤖</h2>
+                    <p>دلوقتي تقدر تدردش مع "القهوجي الذكي" اللي هيساعدك في كل حاجة في الموقع بلهجة مصرية مية مية.</p>
+                    <ul class="feature-list">
+                        <li>إضافة نظام "القهوجي الذكي" المدعوم بـ Puter.js.</li>
+                        <li>تحسين سرعة البحث في "الاستعلامات" لتكون لحظية.</li>
+                        <li>إصلاح مشكلات عرض الصور في الملفات الشخصية.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="update-item">
+                <div class="update-content">
+                    <span class="version-tag">v1.1.0 - وضع السهرة</span>
+                    <span class="update-date">نُشر في: 20 فبراير 2026</span>
+                    <img src="images/dark-mode.jpg" alt="Dark Mode" class="update-img">
+                    <h2>السهرة أحلى مع الـ Dark Mode 🌙</h2>
+                    <p>نزلنا وضع السهرة (Dark Mode) عشان تريح عينك وانت قاعد على القهوة بالليل.</p>
+                    <ul class="feature-list">
+                        <li>إضافة خيار تبديل السيم (فاتح/غامق) من الإعدادات.</li>
+                        <li>تحسين استجابة الموقع على الموبايل.</li>
+                        <li>إضافة نظام التفاعل الجديد (تسلم إيدك، هبد، هموت من الضحك).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="update-item">
+                <div class="update-content">
+                    <span class="version-tag">v1.0.0 - الافتتاح الكبير</span>
+                    <span class="update-date">نُشر في: 10 يناير 2026</span>
+                    <img src="images/launch.jpg" alt="Launch" class="update-img">
+                    <h2>رسمياً.. القهوة فتحت أبوابها! 🎉</h2>
+                    <p>أول نسخة رسمية من موقع القهوة، تقدر دلوقتي تسجل حساب وتنزل مشاريبك (بوستاتك) وتتعرف على الشلة.</p>
+                    <ul class="feature-list">
+                        <li>إطلاق نظام الحسابات (Login/Signup).</li>
+                        <li>تفعيل الصالة (Dashboard) لنشر المشاريب.</li>
+                        <li>نظام الإشعارات اللحظية.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="profile-load.js"></script>
+    <script>
+        // كود بسيط لتفعيل المنيو في الموبايل
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>
