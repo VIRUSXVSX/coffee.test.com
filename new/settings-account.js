@@ -52,7 +52,7 @@
 
 // function updateUI() {
 //   const data = userData || {};
-  
+
 //   if(document.getElementById('sidebarName')) 
 //     document.getElementById('sidebarName').textContent = data.fullName || 'الزبون';
 
@@ -158,7 +158,7 @@
 //     const imgModal = document.getElementById('imageModal');
 //     const delModal = document.getElementById('deleteModal');
 //     const pwdModal = document.getElementById('passwordModal');
-    
+
 //     if (e.target == imgModal) window.closeImageModal();
 //     if (e.target == delModal) delModal.style.display = 'none';
 //     if (e.target == pwdModal) pwdModal.style.display = 'none';
@@ -210,7 +210,7 @@
 // window.renderCollection = function() {
 //   const grid = document.getElementById('collectionGrid');
 //   const emptyMsg = document.getElementById('emptyCollectionMsg');
-  
+
 //   // بنجيب الصور من بيانات اليوزر، لو مفيش بنخليها مصفوفة فاضية
 //   const savedImages = userData?.customImages || [];
 
@@ -220,7 +220,7 @@
 //   } else {
 //     grid.style.display = 'grid'; 
 //     emptyMsg.style.display = 'none';
-    
+
 //     grid.innerHTML = savedImages.map(imgSrc => `
 //       <div class="image-option ${selectedImage === imgSrc ? 'selected' : ''}" 
 //            onclick="window.handleImageSelect(this, '${imgSrc}')">
@@ -255,16 +255,16 @@
 // window.openPinterestSearch = function() {
 //   const searchInput = document.getElementById('pinterestSearchInput');
 //   const searchTerm = searchInput.value.trim();
-  
+
 //   if (!searchTerm) {
 //     alert('اكتب حاجة عشان نبحث عنها! ☕');
 //     searchInput.focus();
 //     return;
 //   }
-  
+
 //   const pinterestUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(searchTerm)}`;
 //   window.open(pinterestUrl, '_blank');
-  
+
 //   // Show helpful message after 2 seconds
 //   setTimeout(() => {
 //     alert('💡 ازاي تاخد اللينك:\n\n1. دوس على الصورة عشان تكبر\n2. كليك يمين على الصورة\n3. اختار "Copy Image Address"\n4. الصق اللينك في خانة "لينك جوجل درايف"');
@@ -284,15 +284,15 @@
 // window.handleCustomUrlInput = function(url) {
 //   const preview = document.getElementById('customImagePreview');
 //   const errorMsg = document.getElementById('imgPreviewError');
-  
+
 //   if (!url) {
 //     preview.style.display = 'none';
 //     errorMsg.style.display = 'none';
 //     return;
 //   }
-  
+
 //   let finalUrl = url;
-  
+
 //   // Handle Pinterest URLs
 //   if (url.includes('pinterest.com') || url.includes('pin.it')) {
 //     if (url.includes('i.pinimg.com')) {
@@ -307,7 +307,7 @@
 //       return;
 //     }
 //   }
-  
+
 //   // Handle Google Drive URLs
 //   if (url.includes('drive.google.com')) {
 //     let fileId = null;
@@ -315,16 +315,16 @@
 //     const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
 //     if (idMatch && idMatch[1]) fileId = idMatch[1];
 //     else if (queryMatch && queryMatch[1]) fileId = queryMatch[1];
-    
+
 //     if (fileId) finalUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
 //   }
-  
+
 //   selectedImage = finalUrl;
 //   preview.style.display = 'inline-block';
 //   preview.style.border = '2px solid var(--border-color)';
 //   errorMsg.style.display = 'none';
 //   preview.src = finalUrl;
-  
+
 //   preview.onerror = () => {
 //     preview.style.border = '2px solid red';
 //     errorMsg.style.display = 'block';
@@ -344,7 +344,7 @@
 //   const btn = document.getElementById('confirmImageSelect');
 //   const errorMsgGoogle = document.getElementById('imgPreviewError');
 //   const originalText = btn.innerHTML;
-  
+
 //   if (isCustomLinkMode && errorMsgGoogle.style.display === 'block') {
 //     alert('الصورة مش شغالة! اتأكد من اللينك الأول.');
 //     return;
@@ -380,12 +380,12 @@
 //     userData.profileImage = imageToSave;
 //     // تحديث المصفوفة محلياً عشان تظهر لو فتح التاب تاني
 //     if (payload.customImages) userData.customImages = payload.customImages; 
-    
+
 //     updateUI(); 
-    
+
 //     const navImg = document.querySelector('.user-avatar img');
 //     if(navImg) navImg.src = imageToSave;
-    
+
 //     window.closeImageModal();
 //   } else {
 //     alert('حصل مشكلة: ' + result.error);
@@ -401,10 +401,10 @@
 // async function savePersonalInfo() {
 //   const btn = document.querySelector('#personalInfoForm button');
 //   const originalText = btn.innerHTML;
-  
+
 //   btn.innerHTML = 'بيحفظ...';
 //   btn.disabled = true;
-  
+
 //   const firstName = document.getElementById('firstName').value.trim();
 //   const lastName = document.getElementById('lastName').value.trim();
 //   const bio = document.getElementById('userBio').value.trim(); 
@@ -440,7 +440,7 @@
 //   const newPass = document.getElementById('newPassword').value;
 //   const msgDiv = document.getElementById('passwordMsg');
 //   const btn = document.querySelector('#changePasswordForm button[type="submit"]');
-  
+
 //   if (newPass.length < 6) {
 //     msgDiv.style.color = 'red';
 //     msgDiv.textContent = 'الباسورد قصير أوي يا كابتن (على الأقل 6 حروف)';
@@ -477,7 +477,7 @@
 //   const confirmBtn = document.getElementById('confirmDelete');
 //   const cancelBtn = document.getElementById('cancelDelete');
 //   const closeBtn = modal.querySelector('.close');
-  
+
 //   if(!modal) return;
 
 //   modal.style.display = 'flex';
@@ -543,6 +543,20 @@ import {
 
 // الصور الافتراضية
 const profileImages = [
+  "images/profile/coffee/1.jpg",
+  "images/profile/coffee/2.jpg",
+  "images/profile/coffee/3.jpg",
+  "images/profile/coffee/4.jpg",
+  "images/profile/coffee/5.jpg",
+  "images/profile/coffee/6.jpg",
+  "images/profile/coffee/7.jpg",
+  "images/profile/coffee/8.jpg",
+  "images/profile/coffee/9.jpg",
+  "images/profile/coffee/10.jpg",
+  "images/profile/coffee/11.jpg",
+  "images/profile/coffee/12.jpg",
+
+
   "images/profile/1.jpg", "images/profile/2.jpg", "images/profile/3.jpg",
   "images/profile/4.jpg", "images/profile/5.jpg", "images/profile/6.jpg",
   "images/profile/7.jpg", "images/profile/8.jpg", "images/profile/9.jpg",
@@ -553,6 +567,7 @@ const profileImages = [
   "images/profile/22.jpg", "images/profile/23.jpg", "images/profile/24.jpg",
   "images/profile/25.jpg", "images/profile/26.png", "images/profile/27.jpg",
   "images/profile/28.jpg", "images/profile/29.jpg"
+
 ];
 
 let currentUser = null;
@@ -586,15 +601,15 @@ async function loadUserData() {
 
 function updateUI() {
   const data = userData || {};
-  
-  if(document.getElementById('sidebarName')) 
+
+  if (document.getElementById('sidebarName'))
     document.getElementById('sidebarName').textContent = data.fullName || 'الزبون';
 
-  if(document.getElementById('sidebarEducation')) 
+  if (document.getElementById('sidebarEducation'))
     document.getElementById('sidebarEducation').textContent = data.educationLevel || 'زبون جديد';
 
   const currentImg = data.profileImage || 'images/user.png';
-  if(document.getElementById('sidebarImage')) 
+  if (document.getElementById('sidebarImage'))
     document.getElementById('sidebarImage').src = currentImg;
 
   const fullName = data.fullName || '';
@@ -604,17 +619,17 @@ function updateUI() {
 
   const firstNameInput = document.getElementById('firstName');
   const lastNameInput = document.getElementById('lastName');
-  const bioInput = document.getElementById('userBio'); 
+  const bioInput = document.getElementById('userBio');
   const emailInput = document.getElementById('email');
   const eduInput = document.getElementById('educationLevel');
   const drinkInput = document.getElementById('signatureDrink');
 
-  if(firstNameInput) firstNameInput.value = firstName;
-  if(lastNameInput) lastNameInput.value = lastName;
-  if(bioInput) bioInput.value = data.bio || 'أنا جديد في القهوة';
-  if(emailInput) emailInput.value = currentUser.email || data.email || '';
-  if(eduInput) eduInput.value = data.educationLevel || 'طالب';
-  if(drinkInput) drinkInput.value = data.signatureDrink || '';
+  if (firstNameInput) firstNameInput.value = firstName;
+  if (lastNameInput) lastNameInput.value = lastName;
+  if (bioInput) bioInput.value = data.bio || 'أنا جديد في القهوة';
+  if (emailInput) emailInput.value = currentUser.email || data.email || '';
+  if (eduInput) eduInput.value = data.educationLevel || 'طالب';
+  if (drinkInput) drinkInput.value = data.signatureDrink || '';
 }
 
 function setupEventListeners() {
@@ -629,13 +644,13 @@ function setupEventListeners() {
   const triggerImgBtn = document.getElementById('triggerImageModal');
   if (triggerImgBtn) {
     triggerImgBtn.addEventListener('click', (e) => {
-      e.preventDefault(); 
+      e.preventDefault();
       window.openImageModal();
     });
   }
 
   const confirmImgBtn = document.getElementById('confirmImageSelect');
-  if(confirmImgBtn) confirmImgBtn.addEventListener('click', saveNewProfileImage);
+  if (confirmImgBtn) confirmImgBtn.addEventListener('click', saveNewProfileImage);
 
   const customUrlInput = document.getElementById('customImageUrl');
   if (customUrlInput) {
@@ -645,7 +660,7 @@ function setupEventListeners() {
   }
 
   // زرار الـ Enter للبحث في بنترست
-  document.getElementById('pinterestSearchInput')?.addEventListener('keydown', function(e) {
+  document.getElementById('pinterestSearchInput')?.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
       window.openPinterestSearch();
@@ -653,7 +668,7 @@ function setupEventListeners() {
   });
 
   // زرار الـ Enter للبحث الحر
-  document.getElementById('freeSearchInput')?.addEventListener('keydown', function(e) {
+  document.getElementById('freeSearchInput')?.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
       window.filterFreeImages();
@@ -692,7 +707,7 @@ function setupEventListeners() {
     const imgModal = document.getElementById('imageModal');
     const delModal = document.getElementById('deleteModal');
     const pwdModal = document.getElementById('passwordModal');
-    
+
     if (e.target == imgModal) window.closeImageModal();
     if (e.target == delModal) delModal.style.display = 'none';
     if (e.target == pwdModal) pwdModal.style.display = 'none';
@@ -702,12 +717,12 @@ function setupEventListeners() {
 // =========================================
 // Image Modal Logic
 // =========================================
-window.openImageModal = function() {
+window.openImageModal = function () {
   const modal = document.getElementById('imageModal');
   const grid = document.getElementById('imageGrid');
-  if(!modal || !grid) return;
+  if (!modal || !grid) return;
 
-  window.switchImageTab('default'); 
+  window.switchImageTab('default');
 
   const currentImage = userData?.profileImage || 'images/user.png';
   selectedImage = currentImage;
@@ -723,14 +738,14 @@ window.openImageModal = function() {
   modal.style.display = 'flex';
 };
 
-window.switchImageTab = function(tabName) {
+window.switchImageTab = function (tabName) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
   event?.currentTarget?.classList.add('active');
   document.getElementById(`tab-${tabName}`).style.display = 'block';
 
   if (tabName === 'link') {
-    isCustomLinkMode = true; 
+    isCustomLinkMode = true;
   } else {
     isCustomLinkMode = false;
   }
@@ -741,10 +756,10 @@ window.switchImageTab = function(tabName) {
   }
 };
 
-window.renderCollection = function() {
+window.renderCollection = function () {
   const grid = document.getElementById('collectionGrid');
   const emptyMsg = document.getElementById('emptyCollectionMsg');
-  
+
   // بنجيب الصور من بيانات اليوزر، لو مفيش بنخليها مصفوفة فاضية
   const savedImages = userData?.customImages || [];
 
@@ -752,9 +767,9 @@ window.renderCollection = function() {
     grid.style.display = 'none';
     emptyMsg.style.display = 'block';
   } else {
-    grid.style.display = 'grid'; 
+    grid.style.display = 'grid';
     emptyMsg.style.display = 'none';
-    
+
     // رسم الكروت مع زرار الحذف
     grid.innerHTML = savedImages.map(imgSrc => `
       <div class="image-option ${selectedImage === imgSrc ? 'selected' : ''}" 
@@ -771,7 +786,7 @@ window.renderCollection = function() {
 };
 
 // دالة حذف الصورة من المجموعة
-window.removeImageFromCollection = async function(imgSrc, event) {
+window.removeImageFromCollection = async function (imgSrc, event) {
   // السطر ده مهم جداً بيمنع الحدث إنه يسمع في الكارت الأساسي
   event.stopPropagation();
 
@@ -799,17 +814,17 @@ window.removeImageFromCollection = async function(imgSrc, event) {
   }
 };
 
-window.closeImageModal = function() {
+window.closeImageModal = function () {
   const modal = document.getElementById('imageModal');
-  if(modal) modal.style.display = 'none';
+  if (modal) modal.style.display = 'none';
   setTimeout(() => {
-    if(document.querySelector('.tab-btn')) {
+    if (document.querySelector('.tab-btn')) {
       document.querySelector('.tab-btn').click();
     }
   }, 200);
 };
 
-window.handleImageSelect = function(el, imgSrc) {
+window.handleImageSelect = function (el, imgSrc) {
   document.querySelectorAll('.image-option, .masonry-item').forEach(opt => opt.classList.remove('selected'));
   el.classList.add('selected');
   isCustomLinkMode = false;
@@ -821,19 +836,19 @@ window.handleImageSelect = function(el, imgSrc) {
 // =========================================
 
 // Open Pinterest search in new tab
-window.openPinterestSearch = function() {
+window.openPinterestSearch = function () {
   const searchInput = document.getElementById('pinterestSearchInput');
   const searchTerm = searchInput.value.trim();
-  
+
   if (!searchTerm) {
     alert('اكتب حاجة عشان نبحث عنها! ☕');
     searchInput.focus();
     return;
   }
-  
+
   const pinterestUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(searchTerm)}`;
   window.open(pinterestUrl, '_blank');
-  
+
   // Show helpful message after 2 seconds
   setTimeout(() => {
     alert('💡 ازاي تاخد اللينك:\n\n1. دوس على الصورة عشان تكبر\n2. كليك يمين على الصورة\n3. اختار "Copy Image Address"\n4. الصق اللينك في خانة "لينك جوجل درايف"');
@@ -841,7 +856,7 @@ window.openPinterestSearch = function() {
 };
 
 // Quick search from tags
-window.quickPinterestSearch = function(term) {
+window.quickPinterestSearch = function (term) {
   const searchInput = document.getElementById('pinterestSearchInput');
   searchInput.value = term;
   window.openPinterestSearch();
@@ -850,25 +865,25 @@ window.quickPinterestSearch = function(term) {
 // =========================================
 // Custom Link Logic (Google Drive + Pinterest)
 // =========================================
-window.handleCustomUrlInput = function(url) {
+window.handleCustomUrlInput = function (url) {
   const preview = document.getElementById('customImagePreview');
   const errorMsg = document.getElementById('imgPreviewError');
-  
+
   if (!url) {
     preview.style.display = 'none';
     errorMsg.style.display = 'none';
     return;
   }
-  
+
   let finalUrl = url;
-  
+
   // Handle Pinterest URLs
   if (url.includes('pinterest.com') || url.includes('pin.it')) {
     if (url.includes('i.pinimg.com')) {
       // Convert to highest quality
       finalUrl = url.replace(/\/236x\//, '/originals/')
-                    .replace(/\/564x\//, '/originals/')
-                    .replace(/\/736x\//, '/originals/');
+        .replace(/\/564x\//, '/originals/')
+        .replace(/\/736x\//, '/originals/');
     } else {
       preview.style.display = 'none';
       errorMsg.style.display = 'block';
@@ -876,7 +891,7 @@ window.handleCustomUrlInput = function(url) {
       return;
     }
   }
-  
+
   // Handle Google Drive URLs
   if (url.includes('drive.google.com')) {
     let fileId = null;
@@ -884,16 +899,16 @@ window.handleCustomUrlInput = function(url) {
     const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (idMatch && idMatch[1]) fileId = idMatch[1];
     else if (queryMatch && queryMatch[1]) fileId = queryMatch[1];
-    
+
     if (fileId) finalUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
   }
-  
+
   selectedImage = finalUrl;
   preview.style.display = 'inline-block';
   preview.style.border = '2px solid var(--border-color)';
   errorMsg.style.display = 'none';
   preview.src = finalUrl;
-  
+
   preview.onerror = () => {
     preview.style.border = '2px solid red';
     errorMsg.style.display = 'block';
@@ -913,7 +928,7 @@ async function saveNewProfileImage() {
   const btn = document.getElementById('confirmImageSelect');
   const errorMsgGoogle = document.getElementById('imgPreviewError');
   const originalText = btn.innerHTML;
-  
+
   if (isCustomLinkMode && errorMsgGoogle.style.display === 'block') {
     alert('الصورة مش شغالة! اتأكد من اللينك الأول.');
     return;
@@ -948,13 +963,13 @@ async function saveNewProfileImage() {
   if (result.success) {
     userData.profileImage = imageToSave;
     // تحديث المصفوفة محلياً عشان تظهر لو فتح التاب تاني
-    if (payload.customImages) userData.customImages = payload.customImages; 
-    
-    updateUI(); 
-    
+    if (payload.customImages) userData.customImages = payload.customImages;
+
+    updateUI();
+
     const navImg = document.querySelector('.user-avatar img');
-    if(navImg) navImg.src = imageToSave;
-    
+    if (navImg) navImg.src = imageToSave;
+
     window.closeImageModal();
   } else {
     alert('حصل مشكلة: ' + result.error);
@@ -970,15 +985,15 @@ async function saveNewProfileImage() {
 async function savePersonalInfo() {
   const btn = document.querySelector('#personalInfoForm button');
   const originalText = btn.innerHTML;
-  
+
   btn.innerHTML = 'بيحفظ...';
   btn.disabled = true;
-  
+
   const firstName = document.getElementById('firstName').value.trim();
   const lastName = document.getElementById('lastName').value.trim();
-  const bio = document.getElementById('userBio').value.trim(); 
+  const bio = document.getElementById('userBio').value.trim();
   const educationLevel = document.getElementById('educationLevel').value;
-  const signatureDrink = document.getElementById('signatureDrink').value; 
+  const signatureDrink = document.getElementById('signatureDrink').value;
 
   const fullName = `${firstName} ${lastName}`.trim();
 
@@ -986,14 +1001,14 @@ async function savePersonalInfo() {
     fullName: fullName,
     bio: bio,
     educationLevel: educationLevel,
-    signatureDrink: signatureDrink 
+    signatureDrink: signatureDrink
   });
 
   if (result.success) {
     alert('تسلم ايدك، البيانات اتحدثت!');
     userData.fullName = fullName;
     userData.educationLevel = educationLevel;
-    userData.bio = bio; 
+    userData.bio = bio;
     userData.signatureDrink = signatureDrink;
     updateUI();
   } else {
@@ -1009,7 +1024,7 @@ async function handlePasswordChange() {
   const newPass = document.getElementById('newPassword').value;
   const msgDiv = document.getElementById('passwordMsg');
   const btn = document.querySelector('#changePasswordForm button[type="submit"]');
-  
+
   if (newPass.length < 6) {
     msgDiv.style.color = 'red';
     msgDiv.textContent = 'الباسورد قصير أوي يا كابتن (على الأقل 6 حروف)';
@@ -1046,8 +1061,8 @@ function setupDeleteAccount() {
   const confirmBtn = document.getElementById('confirmDelete');
   const cancelBtn = document.getElementById('cancelDelete');
   const closeBtn = modal.querySelector('.close');
-  
-  if(!modal) return;
+
+  if (!modal) return;
 
   modal.style.display = 'flex';
   input.value = '';
@@ -1079,5 +1094,5 @@ function setupDeleteAccount() {
 
   const closeModal = () => modal.style.display = 'none';
   cancelBtn.onclick = closeModal;
-  if(closeBtn) closeBtn.onclick = closeModal;
+  if (closeBtn) closeBtn.onclick = closeModal;
 }

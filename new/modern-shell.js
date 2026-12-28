@@ -94,7 +94,7 @@
 
   // Main Core Sidebar Items ONLY (clean, uncluttered)
   var MAIN_NAV_ITEMS = [
-    { href: 'index.html', icon: 'fa-solid fa-house', label: 'الرئيسية', desc: 'الصفحة الرئيسية للقهوة', public: true },
+    // { href: 'index.html', icon: 'fa-solid fa-house', label: 'الرئيسية', desc: 'الصفحة الرئيسية للقهوة', public: true },
     { href: 'dashboard.html', icon: 'fa-solid fa-mug-hot', label: 'الصالة', desc: 'آخر المشاريب والتريند' },
     { href: 'search.html', icon: 'fa-solid fa-magnifying-glass', label: 'الاستعلامات', desc: 'ابحث في كل حاجة في القهوة' },
     { href: 'friends.html', icon: 'fa-solid fa-user-group', label: 'شلة الصحاب', desc: 'أصحابك وطلبات الصداقة' },
@@ -710,7 +710,7 @@
 
             psmLinks.innerHTML =
               '<a href="profile.html" class="coffee-psm-item"><i class="fa-solid fa-user"></i> الملف الشخصي</a>' +
-              '<a href="settings-account.html" class="coffee-psm-item"><i class="fa-solid fa-user-pen"></i> تعديل البيانات</a>' +
+              // '<a href="settings-account.html" class="coffee-psm-item"><i class="fa-solid fa-user-pen"></i> تعديل البيانات</a>' +
               '<a href="settings.html" class="coffee-psm-item"><i class="fa-solid fa-gear"></i> الإعدادات</a>' +
               // '<a href="appearance.html" class="coffee-psm-item"><i class="fa-solid fa-palette"></i> المظهر والألوان</a>' +
               '<button type="button" class="coffee-psm-item is-danger" id="coffeePsmLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> أقوم أمشي (خروج)</button>';
