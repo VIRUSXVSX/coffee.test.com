@@ -333,7 +333,36 @@ async function toggleLike(postId, type = null, collectionName = 'posts') {
 }
 
 async function deletePost(postId, collectionName = 'posts') {
-    try { await deleteDoc(doc(db, collectionName, postId)); return { success: true }; } catch (e) { return { success: false, error: e.message }; }
+    const user = auth.currentUser;
+    try {
+        // 1. Delete all comments in the subcollection FIRST (while parent post still exists for Firestore rules!)
+        //    In Firestore, deleting a parent document does NOT delete subcollections automatically.
+        try {
+            const commentsSnap = await getDocs(collection(db, collectionName, postId, "comments"));
+            if (!commentsSnap.empty) {
+                const docs = commentsSnap.docs;
+                for (let i = 0; i < docs.length; i += 450) {
+                    const batch = writeBatch(db);
+                    docs.slice(i, i + 450).forEach((cDoc) => batch.delete(cDoc.ref));
+                    await batch.commit();
+                }
+            }
+        } catch (commentErr) {
+            console.warn("Comments cleanup warning:", commentErr.message);
+        }
+
+        // 2. Permanently delete the post document from Firestore
+        await deleteDoc(doc(db, collectionName, postId));
+
+        // 3. Clean up current user's Firestore bookmark if saved
+        if (user && collectionName === 'posts') {
+            deleteDoc(doc(db, "users", user.uid, "bookmarks", postId)).catch(() => {});
+        }
+
+        return { success: true };
+    } catch (e) {
+        return { success: false, error: e.message };
+    }
 }
 
 async function addComment(postId, content, collectionName = 'posts') {

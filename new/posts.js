@@ -270,14 +270,21 @@ async function refreshPostsMetadataCache() {
     if (res && res.success && Array.isArray(res.data)) {
       res.data.forEach((p) => {
         postsCache.set(p.id, p);
-        // Auto-delete own expired posts from Firestore when Real Cafe Mode or lifespan expired
+        // Auto-delete expired posts (and their comments) permanently from Firestore for storage saving!
         if (
           POSTS_CONFIG.autoDeleteExpiredFromDB &&
           currentUser &&
-          p.authorId === currentUser.uid &&
           isPostExpired(p)
         ) {
-          fbDeletePost(p.id).catch(() => { });
+          fbDeletePost(p.id).then((delRes) => {
+            if (delRes && delRes.success) {
+              postsCache.delete(p.id);
+              const saved = getSavedPostIds();
+              if (saved.includes(p.id)) {
+                savePostIds(saved.filter((id) => id !== p.id));
+              }
+            }
+          }).catch(() => { });
         }
       });
       enhanceAllPostCardsOnPage();
@@ -1198,6 +1205,11 @@ async function deletePost(postId) {
     const res = await fbDeletePost(postId);
     if (res && res.success) {
       postsCache.delete(postId);
+      // Also remove from localStorage saved bookmarks so deleted posts are not kept saved
+      const saved = getSavedPostIds();
+      if (saved.includes(postId)) {
+        savePostIds(saved.filter((id) => id !== postId));
+      }
       const card = document.getElementById(`post-${postId}`);
       if (card) {
         card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
