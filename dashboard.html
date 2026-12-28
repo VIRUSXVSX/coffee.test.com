@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,37 +8,33 @@
     <!-- Scripts -->
     <script type="module" src="profile-load.js"></script>
     <script type="module" src="dashboard.js"></script>
-    <script type="module" src="posts.js"></script>
     <script src="script.js"></script>
     <script type="module" src="notifications.js"></script>
     <!-- FIXED: Added type="module" so imports work -->
     <script type="module" src="greetings.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
+            <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+      <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet"/>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="modern-ui.css">
-    <script src="modern-shell.js"></script>
     <script src="theme.js"></script>
     <link rel="shortcut icon" href="images/coffee.ico" type="image/x-icon">
 </head>
-
 <body>
     <div id="global-loader" class="global-loader">
-        <div class="coffee-loader">
-            <i class="fa-solid fa-mug-hot"></i>
-            <div class="loading-text">القهوة بتجهز...</div>
-        </div>
+    <div class="coffee-loader">
+        <i class="fa-solid fa-mug-hot"></i>
+        <div class="loading-text">القهوة بتجهز...</div>
     </div>
-    <nav class="navbar">
+</div>
+     <nav class="navbar">
         <div class="logo">
             <div class="logo1">
                 <img src="images/logo1.png" class="logoimg" alt="Logo">
             </div>
             القهوة
         </div>
-
+        
         <ul class="nav-links desktop-only">
             <li><a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
             <li><a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i> الصالة</a></li>
@@ -47,19 +42,19 @@
             <!-- <li><a href="fadfada.html"><i class="fa-solid fa-user-secret"></i> بير الأسرار</a></li> -->
             <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
 
-            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+<li><a href="profile.html" ><i class="fa-solid fa-user"></i> حسابي</a></li>
 
 
             <!-- <li><a href="tv.html"><i class="ri-tv-line"></i> السينما</a></li> -->
         </ul>
 
-        <div class="nav-actions-formal">
+       <div class="nav-actions-formal">
             <div class="notification-wrapper">
                 <button class="action-icon-btn" id="notifToggleBtn">
                     <i class="ri-notification-3-line"></i>
                     <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
                 </button>
-
+                
                 <div class="notif-dropdown" id="notifDropdown">
                     <div class="notif-header">
                         <span><i class="fa-regular fa-bell"></i> أحدث الإشعارات</span>
@@ -79,13 +74,13 @@
     </nav>
 
     <nav class="mobile-bottom-bar">
-        <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
-        <!-- <a href="#" id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></a> -->
+                <button id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></button>
+                <!-- <a href="#" id="mobileMenuBtn"><i class="fa-solid fa-bars"></i><span>القائمة</span></a> -->
         <!-- <a href="fadfada.html"><i class="fa-solid fa-user-secret"></i><span>فضفضة</span></a> -->
         <a href="games.html"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></a>
         <a href="search.html"><i class="fa-solid fa-magnifying-glass"></i><span>بحث</span></a>
 
-        <a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
+                <a href="dashboard.html" class="active"><i class="fa-solid fa-mug-hot"></i><span>الصالة</span></a>
 
     </nav>
 
@@ -103,7 +98,7 @@
             <!-- <li><a href="fadfada.html"><i class="fa-solid fa-user-secret"></i> بير الأسرار</a></li> -->
             <li><a href="games.html"><i class="fa-solid fa-gamepad"></i> الألعاب</a></li>
 
-            <li><a href="profile.html"><i class="fa-solid fa-user"></i> حسابي</a></li>
+<li><a href="profile.html" ><i class="fa-solid fa-user"></i> حسابي</a></li>
 
 
             <!-- <li><a href="tv.html"><i class="ri-tv-line"></i> السينما</a></li> -->
@@ -127,7 +122,7 @@
 
         <div class="nav-right" id="navAuth"></div>
     </nav> -->
-    <!-- <nav class="glass-nav">
+<!-- <nav class="glass-nav">
     <div class="nav-container">
         <a href="index.html" class="nav-brand">
             <img src="images/logo1.png" alt="Logo" class="brand-logo">
@@ -195,16 +190,12 @@
     </div>
 </nav> -->
     <div class="container">
-
+        
         <!-- Welcome Banner -->
-        <div class="coffee-welcome-hero">
-            <div class="hero-pill">
-                <span class="hero-pill-dot"></span>
-                <span>صالة القهوة · شغالة ومفتوحة للجميع</span>
-            </div>
+        <div style="background: var(--banner); padding: 2rem; border-radius: var(--radius); margin-bottom: 2rem; text-align: center; border: 1px solid var(--border-color);">
             <!-- ID MUST MATCH greetings.js -->
-            <h2 id="welcomeText">يا هلا بيك يا معلم</h2>
-            <p>المكان مكانك.. اطلب واتمنى</p>
+            <h2 id="welcomeText" style="color: var(--primary-text); font-size: 1.8rem; margin-bottom: 0.5rem;">يا هلا بيك يا معلم</h2>
+            <p style="color: var(--text-dark);">المكان مكانك.. اطلب واتمنى</p>
         </div>
         <!-- <div style="background: url(images/coffee-bg.jpg); background-size: cover; background-position: center; background-repeat: no-repeat; padding: 6rem; border-radius: var(--radius); margin-bottom: 2rem; text-align: center; border: 1px solid var(--border-color);">
 
@@ -212,17 +203,18 @@
             <p style="color: var(--text-dark);"></p>
         </div> -->
 
-        <div class="coffee-feed-layout">
-
-            <!-- DISABLED OLD SMALL SEARCH SIDEBAR & قائمة المشاريب (COMMENTED OUT, NOT DELETED)
-            <aside class="filters-sidebar">
+        <div class="dashboard-grid">
+            
+            <!-- Sidebar -->
+<aside class="filters-sidebar">
                 <div class="modern-search-wrapper">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass search-icon"></i>
                         <input type="text" id="userSearchInput" placeholder="بتدور على مين يا زميلي؟" autocomplete="off">
                         <div class="search-loader" id="searchLoader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
                     </div>
-                    <div id="searchResultsDropdown" class="search-results-list"></div>
+                    <div id="searchResultsDropdown" class="search-results-list">
+                        </div>
                 </div>
 
                 <hr style="border-color: var(--border-color); opacity: 0.3; margin: 15px 0;">
@@ -234,68 +226,39 @@
                         <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--primary-blue); background: rgba(111, 78, 55, 0.1); font-weight: bold; margin-bottom: 5px;" onclick="window.location.href='dashboard.html'">
                             <i class="fa-solid fa-fire"></i> الكل (التريند)
                         </li>
+                        <!-- <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey); margin-bottom: 5px;" onclick="window.location.href='games.html'">
+                            <i class="fa-solid fa-gamepad"></i> الألعاب
+                        </li> -->
+                        <!-- <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey); margin-bottom: 5px;" onclick="window.location.href='tv.html'">
+                            <i class="ri-tv-line"></i> السينما
+                        </li> -->
                         <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='friends.html'">
                             <i class="fa-solid fa-user-group"></i> شلة الصحاب
                         </li>
                         <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='chat.html'">
                             <i class="fa-solid fa-comment"></i> المحادثات
                         </li>
+                        <!-- <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='fadfada.html'">
+                       <i class="fa-solid fa-user-secret"></i>    بير الأسرار
+                        </li> -->
                         <li style="padding: 12px; border-radius: var(--radius); cursor: pointer; color: var(--text-grey);" onclick="window.location.href='notifications.html'">
-                            <i class="fa-solid fa-bell"></i> الإشعارات
+                       <i class="fa-solid fa-bell"></i> الإشعارات
                         </li>
                     </ul>
                 </div>
             </aside>
-            -->
-
-            <!-- Main Feed Column -->
-            <main class="results-area coffee-feed-main">
-
-                <!-- Create Post Trigger Box (Opens unified posts.js modal) -->
-                <div class="search-input-header coffee-compose-bar">
-                    <img id="userAvatarSmall" src="images/user.png"
-                        style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color);">
-                    <textarea id="postInput" placeholder="اكتب اللي في بالك يا معلم..." rows="1"></textarea>
+            <!-- Main Feed -->
+            <main class="results-area">
+                
+                <!-- Create Post Box -->
+                <div class="search-input-header">
+                    <img id="userAvatarSmall" src="images/user.png" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color);">
+                    <!-- <input type="text" id="postInput" placeholder="اكتب اللي في بالك يا معلم..." autocomplete="off"> -->
+                     <textarea style="" id="postInput" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
+                     <!-- <textarea id="postInput" placeholder="اكتب اللي في بالك يا معلم..." rows="1"></textarea> -->
                     <button id="publishBtn" class="btn-primary">
-                        <i class="fa-solid fa-pen-to-square"></i> انشر
+                        <i class="fa-solid fa-paper-plane"></i> انشر
                     </button>
-                </div>
-
-                <!-- Smart Feed Algorithm Sort Bar -->
-                <div class="coffee-algo-bar" id="coffeeAlgoBar" role="group" aria-label="ترتيب المشاريب الذكي">
-                    <span class="coffee-algo-label"><i class="fa-solid fa-wand-magic-sparkles"></i> ترتيب الصالة:</span>
-                    <div class="coffee-algo-pills">
-                        <button type="button" class="coffee-algo-pill active" data-feed-sort="smart">✨ الأذكى
-                            ليك</button>
-                        <button type="button" class="coffee-algo-pill" data-feed-sort="latest">🕒 الأحدث</button>
-                        <button type="button" class="coffee-algo-pill" data-feed-sort="trending">🔥 الأعلى
-                            تفاعلاً</button>
-                        <button type="button" class="coffee-algo-pill" data-feed-sort="friends">🤝 شلتك بس</button>
-                    </div>
-                </div>
-
-                <!-- Interactive Feed Filter Tabs -->
-                <div class="coffee-feed-tabs" id="coffeeFeedTabs" role="tablist" aria-label="تصفية المشاريب">
-                    <button type="button" class="coffee-feed-tab active" data-feed-filter="all">
-                        <i class="fa-solid fa-fire"></i> الكل
-                    </button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="saved">
-                        <i class="fa-solid fa-bookmark"></i> المحفوظات
-                        <span class="coffee-tab-count" id="savedPostsCount">0</span>
-                    </button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#قهوة">☕ قهوة</button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#فضفضة">💭 فضفضة</button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#كورة">⚽ كورة</button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#شغل">💻 شغل</button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#ضحك">😂 ضحك</button>
-                    <button type="button" class="coffee-feed-tab" data-feed-filter="#سهرة">🌙 سهرة</button>
-                </div>
-
-                <!-- Active Filter Notice Banner -->
-                <div class="coffee-filter-banner" id="coffeeFilterBanner" style="display:none;">
-                    <span id="coffeeFilterBannerText">عرض المشاريب</span>
-                    <button type="button" id="coffeeResetFeedFilter" class="btn-outline"
-                        style="padding:4px 12px; font-size:0.8rem;">عرض الكل ×</button>
                 </div>
 
                 <!-- Feed Container -->
@@ -305,148 +268,75 @@
                         <p style="margin-top: 15px;">بنسخن الرملة...</p>
                     </div>
                 </div>
-            </main>
+<!-- <button id="scrollToTopBtn" title="Go to top"><i class="fa-solid fa-up-long"></i></button> -->
+<!-- <button id="scrollToTopBtn" title="Go to top">⬆️</button> -->
 
-            <!-- Sticky Discovery Sidebar (Desktop Multi-UI) -->
-            <aside class="coffee-discovery-sidebar" aria-label="اكتشف في القهوة">
-                <!-- Daily Coffee Quote Widget -->
-                <div class="coffee-widget-card coffee-quote-widget">
-                    <div class="coffee-widget-head">
-                        <span><i class="fa-solid fa-mug-hot"></i> مزاج القهوة النهارده</span>
-                        <button type="button" class="coffee-mini-icon-btn" id="coffeeRefreshQuoteBtn"
-                            title="حكمة تانية">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </button>
-                    </div>
-                    <p class="coffee-quote-text" id="coffeeQuoteText">«كوباية قهوة مظبوطة وقعدة صحاب رايقة تعدل المزاج
-                        مهما كان اليوم طويل.»</p>
-                </div>
-
-                <!-- Trending Mood Topics -->
-                <div class="coffee-widget-card">
-                    <div class="coffee-widget-head">
-                        <span><i class="fa-solid fa-hashtag"></i> مواضيع الصالة</span>
-                    </div>
-                    <div class="coffee-topics-wrap">
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#قهوة">☕ #قهوة</button>
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#فضفضة">💭 #فضفضة</button>
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#كورة">⚽ #كورة</button>
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#شغل">💻 #شغل</button>
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#ضحك">😂 #ضحك</button>
-                        <button type="button" class="coffee-topic-chip" data-topic-filter="#سهرة">🌙 #سهرة</button>
-                    </div>
-                </div>
-
-                <!-- Quick Games Card -->
-                <!-- <div class="coffee-widget-card">
-                    <div class="coffee-widget-head">
-                        <span><i class="fa-solid fa-gamepad"></i> العب مع الشلة</span>
-                        <a href="games.html" style="font-size:0.78rem; color:var(--hn-accent); font-weight:700;">الكل
-                            ←</a>
-                    </div>
-                    <div class="coffee-mini-games">
-                        <a href="games-domino.html" class="coffee-mini-game-row">
-                            <span class="coffee-mg-icon"><i class="fa-solid fa-dice"></i></span>
-                            <div><strong>دومينو القهوة</strong><span>كلاسيك أونلاين</span></div>
-                        </a>
-                        <a href="games-chess.html" class="coffee-mini-game-row">
-                            <span class="coffee-mg-icon"><i class="fa-solid fa-chess-knight"></i></span>
-                            <div><strong>شطرنج</strong><span>تحدى صاحبك</span></div>
-                        </a>
-                        <a href="games-xo.html" class="coffee-mini-game-row">
-                            <span class="coffee-mg-icon"><i class="fa-solid fa-xmark"></i></span>
-                            <div><strong>إكس أو (XO)</strong><span>جولة سريعة</span></div>
-                        </a>
-                    </div>
-                </div> -->
-
-                <!-- Quick Shortcuts -->
-                <div class="coffee-widget-card">
-                    <div class="coffee-widget-head">
-                        <span><i class="fa-solid fa-bolt"></i> وصول سريع</span>
-                    </div>
-                    <div class="profile-quick-links">
-                        <a href="friends.html" class="profile-quick-link">
-                            <span class="profile-quick-link-left"><i class="fa-solid fa-user-group"></i> شلة
-                                الصحاب</span>
-                            <i class="fa-solid fa-chevron-left" style="font-size:0.7rem;"></i>
-                        </a>
-                        <a href="chat.html" class="profile-quick-link">
-                            <span class="profile-quick-link-left"><i class="fa-solid fa-comments"></i> المحادثات</span>
-                            <i class="fa-solid fa-chevron-left" style="font-size:0.7rem;"></i>
-                        </a>
-                        <a href="settings.html" class="profile-quick-link">
-                            <span class="profile-quick-link-left"><i class="fa-solid fa-gear"></i> الإعدادات
-                                والخصوصية</span>
-                            <i class="fa-solid fa-chevron-left" style="font-size:0.7rem;"></i>
-                        </a>
-                    </div>
-                </div>
-            </aside>
+            </main> 
+            <br>
         </div>
     </div>
 
 
-    <!-- <button id="aiToggleBtn" title="القهوجي الذكي">
+<!-- <button id="aiToggleBtn" title="القهوجي الذكي">
     <i class="ri-bard-fill"></i>
 </button> -->
 
-    <div class="ai-chat-widget" id="aiChatWidget">
-        <div class="ai-header">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div class="ai-avatar">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <div>
-                    <h4 style="margin: 0; color: white;">القهوجي الذكي</h4>
-                    <span style="font-size: 0.7rem; color: #eee; opacity: 0.8;">مدعوم من Puter.js</span>
-                </div>
+<div class="ai-chat-widget" id="aiChatWidget">
+    <div class="ai-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="ai-avatar">
+                <i class="fa-solid fa-mug-hot"></i>
             </div>
-            <button id="closeAiBtn"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-
-        <div class="ai-messages" id="aiMessagesArea">
-            <div class="ai-msg-row received">
-                <div class="ai-msg-bubble">
-                    أحلى مسا عليك يا كبير! ☕<br>
-                    أنا القهوجي بتاع القهوة اطلب واتمنى يا باشا.
-                </div>
+            <div>
+                <h4 style="margin: 0; color: white;">القهوجي الذكي</h4>
+                <span style="font-size: 0.7rem; color: #eee; opacity: 0.8;">مدعوم من Puter.js</span>
             </div>
         </div>
-
-        <div class="ai-input-area">
-            <input type="text" id="aiInput" placeholder="اكتب للقهوجي..." autocomplete="off">
-            <button id="sendAiBtn"><i class="fa-solid fa-paper-plane"></i></button>
+        <button id="closeAiBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="ai-messages" id="aiMessagesArea">
+        <div class="ai-msg-row received">
+            <div class="ai-msg-bubble">
+                أحلى مسا عليك يا كبير! ☕<br>
+                أنا القهوجي بتاع القهوة اطلب واتمنى يا باشا.
+            </div>
         </div>
     </div>
 
+    <div class="ai-input-area">
+        <input type="text" id="aiInput" placeholder="اكتب للقهوجي..." autocomplete="off">
+        <button id="sendAiBtn"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+</div>
 
-    <!-- <button id="scrollToTopBtn" title="Go to top"><i class="fa-solid fa-up-long"></i></button> -->
-    <!-- <button id="scrollToTopBtn" title="Go to top">⬆️</button> -->
-    <script>
-        // Get the button
-        let mybutton = document.getElementById("scrollToTopBtn");
+    
+<button id="scrollToTopBtn" title="Go to top"><i class="fa-solid fa-up-long"></i></button>
+<!-- <button id="scrollToTopBtn" title="Go to top">⬆️</button> -->
+ <script>
+    // Get the button
+let mybutton = document.getElementById("scrollToTopBtn");
 
-        // When the user scrolls down 20px from the top of the document, show the button
-        window.onscroll = function () { scrollFunction() };
+// When the user scrolls down 20px from the top of the document, show the button
+window.onscroll = function() {scrollFunction()};
 
-        function scrollFunction() {
-            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
-                mybutton.style.display = "block";
-            } else {
-                mybutton.style.display = "none";
-            }
-        }
+function scrollFunction() {
+  if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+    mybutton.style.display = "block";
+  } else {
+    mybutton.style.display = "none";
+  }
+}
 
-        // When the user clicks on the button, scroll to the top of the document
-        mybutton.onclick = function () {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth' // This makes the scroll smooth
-            });
-        };
-    </script>
-    <!-- <script>
+// When the user clicks on the button, scroll to the top of the document
+mybutton.onclick = function() {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth' // This makes the scroll smooth
+  });
+};
+</script>
+<!-- <script>
     // --- GAHWAJY AI SYSTEM (Powered by Puter.js) ---
 function setupGahwajyAI() {
     const toggleBtn = document.getElementById('aiToggleBtn');
@@ -598,7 +488,7 @@ async function getPuterResponse(userText) {
 
 
 
-    <!-- <script>
+<script>
 // --- GLOBAL MEMORY FOR AI (ذاكرة السمكة بقت ذاكرة فيل) ---
 let conversationHistory = [];
 
@@ -747,11 +637,11 @@ async function getPuterResponse() {
         return response.toString();
     }
 }
-</script> -->
+</script>
 
-    <script>
+<script>
 
-    </script>
+</script>
 
 
 
@@ -759,5 +649,4 @@ async function getPuterResponse() {
 
 
 </body>
-
 </html>
