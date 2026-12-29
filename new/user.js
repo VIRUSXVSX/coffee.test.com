@@ -1,5 +1,8 @@
 import { 
     auth, 
+    db,
+    doc,
+    onSnapshot,
     onAuthStateChanged, 
     getUserData, 
     getUserPosts,
@@ -15,6 +18,22 @@ import {
 
 let currentUser = null;
 let targetUserId = null;
+let unsubscribeUserProfile = null;
+
+function applyPublicUserTitleAndIdentity(data) {
+    const fullName = (data && data.fullName && data.fullName.trim()) ? data.fullName.trim() : 'ملف شخصي';
+    document.title = `القهوة - ${fullName}`;
+
+    let nameHtml = escapeHtml(fullName);
+    if (data && data.signatureDrink && DRINKS_MAP[data.signatureDrink]) {
+        nameHtml += `<br><span class="drink-badge">مشروبه: ${DRINKS_MAP[data.signatureDrink]}</span>`;
+    }
+    const visitNameEl = document.getElementById('visitUserName');
+    if (visitNameEl) visitNameEl.innerHTML = nameHtml;
+
+    const headerNameEl = document.getElementById('headerName');
+    if (headerNameEl) headerNameEl.textContent = fullName.split(' ')[0];
+}
 
 const REACTION_TYPES = {
     like:    { icon: '👍', label: 'تسلم إيدك',      class: 'color-like' },
@@ -49,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     createImagePreviewModalUser();
 
     const urlParams = new URLSearchParams(window.location.search);
-    targetUserId = urlParams.get('uid');
+    targetUserId = urlParams.get('uid') || urlParams.get('id');
 
     if (!targetUserId) {
         alert("رابط غير صحيح");
@@ -78,33 +97,15 @@ async function loadTargetProfile() {
     
     if (userRes.success) {
         const data = userRes.data;
-        // document.getElementById('visitUserName').textContent = data.fullName || 'زبون مجهول';
-        
-        // let headerName = (data.fullName || 'الزبون').split(' ')[0]; 
-        // // --- FIXED: Signature Drink Logic ---
-        // if (data.signatureDrink && DRINKS_MAP[data.signatureDrink]) {
-        //      headerName += ` <span style="font-size: 0.8rem; background: #fff3cd; color: #856404; padding: 3px 10px; border-radius: 15px; vertical-align: middle;">${DRINKS_MAP[data.signatureDrink]}</span>`;
-        // }
-        // document.getElementById('headerName').innerHTML = headerName;
-        // 1. نظبط الاسم في الكارت اللي على اليمين ونحط تحته البادج
-        // let nameHtml = data.fullName || 'زبون مجهول';
-        // if (data.signatureDrink && DRINKS_MAP[data.signatureDrink]) {
-        //      // استخدمنا <br> عشان البادج ينزل تحت الاسم وشكله يكون مظبوط
-        //      nameHtml += `<br><span style="font-size: 0.8rem; background: #fff8e1; color: #f57f17; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 8px; border: 1px solid #ffe082;">
-        //         مشروبه: ${DRINKS_MAP[data.signatureDrink]}
-        //     </span>`;
-        // }
-        // document.getElementById('visitUserName').innerHTML = nameHtml;
-        let nameHtml = data.fullName || 'زبون مجهول';
-if (data.signatureDrink && DRINKS_MAP[data.signatureDrink]) {
-     nameHtml += `<br><span class="drink-badge">
-        مشروبه: ${DRINKS_MAP[data.signatureDrink]}
-    </span>`;
-}
-document.getElementById('visitUserName').innerHTML = nameHtml;
-        // 2. نخلي العنوان اللي فوق (الصفحة الشخصية لـ) اسم بس من غير البادج
-        let headerName = (data.fullName || 'الزبون').split(' ')[0]; 
-        document.getElementById('headerName').textContent = headerName;
+        applyPublicUserTitleAndIdentity(data);
+
+        // Live listener: automatically updates <title> and profile name if the user changes their name
+        if (unsubscribeUserProfile) unsubscribeUserProfile();
+        unsubscribeUserProfile = onSnapshot(doc(db, 'users', targetUserId), (snap) => {
+            if (snap.exists()) {
+                applyPublicUserTitleAndIdentity(snap.data());
+            }
+        });
         document.getElementById('visitUserEducation').textContent = data.educationLevel || 'زبون جديد';
         // document.getElementById('visitUserBio').textContent = data.bio || 'أنا جديد في القهوة';
         // document.getElementById('visitUserBio').textContent = data.bio || 'أنا جديد في القهوة';
